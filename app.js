@@ -46,7 +46,12 @@ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/>',
 upload:'<path d="M12 21V9m-5 5 5-5 5 5M4 3h16"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',
 edit:'<path d="M4 20h4L20 8l-4-4L4 16Z"/>',
-trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+refresh:'<path d="M20 11A8 8 0 0 0 6 6L4 8M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2M20 20v-4h-4"/>',
+grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'};
 const ic=(n,a='')=>`<svg ${a} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]||I.star}</svg>`;
 const LOGO='<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42C13 34 5 26 6 16c1-6 7-9 12-6 3 2 5 5 6 9Z" fill="#1f4230"/><path d="M24 42c11-8 19-16 18-26-1-6-7-9-12-6-3 2-5 5-6 9Z" fill="#4a7a52"/><path d="M24 40C20 30 16 22 11 15M24 40c4-10 8-18 13-25" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/></svg>';
 
@@ -102,7 +107,8 @@ function compress(file){return new Promise((res,rej)=>{const img=new Image();con
 async function fillPhotos(root){for(const el of root.querySelectorAll('img[data-ph]')){el.src=await photoUrl(el.dataset.ph)}}
 
 /* ---------- stav UI ---------- */
-let S={tab:'vypravy',cat:null,env:'all',free:false,pair:[],month:null};
+let S={tab:'vypravy',cat:null,lib:false,libCat:'all',q:'',env:'all',free:false,pair:[],month:null};
+const relDay=s=>{const n=Math.round((pd(s)-pd(today()))/864e5);if(n===0)return 'Dnes';if(n===1)return 'Zítra';if(n===2)return 'Pozítří';if(n>2&&n<=7)return `Za ${n} ${plural(n,'den','dny','dní')}`;if(n<0)return `Mělo být ${fd(s)}`;return fd(s)};
 
 function pool(){const dn=doneSet(),sn=seasonNow();return allIdeas().filter(x=>x.c===S.cat&&!dn.has(x.id)&&!isActive(x.id)&&(!x.s||x.s.includes(sn))&&(S.env==='all'||(S.env==='out')===!!x.o)&&(!S.free||!x.p))}
 function countCat(k){const dn=doneSet(),sn=seasonNow();return allIdeas().filter(x=>x.c===k&&!dn.has(x.id)&&!isActive(x.id)&&(!x.s||x.s.includes(sn))).length}
@@ -121,19 +127,32 @@ function memo(){
 
 /* ---------- pohledy ---------- */
 function vHome(){
- const act=D.active.map(a=>({a,x:byId(a.id)||a.idea})).filter(o=>o.x);const m=memo();
+ const act=D.active.map(a=>({a,x:byId(a.id)||a.idea})).filter(o=>o.x).sort((p,q)=>(p.a.plan||'9999').localeCompare(q.a.plan||'9999'));const m=memo();
  return `${m?`<button class="memo" data-memo="${m.entry||''}" data-key="${m.key}">${ic('book')}<div><b>${esc(m.t)}</b><span>${esc(m.b)}</span></div><span class="x2" data-a="memoclose" aria-label="Zavřít">×</span></button>`:''}
-${act.length?`<div class="secth"><b>Rozpracované výpravy</b><span>${act.length} ze 3</span></div><div class="active">${act.map(({a,x})=>`<button class="arow" data-act="${esc(a.id)}"><div class="th">${scene(x.sc)}</div><div><b>${esc(x.n)}</b><span><i class="pulse"></i>${CATS[x.c][0]} · od ${fd(a.start)}</span></div><span class="go">›</span></button>`).join('')}</div>`:''}
+${act.length?`<div class="secth"><b>Rozpracované výpravy</b><span>${act.length} ze 3</span></div><div class="active">${act.map(({a,x})=>`<button class="arow" data-act="${esc(a.id)}"><div class="th">${scene(x.sc)}</div><div><b>${esc(x.n)}</b>${a.plan?`<span class="plan">${ic('calendar')}${relDay(a.plan)}</span>`:`<span><i class="pulse"></i>${CATS[x.c][0]} · od ${fd(a.start)}</span>`}</div><span class="go">›</span></button>`).join('')}</div>`:''}
 <h2>Kam vyrazíme?</h2>
-<div class="tiles">${Object.entries(CATS).map(([k,c])=>{const n=countCat(k);return `<button class="tile" data-cat="${k}"><div class="th">${scene(c[2])}</div><div><b>${c[0]}</b><span>${c[1]} · ${n} ${plural(n,'nápad','nápady','nápadů')}</span></div><span class="arr">›</span></button>`}).join('')}</div>`}
+<div class="tiles">${Object.entries(CATS).map(([k,c])=>{const n=countCat(k);return `<button class="tile" data-cat="${k}"><div class="th">${scene(c[2])}</div><div><b>${c[0]}</b><span>${c[1]} · ${n} ${plural(n,'nápad','nápady','nápadů')}</span></div><span class="arr">›</span></button>`}).join('')}</div>
+<button class="libbtn" data-a="lib">${ic('grid')}<span>Procházet všechny nápady<small>${allIdeas().length} nápadů, hledání podle názvu i místa</small></span><span class="arr">›</span></button>`}
+
+function vLib(){
+ return `<button class="back" data-a="home">‹ Zpět</button><h2>Knihovna nápadů</h2>
+<label class="searchbox">${ic('search')}<input type="search" id="libq" placeholder="Hledat: kavárna, Zvíkov, pivo…" value="${esc(S.q)}" autocomplete="off"></label>
+<div class="chips">${[['all','Vše'],...Object.entries(CATS).map(([k,c])=>[k,c[0]])].map(([k,l])=>`<button class="chip ${S.libCat===k?'on':''}" data-libcat="${k}">${l}</button>`).join('')}</div>
+<div id="libl"></div>`}
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function drawLib(){
+ const el=document.getElementById('libl');if(!el)return;const q=norm(S.q),dn=doneSet();
+ const arr=allIdeas().filter(x=>(S.libCat==='all'||x.c===S.libCat)&&(!q||norm(x.n+' '+x.d+' '+(x.place||'')+' '+(x.tags||[]).join(' ')).includes(q))).sort((a,b)=>(dn.has(a.id)-dn.has(b.id))||a.n.localeCompare(b.n,'cs'));
+ el.innerHTML=arr.length?`<p class="note" style="margin:0 0 8px">${arr.length} ${plural(arr.length,'nápad','nápady','nápadů')}</p>`+arr.map(x=>`<button class="arow lib ${dn.has(x.id)?'done':''}" data-prev="${esc(x.id)}"><div class="th">${scene(x.sc)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${x.km==='doma'?'doma':esc(x.km)}${dn.has(x.id)?' · splněno ✓':isActive(x.id)?' · rozpracováno':''}</span></div><span class="go">›</span></button>`).join(''):'<div class="empty"><b>Nic jsme nenašli</b>Zkuste jiné slovo.</div>';
+}
 
 function vCat(){
  if(!S.pair.length)deal();const cards=S.pair.map(byId).filter(Boolean);
  return `<button class="back" data-a="home">‹ Všechny délky</button>
 <div class="cathead"><div><h2>${CATS[S.cat][0]}</h2><div class="muted" style="font-weight:700">${CATS[S.cat][1]}</div></div>
 <div class="filters"><div class="seg">${[['all','Vše'],['out','Venku'],['in','Doma']].map(f=>`<button class="${S.env===f[0]?'on':''}" data-env="${f[0]}">${f[1]}</button>`).join('')}</div><button class="tgl ${S.free?'on':''}" data-a="free"><i></i>Jen zdarma</button></div></div>
-<div class="pair">${cards.length?cards.map((x,i)=>`<div class="card" data-i="${i}" data-id="${esc(x.id)}" role="button" tabindex="0"><div class="top">${scene(x.sc)}<span class="env" title="${x.o?'Venku':'Doma'}">${ic(x.o?'sun':'home')}</span></div><div class="body"><h4>${esc(x.n)}</h4><p>${esc(x.d)}</p><div class="tags">${tagHtml(x)}</div><div class="lock">${ic('lock')} Side quest čeká</div></div></div>`).join(''):`<div class="empty"><b>Tady je teď prázdno</b>Zkuste jiné filtry, nebo si v Nastavení nahrajte nový balíček nápadů.</div>`}</div>
-${cards.length?`<p class="hint">Ťuknutím výpravu začnete · smetením do strany kartu vyměníte</p>`:''}
+<div class="pair">${cards.length?cards.map((x,i)=>`<div class="card" data-i="${i}" data-id="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(x.n)}, otevřít detail"><div class="top">${scene(x.sc)}<span class="env" title="${x.o?'Venku':'Doma'}">${ic(x.o?'sun':'home')}</span></div><div class="body"><h4>${esc(x.n)}</h4><p>${esc(x.d)}</p><div class="tags">${tagHtml(x)}</div><div class="cfoot"><span class="lock">${ic('lock')} Side quest čeká</span><button class="swapb" data-swap="${i}" aria-label="Ukázat jiný nápad">${ic('refresh')} Jiný</button></div></div></div>`).join(''):`<div class="empty"><b>Tady je teď prázdno</b>Zkuste jiné filtry, nebo si v Nastavení nahrajte nový balíček nápadů.</div>`}</div>
+${cards.length?`<p class="hint">Ťukněte na kartu pro detail · „Jiný“ nebo smetení stranou ji vymění</p>`:''}
 <div class="center"><button class="btn ghost" data-a="shuffle">${ic('shuffle')} Zamíchat</button></div>`}
 
 const entryList=arr=>arr.map(e=>`<button class="entry" data-entry="${e.uid}"><div class="th">${scene(e.idea.sc)}</div><div><b>${esc(e.idea.n)}</b><span>${fd(e.date)}${e.quest?' · quest splněn':''}${e.photos.length?` · ${e.photos.length} ${plural(e.photos.length,'fotka','fotky','fotek')}`:''}</span></div><span class="st">${'★'.repeat(e.stars||0)}</span></button>`).join('');
@@ -153,7 +172,9 @@ function drawMap(){
  if(!window.L){el.innerHTML='<div class="empty" style="height:100%;display:flex;flex-direction:column;justify-content:center"><b>Mapa potřebuje internet</b>Připojte se a otevřete záložku znovu.</div>';return}
  if(MAP){MAP.remove();MAP=null}
  MAP=L.map(el,{zoomControl:false,attributionControl:true}).setView(HOME,9);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(MAP);
+ const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+ if(dark)L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:18,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(MAP);
+ else L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(MAP);
  const pop=document.getElementById('pop');const show=arr=>{pop.innerHTML=entryList(arr)};
  const groups={};D.entries.filter(e=>e.idea.o&&e.idea.lat).forEach(e=>{const k=e.idea.lat.toFixed(3)+','+e.idea.lon.toFixed(3);(groups[k]=groups[k]||[]).push(e)});
  const pts=[HOME];
@@ -178,7 +199,7 @@ const BADGES=[
 ['target','Questaři','5 side questů',e=>e.filter(x=>x.quest).length>=5],['check','Legendy questů','25 side questů',e=>e.filter(x=>x.quest).length>=25],['camera','Fotografové','20 fotek',e=>e.reduce((s,x)=>s+x.photos.length,0)>=20],['route','Cestovatelé','500 km',e=>e.reduce((s,x)=>s+(x.idea.kmv||0),0)>=500],['pin','Kouty jihu','10 různých míst',e=>new Set(e.filter(x=>x.idea.lat).map(x=>x.idea.lat.toFixed(2))).size>=10],['moon','Série','4 týdny v řadě',()=>streak()>=4]];
 const LVL=[[0,'Začínající poutníci'],[100,'Stopaři'],[300,'Hraničáři'],[600,'Strážci lesa'],[1000,'Legendy Šumavy'],[2000,'Nesmrtelní poutníci']];
 function vUspechy(){
- const e=E(),pts=e.reduce((s,x)=>s+(PTS[x.idea.c]||0)+(x.quest?5:0),0);
+ const e=E(),pts=points();
  let li=0;LVL.forEach((l,i)=>{if(pts>=l[0])li=i});const nx=LVL[li+1];const pct=nx?(pts-LVL[li][0])/(nx[0]-LVL[li][0])*100:100;
  const hrs=e.reduce((s,x)=>s+(HRS[x.idea.c]||0),0),km=e.reduce((s,x)=>s+(x.idea.kmv||0),0),got=BADGES.filter(b=>b[3](e)).length,st=streak(),y=yums(e),q=e.filter(x=>x.quest).length;
  let tr='';for(let i=0;i<26;i++)tr+=spr(i*44+(i*37%20),46,18+(i*53%22),'rgba(0,0,0,.22)');
@@ -190,6 +211,7 @@ function vNast(){
  const nb=D.lastBackup?Math.round((pd(today())-pd(D.lastBackup))/864e5):null;
  return `<h2>Nastavení</h2>
  ${D.entries.length&&(nb===null||nb>30)?`<div class="quest" style="margin:0 0 8px">${ic('download')}<div><b>${nb===null?'Ještě nemáte zálohu':'Poslední záloha je '+nb+' dní stará'}</b>Uložte si deník do souboru, ať o vzpomínky nepřijdete.</div></div>`:''}
+ <button class="set" data-a="onb"><div>Jak to funguje<span>Krátký průvodce aplikací</span></div>${ic('help','width="22" height="22"')}</button>
  <button class="set" data-a="custom"><div>Přidat vlastní nápad<span>Název, popis, délka, štítky a side quest</span></div>${ic('plus','width="22" height="22"')}</button>
  ${D.custom.length?`<button class="set" data-a="customlist"><div>Naše vlastní nápady<span>${D.custom.length} ${plural(D.custom.length,'nápad','nápady','nápadů')} · upravit nebo smazat</span></div>›</button>`:''}
  <div class="set"><div>Nahrát nové nápady<span>Balíček od Clauda (soubor .json)</span></div>${ic('upload','width="22" height="22"')}<input type="file" accept=".json,application/json" id="packIn" aria-label="Nahrát balíček"></div>
@@ -199,25 +221,42 @@ function vNast(){
  <p class="note">Všechno, co do aplikace zapíšete, zůstává jen v tomto telefonu a nikam se neodesílá.</p>`}
 
 /* ---------- okna ---------- */
-function layer(h,onclose){const l=document.getElementById('layer');l.innerHTML=`<div class="sheet" id="sh"><div class="pan">${h}</div></div>`;document.getElementById('sh').onclick=e=>{if(e.target.id==='sh')closeL()};fillPhotos(l);document.body.style.overflow='hidden'}
-function closeL(){document.getElementById('layer').innerHTML='';document.body.style.overflow=''}
+let closeHook=null;
+function layer(h,onclose){
+ const prev=closeHook;closeHook=null;if(prev)prev();closeHook=onclose||null;
+ const l=document.getElementById('layer');l.innerHTML=`<div class="sheet" id="sh"><div class="pan" id="pan"><div class="grab" aria-hidden="true"></div>${h}</div></div>`;
+ document.getElementById('sh').onclick=e=>{if(e.target.id==='sh')closeL()};fillPhotos(l);document.body.style.overflow='hidden';
+ /* zavření tažením dolů */
+ const pan=document.getElementById('pan');let y0=null,dy=0;
+ pan.addEventListener('touchstart',e=>{if(pan.scrollTop<=0&&!e.target.closest('input,textarea,select,.scenes')){y0=e.touches[0].clientY;dy=0}else y0=null},{passive:true});
+ pan.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){e.preventDefault();pan.style.transition='none';pan.style.transform=`translateY(${dy}px)`}},{passive:false});
+ pan.addEventListener('touchend',()=>{if(y0==null)return;y0=null;pan.style.transition='transform .2s';if(dy>110){pan.style.transform='translateY(100%)';setTimeout(closeL,180)}else pan.style.transform=''});
+}
+function closeL(){const h=closeHook;closeHook=null;if(h)h();document.getElementById('layer').innerHTML='';document.body.style.overflow=''}
 function toast(t){document.querySelectorAll('.toast').forEach(n=>n.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function confirmBox(title,text,okLabel,onOk,danger){layer(`<div class="small"><h2>${esc(title)}</h2><p class="muted">${text}</p><div class="center" style="margin-top:18px"><button class="btn ${danger?'danger':''}" id="okb">${esc(okLabel)}</button><button class="btn ghost" data-a="close">Zpět</button></div></div>`);document.getElementById('okb').onclick=()=>{closeL();onOk()}}
 
-function ideaDetail(id){
- const a=D.active.find(k=>String(k.id)===String(id));const x=byId(id)||(a&&a.idea);if(!x)return;
+function ideaDetail(id,from){
+ /* from: 'card' (index karty), 'lib' nebo nic */
+ const a=D.active.find(k=>String(k.id)===String(id));const x=byId(id)||(a&&a.idea);if(!x)return;const done=doneSet().has(String(id));
+ const actions=a?`<div class="center" style="margin-top:24px"><button class="btn g" data-done="${esc(x.id)}">${ic('check')} Splněno, zapsat do deníku</button><button class="btn warn" data-giveup="${esc(x.id)}">Vzdát</button></div>`
+  :done?`<p class="note" style="text-align:center;margin-top:20px">Tuhle výpravu už máte v deníku.</p>`
+  :`<div class="center" style="margin-top:24px"><button class="btn g" data-start="${esc(x.id)}">${ic('compass')} Jdeme do toho</button>${from!=null&&from!=='lib'?`<button class="btn ghost" data-swapclose="${from}">${ic('refresh')} Jiný nápad</button>`:''}</div>`;
+ const startBar=a?`<div class="actbar"><div class="status" style="margin:0"><i class="pulse"></i>Rozpracováno od ${fd(a.start)}</div><label class="planin">${ic('calendar')}<span>${a.plan?relDay(a.plan):'Naplánovat'}</span><input type="date" id="planIn" value="${a.plan||''}" min="${today()}" aria-label="Naplánovat na den"></label></div>`:'';
  layer(`<div class="hd">${scene(x.sc)}<div class="cap"><h2>${esc(x.n)}</h2><div>${esc(x.d||'')}</div></div><button class="x" data-a="close" aria-label="Zavřít">×</button></div>
- <div class="ct">${a?`<div class="status"><i class="pulse"></i>Rozpracováno od ${fd(a.start)}</div>`:''}<div class="tags" style="margin:12px 0 4px">${tagHtml(x)}</div><div class="cols"><div>${x.steps&&x.steps.length?`<h3>Co dělat</h3><ol>${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
+ <div class="ct">${startBar}<div class="tags" style="margin:12px 0 4px">${tagHtml(x)}</div><div class="cols"><div>${x.steps&&x.steps.length?`<h3>Co dělat</h3><ol>${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
  ${x.place?`<h3>Kam</h3><a class="maplink" href="${mapsUrl(x)}" target="_blank" rel="noopener">${esc(x.place)} · otevřít v mapách</a>`:''}
  ${x.bring&&x.bring.length?`<h3>Vezměte s sebou</h3><ul>${x.bring.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
  ${x.tip?`<h3>Tip</h3><p style="margin:0">${esc(x.tip)}</p>`:''}</div>
  <div>${x.recipe?`<h3>Ingredience pro 2</h3><ul>${x.recipe.ing.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><h3>Postup</h3><ol>${x.recipe.how.map(b=>`<li>${esc(b)}</li>`).join('')}</ol>`:''}
- <div class="quest">${ic('star')}<div><b>Side quest</b>${esc(x.q||'Tentokrát bez questu, užijte si to.')}</div></div></div></div>
- ${a?`<div class="center" style="margin-top:24px"><button class="btn g" data-done="${esc(x.id)}">${ic('check')} Splněno, zapsat do deníku</button><button class="btn warn" data-giveup="${esc(x.id)}">Vzdát</button></div>`:''}</div>`)}
+ ${a||done?`<div class="quest">${ic('star')}<div><b>Side quest</b>${esc(x.q||'Tentokrát bez questu, užijte si to.')}</div></div>`:`<div class="quest locked">${ic('lock')}<div><b>Side quest čeká</b>Odemkne se, až výpravu začnete.</div></div>`}</div></div>
+ ${actions}</div>`);
+ const pi=document.getElementById('planIn');if(pi)pi.onchange=()=>{a.plan=pi.value||'';save();render();ideaDetail(id);toast(a.plan?'Naplánováno: '+relDay(a.plan):'Plán zrušen')};
+}
 
 function start(id){
  if(D.active.length>=3){layer(`<div class="small"><h2>Máte rozběhnuté 3 výpravy</h2><p class="muted">Najednou můžou být rozpracované nejvýš tři. Než začnete novou, nějakou dokončete nebo vzdejte.</p>${D.active.map(a=>{const x=byId(a.id)||a.idea;return `<div class="arow" style="margin-top:8px"><div class="th">${scene(x.sc)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]}</span></div><button class="btn warn sm" style="margin-left:auto" data-giveup="${esc(a.id)}">Vzdát</button></div>`}).join('')}<div class="center" style="margin-top:18px"><button class="btn ghost" data-a="close">Zpět</button></div></div>`);return}
- const x=byId(id);D.active.push({id:String(id),start:today(),idea:{...snap(x),d:x.d}});save();S.pair=S.pair.filter(k=>k!==String(id));render();ideaDetail(id);toast('Výprava začala! Najdete ji v rozpracovaných.')}
+ const x=byId(id);D.active.push({id:String(id),start:today(),plan:'',idea:{...snap(x),d:x.d}});save();S.pair=S.pair.filter(k=>k!==String(id));render();ideaDetail(id);toast('Výprava začala, side quest je odemčený')}
 
 function giveUp(id){const a=D.active.find(k=>String(k.id)===String(id));const x=byId(id)||(a&&a.idea);
  confirmBox('Vzdát výpravu?',`„${esc(x.n)}“ se vrátí mezi nápady se štítkem <b>Už jsme to zkoušeli</b>. Můžete si ji vybrat znovu kdykoli.`,'Ano, vzdát',()=>{D.active=D.active.filter(k=>String(k.id)!==String(id));if(!D.tried.includes(String(id)))D.tried.push(String(id));save();render();toast('Vzdáno. Výprava se vrátila mezi nápady.')})}
@@ -243,11 +282,37 @@ function entryForm(opts){
  const sb=document.getElementById('stars');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s<=st))};
  document.getElementById('save').onclick=async()=>{
   const qd=document.getElementById('qd');const q=qd?qd.checked:false;const date=document.getElementById('dt').value||today();const note=document.getElementById('nt').value.trim();
+  closeHook=null;
   if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:st,note,quest:q,photos});await save();closeL();render();toast('Zápis upraven');return}
+  const before=progress();
   const id=String(opts.id);D.entries.push({uid:uid(),id,date,stars:st,note,quest:q,photos,idea:x});D.active=D.active.filter(k=>String(k.id)!==id);D.tried=D.tried.filter(k=>k!==id);await save();
-  closeL();S.tab='denik';S.cat=null;S.pair=[];S.month=[pd(date).getFullYear(),pd(date).getMonth()];render();scrollTo(0,0);toast(`+${(PTS[x.c]||0)+(q?5:0)} bodů, výprava je v deníku`)};
+  closeL();S.tab='denik';S.cat=null;S.lib=false;S.pair=[];S.month=[pd(date).getFullYear(),pd(date).getMonth()];render();scrollTo(0,0);
+  const pts=(PTS[x.c]||0)+(q?5:0);const after=progress();const nb=after.badges.filter(b=>!before.badges.includes(b));
+  if(nb.length||after.li>before.li)celebrate(pts,nb,after.li>before.li?LVL[after.li][1]:null);else toast(`+${pts} bodů, výprava je v deníku`)};
  /* zavření bez uložení: smazat nově přidané fotky */
- const sh=document.getElementById('sh');sh.addEventListener('click',e=>{if(e.target.id==='sh'||e.target.closest('[data-a=close]')){added.filter(p=>!(ex?ex.photos:[]).includes(p)).forEach(p=>DB.del('photos',p).catch(()=>{}))}});
+ closeHook=()=>{added.filter(p=>!(ex?ex.photos:[]).includes(p)).forEach(p=>DB.del('photos',p).catch(()=>{}))};
+}
+
+/* oslavy */
+function points(){return E().reduce((s,x)=>s+(PTS[x.idea.c]||0)+(x.quest?5:0),0)}
+function progress(){const p=points();let li=0;LVL.forEach((l,i)=>{if(p>=l[0])li=i});return {li,badges:BADGES.filter(b=>b[3](E())).map(b=>b[1])}}
+function celebrate(pts,badges,level){
+ const leaves=Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*.18}s;animation-duration:${2.4+(i%5)*.35}s;background:${['#2e5c3f','#c99a3e','#4a7a52','#a8483b'][i%4]}"></i>`).join('');
+ const bs=badges.map(n=>BADGES.find(b=>b[1]===n));
+ layer(`<div class="party">${leaves}</div><div class="small celeb">${level?`<div class="lvlup">Nová úroveň</div><h2>${esc(level)}</h2>`:`<h2>${bs.length>1?'Nové odznaky!':'Nový odznak!'}</h2>`}
+ ${bs.length?`<div class="badges" style="justify-content:center">${bs.map(b=>`<div class="badge"><div class="b pop">${ic(b[0])}</div>${b[1]}<small>${b[2]}</small></div>`).join('')}</div>`:''}
+ <p class="muted" style="text-align:center">+${pts} bodů za výpravu. Jen tak dál!</p>
+ <div class="center" style="margin-top:14px"><button class="btn g" data-a="close">Paráda</button><button class="btn ghost" data-a="showach">Úspěchy</button></div></div>`);
+}
+
+/* úvodní průvodce */
+const ONB=[['compass','Vyberte délku','Hodinka, večer doma, půl dne, celý den nebo víkend. Aplikace vám ukáže dva nápady a vy si spolu vyberete. Když se nelíbí, dejte „Jiný“.','picnic'],
+ ['star','Plňte side questy','Po startu výpravy se odemkne malá hravá výzva. Až budete hotoví, zapište výpravu do deníku s fotkami, hvězdičkami a poznámkou. Za všechno sbíráte body a odznaky.','castle'],
+ ['download','Data jsou jen vaše','Deník zůstává jen v tomhle telefonu, nikam se neposílá. Proto jednou za čas v Nastavení ťukněte na „Zálohovat deník“.','cabin']];
+function onboarding(i=0){
+ const [icn,t,b,sc]=ONB[i];
+ layer(`<div class="hd">${scene(sc)}</div><div class="small onb"><div class="dotsnav">${ONB.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><h2>${t}</h2><p class="muted">${b}</p>
+ <div class="center" style="margin-top:18px">${i<ONB.length-1?`<button class="btn g" data-onb="${i+1}">Další</button><button class="btn ghost" data-a="onbdone">Přeskočit</button>`:`<button class="btn g" data-a="onbdone">Jdeme na to</button>`}</div></div>`,()=>{if(!D.onboarded){D.onboarded=1;save()}});
 }
 
 async function entryDetail(u){
@@ -312,28 +377,35 @@ async function restore(file){
 /* ---------- vykreslení ---------- */
 const TABS=[['vypravy','Výpravy','compass'],['denik','Deník','book'],['mapa','Mapa','map'],['uspechy','Úspěchy','star'],['nast','Nastavení','gear']];
 function render(){
- const v=S.tab==='vypravy'?(S.cat?vCat():vHome()):{denik:vDenik,mapa:vMapa,uspechy:vUspechy,nast:vNast}[S.tab]();
+ const v=S.tab==='vypravy'?(S.lib?vLib():S.cat?vCat():vHome()):{denik:vDenik,mapa:vMapa,uspechy:vUspechy,nast:vNast}[S.tab]();
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
  document.getElementById('app').innerHTML=`<header>${LOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:'První výprava teprve čeká'}</small></div></header>${v}`;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-tab="${t[0]}">${ic(t[2])}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
+ if(S.tab==='vypravy'&&S.lib){drawLib();const q=document.getElementById('libq');q.oninput=()=>{S.q=q.value;drawLib()}}
  if(S.tab==='nast'){const p=document.getElementById('packIn');if(p)p.onchange=e=>{const f=e.target.files[0];if(f)importPack(f);e.target.value=''};const r=document.getElementById('restoreIn');if(r)r.onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''}}
  bindCards();
 }
 function bindCards(){
  document.querySelectorAll('.card').forEach(c=>{
   let sx=null,sy=0,dx=0;
-  c.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;dx=0;c.style.transition='none'};
+  c.onpointerdown=e=>{if(e.target.closest('[data-swap]')){sx=null;return}sx=e.clientX;sy=e.clientY;dx=0;c.style.transition='none'};
   c.onpointermove=e=>{if(sx==null)return;dx=e.clientX-sx;if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-sy)){c.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`;c.style.opacity=1-Math.min(Math.abs(dx)/300,.6)}};
-  c.onpointerup=e=>{if(sx==null)return;c.style.transition='';const moved=Math.abs(e.clientY-sy);sx=null;if(Math.abs(dx)>90){c.style.transform=`translateX(${dx>0?600:-600}px) rotate(${dx/10}deg)`;c.style.opacity=0;setTimeout(()=>swap(+c.dataset.i),220)}else{c.style.transform='';c.style.opacity='';if(Math.abs(dx)<8&&moved<8)start(c.dataset.id)}};
+  c.onpointerup=e=>{if(sx==null)return;c.style.transition='';const moved=Math.abs(e.clientY-sy);sx=null;if(Math.abs(dx)>90){c.style.transform=`translateX(${dx>0?600:-600}px) rotate(${dx/10}deg)`;c.style.opacity=0;setTimeout(()=>swap(+c.dataset.i),220)}else{c.style.transform='';c.style.opacity='';if(Math.abs(dx)<8&&moved<8)ideaDetail(c.dataset.id,+c.dataset.i)}};
   c.onpointercancel=()=>{sx=null;c.style.transition='';c.style.transform='';c.style.opacity=''};
-  c.onkeydown=e=>{if(e.key==='Enter')start(c.dataset.id)};
+  c.onkeydown=e=>{if(e.key==='Enter'&&e.target===c)ideaDetail(c.dataset.id,+c.dataset.i)};
  })}
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo]');if(!t)return;const d=t.dataset;
- if(d.tab){S.tab=d.tab;S.cat=null;S.pair=[];closeL();render();scrollTo(0,0)}
+ const t=e.target.closest('[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb]');if(!t)return;const d=t.dataset;
+ if(d.tab){S.tab=d.tab;S.cat=null;S.lib=false;S.pair=[];closeL();render();scrollTo(0,0)}
+ else if(d.start){closeL();start(d.start)}
+ else if(d.swap!==undefined){swap(+d.swap)}
+ else if(d.swapclose!==undefined){closeL();swap(+d.swapclose)}
+ else if(d.prev)ideaDetail(d.prev,'lib');
+ else if(d.libcat){S.libCat=d.libcat;document.querySelectorAll('[data-libcat]').forEach(b=>b.classList.toggle('on',b===t));drawLib()}
+ else if(d.onb)onboarding(+d.onb);
  else if(d.cat){S.cat=d.cat;S.pair=[];render();scrollTo(0,0)}
  else if(d.env){S.env=d.env;S.pair=[];render()}
  else if(d.done)entryForm({id:d.done});
@@ -350,7 +422,11 @@ document.addEventListener('click',e=>{
  else{const a=d.a;
   if(a==='memoclose'){const m=t.closest('[data-memo]');D.memoKey=m.dataset.key;save();render()}
   else if(a==='shuffle'){S.pair=[];render()}else if(a==='close')closeL();
-  else if(a==='home'){S.cat=null;S.pair=[];render();scrollTo(0,0)}else if(a==='free'){S.free=!S.free;S.pair=[];render()}
+  else if(a==='home'){S.cat=null;S.lib=false;S.pair=[];render();scrollTo(0,0)}
+  else if(a==='lib'){S.lib=true;render();scrollTo(0,0)}
+  else if(a==='onb')onboarding(0);
+  else if(a==='onbdone'){D.onboarded=1;save();closeL()}
+  else if(a==='showach'){closeL();S.tab='uspechy';render();scrollTo(0,0)}else if(a==='free'){S.free=!S.free;S.pair=[];render()}
   else if(a==='prev'||a==='next'){let[y,m]=S.month;m+=a==='next'?1:-1;if(m<0){m=11;y--}if(m>11){m=0;y++}S.month=[y,m];render()}
   else if(a==='custom')customForm();else if(a==='customlist')customList();else if(a==='backup')backup()}
 });
@@ -361,6 +437,7 @@ document.addEventListener('click',e=>{
  catch(err){document.getElementById('app').innerHTML=`<div class="empty" style="margin-top:40px"><b>Úložiště není dostupné</b>${esc(err.message)}. Zkuste aplikaci otevřít mimo anonymní režim.</div>`;return}
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
  reindex();render();
+ if(!D.onboarded&&!D.entries.length)onboarding(0);else if(!D.onboarded){D.onboarded=1;save()}
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 })();
