@@ -173,8 +173,8 @@ function drawMap(){
  if(MAP){MAP.remove();MAP=null}
  MAP=L.map(el,{zoomControl:false,attributionControl:true}).setView(HOME,9);
  const dark=matchMedia('(prefers-color-scheme: dark)').matches;
- if(dark)L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:18,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(MAP);
- else L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(MAP);
+ el.classList.toggle('darkmap',dark);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(MAP);
  const pop=document.getElementById('pop');const show=arr=>{pop.innerHTML=entryList(arr)};
  const groups={};D.entries.filter(e=>e.idea.o&&e.idea.lat).forEach(e=>{const k=e.idea.lat.toFixed(3)+','+e.idea.lon.toFixed(3);(groups[k]=groups[k]||[]).push(e)});
  const pts=[HOME];
