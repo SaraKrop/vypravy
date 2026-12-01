@@ -272,7 +272,7 @@ function layer(h,onclose){
  document.getElementById('sh').onclick=e=>{if(e.target.id==='sh')closeL()};fillPhotos(l);document.body.style.overflow='hidden';
  /* zavření tažením dolů */
  const pan=document.getElementById('pan');let y0=null,dy=0;
- pan.addEventListener('touchstart',e=>{if(pan.scrollTop<=0&&!e.target.closest('input,textarea,select,.scenes')){y0=e.touches[0].clientY;dy=0}else y0=null},{passive:true});
+ pan.addEventListener('touchstart',e=>{if(pan.scrollTop<=0&&!e.target.closest('input,textarea,select,.scenes,.wdisc')){y0=e.touches[0].clientY;dy=0}else y0=null},{passive:true});
  pan.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){e.preventDefault();pan.style.transition='none';pan.style.transform=`translateY(${dy}px)`}},{passive:false});
  pan.addEventListener('touchend',()=>{if(y0==null)return;y0=null;pan.style.transition='transform .2s';if(dy>110){pan.style.transform='translateY(100%)';setTimeout(closeL,180)}else pan.style.transform=''});
 }
@@ -360,19 +360,34 @@ function openWheel(src){
  layer(`<div class="small wheelwrap"><button class="x xs" data-a="close" aria-label="Zavřít">×</button><h2>Kolo štěstí</h2><p class="muted" style="margin-top:-6px">${src==='cat'?CATS[S.cat][0]:'Všechny délky'} · ${base().around}</p>
  <div class="wheelbox"><div class="wpointer" aria-hidden="true"></div><div class="wdisc" id="wdisc">${wheelSvg(items.map((x,i)=>({label:short(x.n),c:(src==='cat'&&S.cat==='n'?WCN:WC)[i%4]})),300)}</div></div>
  <div id="wres" class="wres" aria-live="polite"></div>
- <div class="center" style="margin-top:14px" id="wbtns"><button class="btn g" data-a="spin">${ic('wheel')} Zatočit</button></div></div>`);
+ <p class="whint" id="whint">Roztočte kolo švihnutím prstu</p>
+ <div class="center" style="margin-top:6px" id="wbtns"></div></div>`);
+ bindWheel();
 }
-function spin(){
- if(W.spinning)return;W.spinning=true;const n=W.items.length,a=360/n;const i=W.items.indexOf(wpick(W.items));
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const target=360-(i*a+a/2)+(Math.random()-.5)*a*.6;W.rot=W.rot-(W.rot%360)+360*(reduce?1:6)+target;
- const d=document.getElementById('wdisc');d.style.transition=`transform ${reduce?.4:4.2}s cubic-bezier(.12,.7,.08,1)`;d.style.transform=`rotate(${W.rot}deg)`;
- document.getElementById('wres').innerHTML='';document.getElementById('wbtns').innerHTML='<p class="muted" style="margin:10px 0">Točí se…</p>';
- setTimeout(()=>{W.spinning=false;const x=W.items[i];
+/* Kolo se roztáčí prstem: při tažení se otáčí s prstem, po puštění se točí podle rychlosti švihu a plynule zpomalí */
+function bindWheel(){
+ const d=document.getElementById('wdisc');if(!d)return;let drag=null;
+ const ang=e=>{const r=d.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+ d.addEventListener('pointerdown',e=>{if(W.spinning)return;e.preventDefault();try{d.setPointerCapture(e.pointerId)}catch(_){}
+  d.style.transition='none';drag={a:ang(e),h:[{t:performance.now(),r:W.rot}]};d.classList.add('grab')});
+ d.addEventListener('pointermove',e=>{if(!drag)return;const a=ang(e);let da=a-drag.a;if(da>180)da-=360;if(da<-180)da+=360;drag.a=a;W.rot+=da;
+  d.style.transform=`rotate(${W.rot}deg)`;const t=performance.now();drag.h.push({t,r:W.rot});while(drag.h.length>2&&t-drag.h[0].t>90)drag.h.shift()});
+ const up=()=>{if(!drag)return;const h=drag.h;drag=null;d.classList.remove('grab');const a=h[0],b=h[h.length-1];
+  let v=performance.now()-b.t>90?0:(b.r-a.r)/Math.max(8,b.t-a.t); /* stupně za ms */
+  if(Math.abs(v)<.3){const w=document.getElementById('whint');if(w){w.textContent='Švihněte prstem rychleji, ať se kolo roztočí';w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}return}
+  v=Math.sign(v)*Math.min(Math.max(Math.abs(v),.9),4.2);spinFree(v)};
+ d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up)}
+function spinFree(v){
+ W.spinning=true;const d=document.getElementById('wdisc'),n=W.items.length,a=360/n;const at=()=>Math.floor((((360-W.rot)%360)+360)%360/a)%n;
+ document.getElementById('wres').innerHTML='';document.getElementById('wbtns').innerHTML='';const hint=document.getElementById('whint');hint.textContent='Točí se…';
+ let last=performance.now(),seg=at();const k=matchMedia('(prefers-reduced-motion: reduce)').matches?.004:.00105;
+ const step=t=>{const dt=Math.min(40,t-last);last=t;W.rot+=v*dt;v*=Math.exp(-k*dt);d.style.transform=`rotate(${W.rot}deg)`;
+  const s2=at();if(s2!==seg){seg=s2;if(navigator.vibrate)try{navigator.vibrate(4)}catch(_){}}
+  if(Math.abs(v)>.006)requestAnimationFrame(step);else done()};
+ const done=()=>{W.spinning=false;const x=W.items[at()];hint.textContent='Chcete jiný? Roztočte kolo znovu';
   document.getElementById('wres').innerHTML=`<div class="arow"><div class="th">${scene(x.sc)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${esc(kmLabel(x))}</span></div></div>`;
-  document.getElementById('wbtns').innerHTML=`<button class="btn g" data-wstart="${esc(x.id)}">${ic('compass')} Jdeme do toho</button><button class="btn ghost" data-a="spin">Točit znovu</button><button class="btn ghost" data-wprev="${esc(x.id)}">Detail</button>`;
- },reduce?450:4300);
-}
+  document.getElementById('wbtns').innerHTML=`<button class="btn g" data-wstart="${esc(x.id)}">${ic('compass')} Jdeme do toho</button><button class="btn ghost" data-wprev="${esc(x.id)}">Detail</button>`};
+ requestAnimationFrame(step)}
 
 /* plánovač výletu */
 const travel=(x,tr)=>{const k=x.km==='doma'?0:(roadKm(x)??({'v Písku':3,'v Budějovicích':3,'do 20 km':15,'do 60 km':45,'dál':120}[x.km]||10));if(k<5)return {k,min:k?10:0};return {k,min:Math.round(tr==='vlak'?k/45*60+20:k/65*60+5)}};
@@ -688,7 +703,7 @@ let DT={t:0,x:0,y:0},DS=null;
 document.addEventListener('touchstart',e=>{DS=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
 document.addEventListener('touchend',e=>{
  if(e.defaultPrevented||!DS||e.touches.length)return;const t=e.changedTouches[0];if(Math.hypot(t.clientX-DS.x,t.clientY-DS.y)>10){DT.t=0;return}
- const el=e.target;if(el.closest('input,textarea,select,[contenteditable],#map')){DT.t=0;return}
+ const el=e.target;if(el.closest('input,textarea,select,[contenteditable],#map,.wdisc')){DT.t=0;return}
  const n=Date.now();if(n-DT.t<380&&Math.hypot(t.clientX-DT.x,t.clientY-DT.y)<40){if(e.cancelable)e.preventDefault();const c=el.closest('button,a,label,[data-tab],[data-a],[role=button]');if(c)c.click();DT.t=0;return}
  DT={t:n,x:t.clientX,y:t.clientY}},{passive:false});
 addEventListener('resize',applyLayout);addEventListener('orientationchange',()=>setTimeout(applyLayout,200));
@@ -706,7 +721,7 @@ function render(){
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
  document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
- const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.20</span></footer>`;
+ const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.21</span></footer>`;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
  if(S.tab==='vypravy'&&S.lib){drawLib();const q=document.getElementById('libq');q.oninput=()=>{S.q=q.value;drawLib()}}
@@ -757,7 +772,7 @@ document.addEventListener('click',e=>{
   else if(a==='shuffle'){S.pair=[];render()}else if(a==='close')closeL();
   else if(a==='home'){S.cat=null;S.lib=false;S.pair=[];render();toTop()}
   else if(a==='lib'){S.lib=true;render();toTop()}
-  else if(a==='wheel')openWheel('cat');else if(a==='wheelhome')openWheel('home');else if(a==='spin')spin();
+  else if(a==='wheel')openWheel('cat');else if(a==='wheelhome')openWheel('home');
   else if(a==='onb')onboarding(0);
   else if(a==='onbdone'){D.onboarded=1;save();closeL()}
   else if(a==='showach'){closeL();S.tab='uspechy';render();toTop()}else if(a==='free'){S.free=!S.free;S.pair=[];render()}

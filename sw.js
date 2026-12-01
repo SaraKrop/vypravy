@@ -1,6 +1,6 @@
 /* Offline režim: aplikace funguje i bez internetu. Data deníku sem nepatří, ta jsou v IndexedDB. */
-const V='vypravy-v18';
-const CORE=['./','index.html','app.js?v=18','scenes.js?v=18','ideas.js?v=18','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const V='vypravy-v19';
+const CORE=['./','index.html','app.js?v=19','scenes.js?v=19','ideas.js?v=19','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
