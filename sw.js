@@ -1,6 +1,6 @@
 /* Offline režim: aplikace funguje i bez internetu. Data deníku sem nepatří, ta jsou v IndexedDB. */
-const V='vypravy-v3';
-const CORE=['./','index.html','app.js','scenes.js','ideas.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const V='vypravy-v5';
+const CORE=['./','index.html','app.js?v=5','scenes.js?v=5','ideas.js?v=5','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -10,7 +10,7 @@ self.addEventListener('fetch',e=>{
   const local=u.origin===location.origin;
   if(local){
     /* vlastní soubory: nejdřív síť (ať se aktualizace projeví), bez sítě z cache */
-    e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(ca=>ca.put(e.request,c));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));
+    e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{const c=r.clone();caches.open(V).then(ca=>ca.put(e.request,c));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))));
   }else if(u.hostname==='unpkg.com'||u.hostname.includes('fonts.g')){
     e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(n=>{const c=n.clone();caches.open(V).then(ca=>ca.put(e.request,c));return n})));
   }
