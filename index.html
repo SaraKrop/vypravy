@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Výpravy Sáry a Fíly</title>
 <meta name="description" content="Rande a side questy pro Sáru a Fílu">
-<meta name="theme-color" content="#1f4230">
+<meta name="theme-color" content="#2d5f41">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,8 +19,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{color-scheme:light;--bg:#e6ede4;--ink:#16211a;--mut:#5d6b60;--line:#d3ded1;--soft:#e9f0e6;--card:#fff;--panel:#d8e3d5;--g:#2e5c3f;--g2:#2e5c3f;--gd:#1f4230;--gold:#c99a3e;--acc:#2e5c3f;--accInk:#fff;--hero:linear-gradient(160deg,#4a7a52,#6f9a6a);--heroTop:#4a7a52;--heroInk:#fff;--forest:rgba(20,45,30,.28);--nav:#f4f8f3;--chipBg:#e6efe2;--chipInk:#2e5c3f;--tried:#7a5a17;--tried-bg:#f4ead6;--season:#8a5a24;--season-bg:#efe4d2;--map:#e9efe7;--bline:#b7c8b3;--red:#a8483b;--redLine:#dcb2aa;--t-h:#eef4f6;--t-v:#f8efe3;--t-p:#f0f6ea;--t-d:#f6f3ea;--t-w:#e8edf5}
-:root[data-theme=night]{color-scheme:dark;--bg:#10201a;--ink:#f1efe6;--mut:#a8b8a8;--line:#28443a;--soft:#22392f;--card:#1b3127;--panel:#172a22;--g:#9cc9a6;--g2:#3f7a55;--gd:#1f4230;--gold:#e0b056;--acc:#d9a441;--accInk:#16201a;--hero:linear-gradient(170deg,#0b1712,#1f4230);--heroTop:#0b1712;--heroInk:#f6f1e2;--forest:rgba(0,0,0,.55);--nav:#0d1a14;--chipBg:#264336;--chipInk:#e9cf8f;--tried:#e5c27a;--tried-bg:#2c2618;--season:#e3b77d;--season-bg:#2c261c;--map:#151d17;--bline:#45685a;--red:#ee9a8c;--redLine:#6a3a33;--t-h:#1d3530;--t-v:#33281c;--t-p:#22392a;--t-d:#2a3327;--t-w:#182638}
+:root{color-scheme:light;--bg:#eef3ec;--ink:#132019;--mut:#4b5a4f;--line:#cbd8c7;--soft:#e5ede1;--card:#fff;--panel:#e1e9dd;--g:#275a3b;--g2:#2e6b45;--gd:#1d4029;--gold:#c98a1c;--goldT:#8a5c0f;--acc:#2e6b45;--accInk:#fff;--hero:linear-gradient(160deg,#2d5f41 0%,#3f7a52 100%);--heroTop:#2d5f41;--heroInk:#fff;--forest:rgba(12,38,22,.34);--nav:#fff;--chipBg:#e1ecdc;--chipInk:#24533a;--tried:#7a5a17;--tried-bg:#f6ead2;--season:#83521b;--season-bg:#f2e5d0;--map:#e9efe7;--bline:#97ab92;--red:#a3402f;--redLine:#d9a79d;--shadow:0 1px 2px rgba(19,40,26,.07),0 6px 18px rgba(19,40,26,.07);--t-h:#e7f0f4;--t-v:#f8ecdd;--t-p:#e9f2e1;--t-d:#f5eedf;--t-w:#e5e9f5}
+:root[data-theme=night]{color-scheme:dark;--bg:#10201a;--ink:#f1efe6;--mut:#a8b8a8;--line:#28443a;--soft:#22392f;--card:#1b3127;--panel:#172a22;--g:#9cc9a6;--g2:#3f7a55;--gd:#1f4230;--gold:#e0b056;--goldT:#e0b056;--shadow:none;--acc:#d9a441;--accInk:#16201a;--hero:linear-gradient(170deg,#0b1712,#1f4230);--heroTop:#0b1712;--heroInk:#f6f1e2;--forest:rgba(0,0,0,.55);--nav:#0d1a14;--chipBg:#264336;--chipInk:#e9cf8f;--tried:#e5c27a;--tried-bg:#2c2618;--season:#e3b77d;--season-bg:#2c261c;--map:#151d17;--bline:#45685a;--red:#ee9a8c;--redLine:#6a3a33;--t-h:#1d3530;--t-v:#33281c;--t-p:#22392a;--t-d:#2a3327;--t-w:#182638}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;margin:0;overflow:hidden;background:linear-gradient(to bottom,var(--heroTop) 0,var(--heroTop) 30%,var(--bg) 30%,var(--bg) 70%,var(--nav) 70%) var(--bg)}
 body{height:100%;overflow:hidden;display:flex;flex-direction:column;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,ui-rounded,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-a
 .hero h1{font-size:21px;font-weight:900;letter-spacing:-.02em;line-height:1.1;margin:0;color:var(--heroInk)}
 .hero small{display:block;color:var(--heroInk);opacity:.82;font-size:13px;font-weight:700}
 .app.ov{margin-top:-56px;position:relative;z-index:2}
-.mbody .lbl{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:900;color:var(--gold)}
+.mbody .lbl{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:900;color:var(--goldT)}
 .mbody .lbl i{width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .hero:not(.big) .forest{height:30px;opacity:.75}
 @media(max-width:479px){.mission .gl{display:none}}
@@ -112,7 +112,7 @@ svg.sc{display:block;width:100%;height:100%}
 .cfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
 .swapb{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:var(--mut);background:var(--soft);border-radius:999px;padding:7px 12px;min-height:34px}
 .swapb svg{width:15px;height:15px}
-.plan{display:inline-flex!important;align-items:center;gap:5px;color:var(--gold)!important;font-weight:900!important}
+.plan{display:inline-flex!important;align-items:center;gap:5px;color:var(--goldT)!important;font-weight:900!important}
 .plan svg{width:14px;height:14px}
 .libbtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:14px 16px;border-radius:20px;border:1.5px dashed var(--line);font-weight:900}
 .libbtn>svg{width:26px;height:26px;color:var(--g);flex:none}
@@ -138,7 +138,7 @@ svg.sc{display:block;width:100%;height:100%}
 @keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(560px) rotate(540deg);opacity:0}}
 .celeb{position:relative;z-index:1;text-align:center}
 .celeb .badges{display:flex;flex-wrap:wrap;justify-content:center}
-.lvlup{font-weight:900;color:var(--gold);font-size:15px;margin-top:10px}
+.lvlup{font-weight:900;color:var(--goldT);font-size:15px;margin-top:10px}
 .pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes pop{0%{transform:scale(.2)}100%{transform:scale(1)}}
 .sheet .pan{position:relative}
@@ -218,12 +218,16 @@ html.duo.rail nav{border-left:0}
 nav{position:relative;flex:none;z-index:500;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px max(8px,env(safe-area-inset-right,0px)) max(6px,calc(env(safe-area-inset-bottom,0px) - 12px)) max(8px,env(safe-area-inset-left,0px));z-index:500}
 nav .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:640px}
 nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--mut);padding:6px 0;min-height:50px;text-align:center}
-nav button svg{width:24px;height:24px}
+nav button svg{width:56px;height:30px;padding:3px 16px;border-radius:999px;box-sizing:border-box;transition:background .2s}
 nav button.on{color:var(--g)}
+nav button.on svg{background:color-mix(in srgb,var(--g2) 16%,transparent)}
+:root[data-theme=night] nav button.on svg{background:color-mix(in srgb,var(--g) 18%,transparent)}
+html.rail nav button svg{width:26px;height:26px;padding:0}
+html.rail nav button.on svg{background:none}
 .sheet{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
 .sheet .pan{background:var(--bg);width:100%;max-width:780px;max-height:92%;overflow:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;border-radius:28px 28px 0 0;padding:0 0 calc(24px + env(safe-area-inset-bottom,0px))}
 .sheet .hd{position:relative;height:190px}
-.sheet .hd .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 16px;background:linear-gradient(transparent,rgba(10,25,16,.82));color:#fff}
+.sheet .hd .cap{position:absolute;left:0;right:0;bottom:0;padding:48px 20px 16px;background:linear-gradient(rgba(10,25,16,0),rgba(10,25,16,.6) 40%,rgba(10,25,16,.9));color:#fff}
 .sheet .hd h2{color:#fff;margin:0}
 .sheet .hd .cap div{font-size:15px;opacity:.92}
 .sheet .x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:22px;text-align:center}
@@ -237,11 +241,11 @@ ol,ul{padding-left:20px;margin:0}li{margin:4px 0}
 .quest b{display:block}
 .maplink{color:var(--g);font-weight:800}
 .stars{display:flex;gap:4px}.stars button{font-size:32px;line-height:1;color:var(--line);width:44px;height:44px;text-align:center}.stars button.on{color:var(--gold)}
-.gold{color:var(--gold)}
+.gold{color:var(--goldT)}
 label.fl{display:block;font-weight:800;font-size:14px;margin:16px 0 6px}
 textarea,input[type=date],input[type=text],select{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink)}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:800;margin-top:16px}
-.check input{width:24px;height:24px;accent-color:#2e5c3f;flex:none}
+.check input{width:24px;height:24px;accent-color:var(--g2);flex:none}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
 .photos .ph{aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--soft);position:relative}
 .photos .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -262,7 +266,7 @@ textarea,input[type=date],input[type=text],select{width:100%;font:inherit;font-s
 .entry{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);width:100%}
 .entry .th{width:64px;height:52px;border-radius:12px;overflow:hidden;flex:none}
 .entry b{display:block;line-height:1.25}.entry span{font-size:14px;color:var(--mut)}
-.entry .st{margin-left:auto;color:var(--gold);font-weight:900;white-space:nowrap;padding-left:6px}
+.entry .st{margin-left:auto;color:var(--goldT);font-weight:900;white-space:nowrap;padding-left:6px}
 #map{height:min(64vh,600px);min-height:300px;border-radius:24px;overflow:hidden;background:var(--map);z-index:1}
 .darkmap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
 .pin{width:22px;height:22px;border-radius:50%;background:#2e5c3f;border:3px solid #fff;box-shadow:0 0 0 6px rgba(46,92,63,.18)}
@@ -315,7 +319,7 @@ textarea,input[type=date],input[type=text],select{width:100%;font:inherit;font-s
 .locnote{font-size:14px;color:var(--mut);margin:-4px 0 12px;background:var(--soft);border-radius:12px;padding:10px 12px}
 .why{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:4px;background:rgba(15,30,20,.78);color:#fff;font-size:12px;font-weight:900;border-radius:999px;padding:4px 9px 4px 7px}
 .why svg{width:13px;height:13px;color:#e8b65a}
-.whyt{font-size:13px;font-weight:800;color:var(--gold);margin:0 0 4px}
+.whyt{font-size:13px;font-weight:800;color:var(--goldT);margin:0 0 4px}
 .wheelcta{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:12px 16px;border-radius:20px;background:linear-gradient(120deg,var(--gd),var(--g2));color:#fff}
 .wheelcta b{display:block;font-size:17px}.wheelcta small{display:block;font-size:13px;opacity:.85;font-weight:700}
 .wheelcta .arr{margin-left:auto;font-size:22px;font-weight:900}
@@ -344,13 +348,13 @@ input[type=time]{width:100%;font:inherit;font-size:16px;border:1.5px solid var(-
 .cnt{font-size:14px;color:var(--mut);font-weight:800;margin-left:6px}
 .checklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .ck{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px;font-weight:700;min-height:44px;cursor:pointer}
-.ck input{width:22px;height:22px;accent-color:#2e5c3f;flex:none}
+.ck input{width:22px;height:22px;accent-color:var(--g2);flex:none}
 .ck input:checked+span{text-decoration:line-through;color:var(--mut)}
 .likes{display:grid;gap:10px}
 .like{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:12px;align-items:center}
 .like .ln{font-weight:800;line-height:1.2}.like .ln small{display:block;color:var(--mut);font-size:12px;font-weight:700}
 .like .lb{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}.like .lb i{display:block;height:100%;background:var(--gold);border-radius:6px}
-.like b{color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.like b{color:var(--goldT);white-space:nowrap;font-variant-numeric:tabular-nums}
 .planin{border:0;cursor:pointer}
 .x.xs{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--ink);font-size:22px;text-align:center}
 .wheelwrap{position:relative}
@@ -360,14 +364,14 @@ input[type=time]{width:100%;font:inherit;font-size:16px;border:1.5px solid var(-
 .now{margin:0 0 20px}
 .now .secth b{display:inline-flex;align-items:center;gap:6px}
 .now .secth b svg{width:19px;height:19px;color:var(--gold)}
-.mission{display:flex;gap:12px;align-items:stretch;width:100%;background:var(--card);border:2px solid var(--gold);border-radius:22px;padding:8px;box-shadow:0 6px 18px rgba(201,154,62,.14)}
+.mission{display:flex;gap:12px;align-items:stretch;width:100%;background:var(--card);border:2px solid var(--gold);border-radius:22px;padding:8px;box-shadow:0 6px 18px rgba(201,138,28,.16)}
 .mission .th{width:96px;min-height:86px;border-radius:14px;overflow:hidden;flex:none;position:relative}
 .mission .th svg.sc{position:absolute;inset:0}
 .mbadge{position:absolute;left:6px;bottom:6px;background:rgba(15,30,20,.82);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .mbody{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:2px 0}
 .mbody b{font-size:17px;line-height:1.2}
 .since,.mq{font-size:13px;font-weight:800;color:var(--mut)}
-.mq{display:inline-flex;align-items:center;gap:4px;color:var(--gold)}
+.mq{display:inline-flex;align-items:center;gap:4px;color:var(--goldT)}
 .mq svg{width:14px;height:14px;flex:none}
 .mission .go{margin-left:auto;align-self:center;color:var(--g);font-weight:900;font-size:15px;white-space:nowrap;padding:0 6px}
 .picker{background:var(--soft);border-radius:26px;padding:18px 12px 12px;margin:4px 0 0}
@@ -400,7 +404,7 @@ nav button{position:relative}
  .tile .arr{display:block}
  .tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
 }
-@media(min-width:720px){.active{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}}
+@media(min-width:720px){.active{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}}
 @media(min-width:1000px){.picker{padding:22px 18px 18px}}
 @media(max-width:379px){
  .card{display:block!important}
@@ -427,15 +431,44 @@ html.rail.narrow .mission .th{width:76px}
 html.rail.narrow .mission .gl,html.rail.narrow .step .ctx{display:none}
 html.rail.narrow .picker .locsw button{font-size:13px}
 html.rail.narrow .syncbtns{grid-template-columns:minmax(0,1fr)}
+
+/* --- v1.15: opravy z testu --- */
+.mission .go{flex:none}
+.sheet .hd{width:100%;height:auto;aspect-ratio:320/150;max-height:min(300px,40vh);min-height:170px;overflow:hidden}
+@media(min-width:640px) and (max-width:719px){.card{display:block}.card .top{height:120px;min-height:0}.card .env{left:auto;right:8px}.card p{-webkit-line-clamp:3}}
+/* --- v1.15: Šalvěj s větším kontrastem, hloubka karet --- */
+.card,.tile,.arow,.cal,.searchbox,.picker .locsw button,.libbtn,.stat,.btn.ghost{box-shadow:var(--shadow)}
+.picker{box-shadow:0 1px 0 rgba(255,255,255,.6) inset}
+.picker .locsw button.on{box-shadow:0 4px 14px rgba(29,64,41,.3)}
+.libbtn{background:var(--card);border-style:solid}
+.tile{border-color:color-mix(in srgb,var(--line) 80%,transparent)}
+.stat{background:var(--card);border:1.5px solid var(--line)}
+nav{border-top-color:var(--line)}
+.hero h1,.hero .hi{text-shadow:0 1px 2px rgba(0,0,0,.12)}
+:root[data-theme=night] .hero h1,:root[data-theme=night] .hero .hi{text-shadow:none}
+/* Dvojité ťuknutí nepřibližuje (jen ovládací prvky, pole formulářů zůstávají beze změny) */
+button,a,label,summary,[role=button],[data-tab],nav,.tile,.arow,.mission,.chip,.seg,.locsw,.stars,.grid7,.photos,.sheet .x,.wheelcta,.libbtn,.set,.ck{touch-action:manipulation}
+input,textarea,select{touch-action:auto}
+/* Rozložené Duo na šířku a složené Duo se sloupcem: tmavá lišta, na ní jsou dobře vidět bílé ikony stavového řádku */
+html.duo.rail nav{background:var(--heroTop)!important;border-left:0}
+html.duo.rail nav button{color:rgba(255,255,255,.74)}
+html.duo.rail nav button.on{color:#fff;background:rgba(255,255,255,.16)!important}
+html.duo.rail{background:var(--heroTop)}html.duo.rail body{background:var(--heroTop)}
+/* Složené Duo: stránka přes celých 466 pt, lišta ve stavovém sloupci pod hodinami */
+html.rail.cover nav{width:var(--colw,84px)!important;padding:172px 4px max(10px,env(safe-area-inset-bottom,0px)) 4px!important;justify-content:center}
+html.rail.cover nav button{font-size:10px;min-height:56px}
+html.cover .sheet,html.cover .viewer{right:var(--colw,84px)}
+html.cover .toast{right:var(--colw,84px)}
+#sap{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-right:env(safe-area-inset-right,0px)}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
-<div id="layer"></div>
-<script src="scenes.js?v=12"></script>
-<script src="ideas.js?v=12"></script>
+<div id="layer"></div><div id="sap" aria-hidden="true"></div>
+<script src="scenes.js?v=13"></script>
+<script src="ideas.js?v=13"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
