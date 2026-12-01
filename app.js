@@ -246,7 +246,7 @@ function vNast(){
  return `<h2>Nastavení</h2>
  ${D.entries.length&&(nb===null||nb>30)?`<div class="quest" style="margin:0 0 8px">${ic('download')}<div><b>${nb===null?'Ještě nemáte zálohu':'Poslední záloha je '+nb+' dní stará'}</b>Uložte si deník do souboru, ať o vzpomínky nepřijdete.</div></div>`:''}
  ${(()=>{const {rise,set}=sunToday();const m=D.theme||'auto';return `<div class="setblock"><b>Vzhled</b><div class="themesw" role="radiogroup" aria-label="Vzhled">${[['auto','Podle slunce','linear-gradient(90deg,#e6ede4 0 50%,#10201a 50%)'],['day','Šalvěj','linear-gradient(160deg,#4a7a52,#e6ede4)'],['night','Lesní noc','linear-gradient(170deg,#0b1712,#1f4230)']].map(([k,l,g])=>`<button role="radio" aria-checked="${m===k}" class="${m===k?'on':''}" data-theme="${k}"><i style="background:${g}"></i>${l}</button>`).join('')}</div><p class="note" style="margin-top:4px">${m==='auto'?`Přes den šalvěj, po západu slunce lesní noc. Dnes ${base().from==='z Buděk'?'v Buďkách':'v Písku'}: východ ${hhmm(rise)}, západ ${hhmm(set)}.`:'Vzhled je nastavený ručně.'}</p></div>`})()}
-${(()=>{const m=D.navpos||'auto';return `<div class="setblock"><b>Lišta s tlačítky</b><div class="seg wide" role="radiogroup" aria-label="Lišta s tlačítky" style="margin-top:8px">${[['auto','Automaticky'],['bottom','Dole'],['right','Vpravo']].map(([k,l])=>`<button role="radio" aria-checked="${m===k}" class="${m===k?'on':''}" data-navpos="${k}">${l}</button>`).join('')}</div><p class="note" style="margin-top:6px">Automaticky: na iPhonu Duo, na šířku a na tabletu vpravo, na běžném telefonu dole.</p></div>`})()}
+${(()=>{const m=D.navpos||'auto';return `<div class="setblock"><b>Lišta s tlačítky</b><div class="seg wide" role="radiogroup" aria-label="Lišta s tlačítky" style="margin-top:8px">${[['auto','Automaticky'],['bottom','Dole'],['right','Vpravo']].map(([k,l])=>`<button role="radio" aria-checked="${m===k}" class="${m===k?'on':''}" data-navpos="${k}">${l}</button>`).join('')}</div><p class="note" style="margin-top:6px">Automaticky: na šířku (i rozložené Duo) a na tabletu vpravo, na telefonu a složeném Duu dole.</p></div>`})()}
  ${(()=>{const o=other();return `<div class="setblock sync"><b>Společný deník</b>${D.me?`<p class="note" style="margin:4px 0 12px">Tenhle telefon je ${esc(WHO[D.me].n==='Sára'?'Sářin':'Fílův')}. Pošlete ${esc(o.to)} soubor třeba přes WhatsApp nebo AirDrop, ${esc(o.n==='Sára'?'ona':'on')} ho načte a deníky se sloučí. Pak to samé obráceně.${D.lastSync?` Naposledy sloučeno ${fd(D.lastSync)}.`:''}</p><div class="syncbtns"><button class="btn g" data-a="sendsync">${ic('download')} Poslat ${esc(o.to)}</button><label class="btn ghost">${ic('upload')} Načíst ${esc(o.from)}<input type="file" accept=".json,application/json" id="syncIn" aria-label="Načíst soubor ${esc(o.from)}"></label></div><button class="linkb" data-me="">Změnit, čí je telefon</button>`:`<p class="note" style="margin:4px 0 12px">Deník můžete mít oba stejný. Nejdřív vyberte, čí je tenhle telefon.</p><div class="syncbtns"><button class="btn ghost" data-me="sara">Sářin telefon</button><button class="btn ghost" data-me="fila">Fílův telefon</button></div>`}</div>`})()}
  <button class="set" data-a="onb"><div>Jak to funguje<span>Krátký průvodce aplikací</span></div>${ic('help','width="22" height="22"')}</button>
  <button class="set" data-a="custom"><div>Přidat vlastní nápad<span>Název, popis, délka, štítky a side quest</span></div>${ic('plus','width="22" height="22"')}</button>
@@ -562,8 +562,12 @@ function applyLayout(){
  const w=innerWidth;if(w!==VH.w)VH={w,h:innerHeight};else VH.h=Math.max(VH.h,innerHeight); /* klávesnice nesmí přepnout lištu */
  const pref=(typeof D!=='undefined'&&D&&D.navpos)||'auto';
  const touch=matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches;
- const sr=Math.min(screen.width,screen.height)/Math.max(screen.width,screen.height); /* Duo má téměř čtvercový displej, běžný telefon úzký */
- const rail=pref==='right'?true:pref==='bottom'?false:touch&&w>=340&&(w/VH.h>=0.8||sr>=0.62);
+ const sa=Math.min(screen.width,screen.height),sr=sa/Math.max(screen.width,screen.height); /* Duo má téměř čtvercový displej, běžný telefon úzký */
+ const duo=sa<=520&&sr>=0.62; /* iPhone Duo hlásí 466×678 pt složený i rozložený */
+ /* Duo: vpravo je už stavový sloupec iOS (84 pt, mimo plochu aplikace), druhý sloupec by ubral místo.
+    Složené a rozložené na výšku = lišta dole, rozložené na šířku = lišta vpravo. */
+ const auto=duo?touch&&w>=600&&w>VH.h:touch&&w>=340&&(w/VH.h>=0.8||sr>=0.62);
+ const rail=pref==='right'?true:pref==='bottom'?false:auto;
  const r=document.documentElement;r.classList.toggle('narrow',rail&&w<520);if(r.classList.contains('rail')!==rail){r.classList.toggle('rail',rail);if(S.tab==='mapa'&&MAP)setTimeout(()=>MAP.invalidateSize(),50)}
  return rail}
 addEventListener('resize',applyLayout);addEventListener('orientationchange',()=>setTimeout(applyLayout,200));
@@ -581,7 +585,7 @@ function render(){
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
  applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
- const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.13</span></footer>`;
+ const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.14</span></footer>`;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
  if(S.tab==='vypravy'&&S.lib){drawLib();const q=document.getElementById('libq');q.oninput=()=>{S.q=q.value;drawLib()}}
