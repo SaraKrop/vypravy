@@ -318,7 +318,7 @@ function entryForm(opts){
   if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:st,note,quest:q,photos});await save();closeL();render();toast('Zápis upraven');return}
   const before=progress();
   const id=String(opts.id);D.entries.push({uid:uid(),id,date,stars:st,note,quest:q,photos,idea:x});D.active=D.active.filter(k=>String(k.id)!==id);D.tried=D.tried.filter(k=>k!==id);await save();
-  closeL();S.tab='denik';S.cat=null;S.lib=false;S.pair=[];S.month=[pd(date).getFullYear(),pd(date).getMonth()];render();scrollTo(0,0);
+  closeL();S.tab='denik';S.cat=null;S.lib=false;S.pair=[];S.month=[pd(date).getFullYear(),pd(date).getMonth()];render();toTop();
   const pts=(PTS[x.c]||0)+(q?5:0);const after=progress();const nb=after.badges.filter(b=>!before.badges.includes(b));
   if(nb.length||after.li>before.li)celebrate(pts,nb,after.li>before.li?LVL[after.li][1]:null);else toast(`+${pts} bodů, výprava je v deníku`)};
  /* zavření bez uložení: smazat nově přidané fotky */
@@ -485,13 +485,14 @@ async function restore(file){
   try{await DB.clear('photos');for(const [k,u] of Object.entries(j.photos||{})){const b=await (await fetch(u)).blob();await DB.put('photos',k,b)}D={...blank(),...j.state};await save();reindex();render();toast('Deník obnoven')}catch(err){toast('Obnova se nepovedla: '+err.message)}},true)}
 
 /* ---------- vykreslení ---------- */
+const toTop=()=>{const sc=document.getElementById('scroller');if(sc)sc.scrollTop=0};
 const TABS=[['vypravy','Výpravy','compass'],['denik','Deník','book'],['mapa','Mapa','map'],['uspechy','Úspěchy','star'],['nast','Nastavení','gear']];
 function render(){
  PREF=prefs();
  const v=S.tab==='vypravy'?(S.lib?vLib():S.cat?vCat():vHome()):{denik:vDenik,mapa:vMapa,uspechy:vUspechy,nast:vNast}[S.tab]();
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
- document.getElementById('app').innerHTML=`<header>${LOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></header>${v}`;
+ document.getElementById('app').innerHTML=`<header>${LOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></header>${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.8</span></footer>`;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
  if(S.tab==='vypravy'&&S.lib){drawLib();const q=document.getElementById('libq');q.oninput=()=>{S.q=q.value;drawLib()}}
@@ -510,7 +511,7 @@ function bindCards(){
 
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-wstart],[data-wprev],[data-plan]');if(!t)return;const d=t.dataset;
- if(d.tab){S.tab=d.tab;S.cat=null;S.lib=false;S.pair=[];closeL();render();scrollTo(0,0)}
+ if(d.tab){S.tab=d.tab;S.cat=null;S.lib=false;S.pair=[];closeL();render();toTop()}
  else if(d.start){closeL();start(d.start)}
  else if(d.swap!==undefined){swap(+d.swap)}
  else if(d.swapclose!==undefined){closeL();swap(+d.swapclose)}
@@ -521,7 +522,7 @@ document.addEventListener('click',e=>{
  else if(d.wstart){closeL();start(d.wstart)}
  else if(d.wprev){ideaDetail(d.wprev,'lib')}
  else if(d.plan){plannerSheet(d.plan)}
- else if(d.cat){S.cat=d.cat;S.pair=[];render();scrollTo(0,0)}
+ else if(d.cat){S.cat=d.cat;S.pair=[];render();toTop()}
  else if(d.env){S.env=d.env;S.pair=[];render()}
  else if(d.done)entryForm({id:d.done});
  else if(d.act)ideaDetail(d.act);
@@ -537,12 +538,12 @@ document.addEventListener('click',e=>{
  else{const a=d.a;
   if(a==='memoclose'){const m=t.closest('[data-memo]');D.memoKey=m.dataset.key;save();render()}
   else if(a==='shuffle'){S.pair=[];render()}else if(a==='close')closeL();
-  else if(a==='home'){S.cat=null;S.lib=false;S.pair=[];render();scrollTo(0,0)}
-  else if(a==='lib'){S.lib=true;render();scrollTo(0,0)}
+  else if(a==='home'){S.cat=null;S.lib=false;S.pair=[];render();toTop()}
+  else if(a==='lib'){S.lib=true;render();toTop()}
   else if(a==='wheel')openWheel('cat');else if(a==='wheelhome')openWheel('home');else if(a==='spin')spin();
   else if(a==='onb')onboarding(0);
   else if(a==='onbdone'){D.onboarded=1;save();closeL()}
-  else if(a==='showach'){closeL();S.tab='uspechy';render();scrollTo(0,0)}else if(a==='free'){S.free=!S.free;S.pair=[];render()}
+  else if(a==='showach'){closeL();S.tab='uspechy';render();toTop()}else if(a==='free'){S.free=!S.free;S.pair=[];render()}
   else if(a==='prev'||a==='next'){let[y,m]=S.month;m+=a==='next'?1:-1;if(m<0){m=11;y--}if(m>11){m=0;y++}S.month=[y,m];render()}
   else if(a==='custom')customForm();else if(a==='customlist')customList();else if(a==='backup')backup()}
 });
