@@ -94,7 +94,7 @@ const DB={db:null,
  keys(store){return new Promise((res,rej)=>{const r=this.db.transaction(store).objectStore(store).getAllKeys();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
  clear(store){return this.tx(store,'readwrite',s=>{s.clear()})}};
 
-const blank=()=>({v:1,entries:[],active:[],tried:[],custom:[],packs:[],memoKey:'',loc:'pisek',theme:'auto',lastBackup:'',me:'',lastSync:'',gone:{},created:today()});
+const blank=()=>({v:1,entries:[],active:[],tried:[],custom:[],packs:[],memoKey:'',loc:'pisek',theme:'auto',lastBackup:'',me:'',navpos:'auto',lastSync:'',gone:{},created:today()});
 let D=blank();
 const save=()=>DB.put('kv','state',D).catch(e=>toast('Uložení se nepovedlo: '+e.message));
 
@@ -246,7 +246,8 @@ function vNast(){
  return `<h2>Nastavení</h2>
  ${D.entries.length&&(nb===null||nb>30)?`<div class="quest" style="margin:0 0 8px">${ic('download')}<div><b>${nb===null?'Ještě nemáte zálohu':'Poslední záloha je '+nb+' dní stará'}</b>Uložte si deník do souboru, ať o vzpomínky nepřijdete.</div></div>`:''}
  ${(()=>{const {rise,set}=sunToday();const m=D.theme||'auto';return `<div class="setblock"><b>Vzhled</b><div class="themesw" role="radiogroup" aria-label="Vzhled">${[['auto','Podle slunce','linear-gradient(90deg,#e6ede4 0 50%,#10201a 50%)'],['day','Šalvěj','linear-gradient(160deg,#4a7a52,#e6ede4)'],['night','Lesní noc','linear-gradient(170deg,#0b1712,#1f4230)']].map(([k,l,g])=>`<button role="radio" aria-checked="${m===k}" class="${m===k?'on':''}" data-theme="${k}"><i style="background:${g}"></i>${l}</button>`).join('')}</div><p class="note" style="margin-top:4px">${m==='auto'?`Přes den šalvěj, po západu slunce lesní noc. Dnes ${base().from==='z Buděk'?'v Buďkách':'v Písku'}: východ ${hhmm(rise)}, západ ${hhmm(set)}.`:'Vzhled je nastavený ručně.'}</p></div>`})()}
-${(()=>{const o=other();return `<div class="setblock sync"><b>Společný deník</b>${D.me?`<p class="note" style="margin:4px 0 12px">Tenhle telefon je ${esc(WHO[D.me].n==='Sára'?'Sářin':'Fílův')}. Pošlete ${esc(o.to)} soubor třeba přes WhatsApp nebo AirDrop, ${esc(o.n==='Sára'?'ona':'on')} ho načte a deníky se sloučí. Pak to samé obráceně.${D.lastSync?` Naposledy sloučeno ${fd(D.lastSync)}.`:''}</p><div class="syncbtns"><button class="btn g" data-a="sendsync">${ic('download')} Poslat ${esc(o.to)}</button><label class="btn ghost">${ic('upload')} Načíst ${esc(o.from)}<input type="file" accept=".json,application/json" id="syncIn" aria-label="Načíst soubor ${esc(o.from)}"></label></div><button class="linkb" data-me="">Změnit, čí je telefon</button>`:`<p class="note" style="margin:4px 0 12px">Deník můžete mít oba stejný. Nejdřív vyberte, čí je tenhle telefon.</p><div class="syncbtns"><button class="btn ghost" data-me="sara">Sářin telefon</button><button class="btn ghost" data-me="fila">Fílův telefon</button></div>`}</div>`})()}
+${(()=>{const m=D.navpos||'auto';return `<div class="setblock"><b>Lišta s tlačítky</b><div class="seg wide" role="radiogroup" aria-label="Lišta s tlačítky" style="margin-top:8px">${[['auto','Automaticky'],['bottom','Dole'],['right','Vpravo']].map(([k,l])=>`<button role="radio" aria-checked="${m===k}" class="${m===k?'on':''}" data-navpos="${k}">${l}</button>`).join('')}</div><p class="note" style="margin-top:6px">Automaticky: na iPhonu Duo, na šířku a na tabletu vpravo, na běžném telefonu dole.</p></div>`})()}
+ ${(()=>{const o=other();return `<div class="setblock sync"><b>Společný deník</b>${D.me?`<p class="note" style="margin:4px 0 12px">Tenhle telefon je ${esc(WHO[D.me].n==='Sára'?'Sářin':'Fílův')}. Pošlete ${esc(o.to)} soubor třeba přes WhatsApp nebo AirDrop, ${esc(o.n==='Sára'?'ona':'on')} ho načte a deníky se sloučí. Pak to samé obráceně.${D.lastSync?` Naposledy sloučeno ${fd(D.lastSync)}.`:''}</p><div class="syncbtns"><button class="btn g" data-a="sendsync">${ic('download')} Poslat ${esc(o.to)}</button><label class="btn ghost">${ic('upload')} Načíst ${esc(o.from)}<input type="file" accept=".json,application/json" id="syncIn" aria-label="Načíst soubor ${esc(o.from)}"></label></div><button class="linkb" data-me="">Změnit, čí je telefon</button>`:`<p class="note" style="margin:4px 0 12px">Deník můžete mít oba stejný. Nejdřív vyberte, čí je tenhle telefon.</p><div class="syncbtns"><button class="btn ghost" data-me="sara">Sářin telefon</button><button class="btn ghost" data-me="fila">Fílův telefon</button></div>`}</div>`})()}
  <button class="set" data-a="onb"><div>Jak to funguje<span>Krátký průvodce aplikací</span></div>${ic('help','width="22" height="22"')}</button>
  <button class="set" data-a="custom"><div>Přidat vlastní nápad<span>Název, popis, délka, štítky a side quest</span></div>${ic('plus','width="22" height="22"')}</button>
  ${D.custom.length?`<button class="set" data-a="customlist"><div>Naše vlastní nápady<span>${D.custom.length} ${plural(D.custom.length,'nápad','nápady','nápadů')} · upravit nebo smazat</span></div>›</button>`:''}
@@ -552,10 +553,21 @@ function sunTimes(date,lat,lon){
  const dec=Math.asin(Math.sin(lam*rad)*Math.sin(23.4397*rad));
  const cw=(Math.sin(-0.833*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec));const w=Math.acos(Math.max(-1,Math.min(1,cw)))/rad;
  const t=j=>new Date((j-2440587.5)*864e5);return {rise:t(Jt-w/360),set:t(Jt+w/360)}}
-const sunToday=()=>{const ll=(BASES[D.loc]||BASES.pisek).ll;return sunTimes(new Date(),ll[0],ll[1])};
+const sunToday=()=>{const ll=(BASES[D.loc]||BASES.pisek).ll;const d=new Date();return sunTimes(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12),ll[0],ll[1])};
 const hhmm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
 function themeNow(){const m=D.theme||'auto';if(m==='day'||m==='night')return m;const {rise,set}=sunToday(),now=new Date();return now>=rise&&now<set?'day':'night'}
-function applyTheme(){const t=themeNow(),root=document.documentElement;if(root.dataset.theme!==t){root.dataset.theme=t;const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=t==='night'?'#0b1712':'#4a7a52';if(S.tab==='mapa'&&MAP)drawMap()}return t}
+/* ---------- rozložení: lišta dole, nebo vpravo (iPhone Duo, na šířku, tablet) ---------- */
+let VH={w:0,h:0};
+function applyLayout(){
+ const w=innerWidth;if(w!==VH.w)VH={w,h:innerHeight};else VH.h=Math.max(VH.h,innerHeight); /* klávesnice nesmí přepnout lištu */
+ const pref=(typeof D!=='undefined'&&D&&D.navpos)||'auto';
+ const touch=matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches;
+ const sr=Math.min(screen.width,screen.height)/Math.max(screen.width,screen.height); /* Duo má téměř čtvercový displej, běžný telefon úzký */
+ const rail=pref==='right'?true:pref==='bottom'?false:touch&&w>=340&&(w/VH.h>=0.8||sr>=0.62);
+ const r=document.documentElement;r.classList.toggle('narrow',rail&&w<520);if(r.classList.contains('rail')!==rail){r.classList.toggle('rail',rail);if(S.tab==='mapa'&&MAP)setTimeout(()=>MAP.invalidateSize(),50)}
+ return rail}
+addEventListener('resize',applyLayout);addEventListener('orientationchange',()=>setTimeout(applyLayout,200));
+function applyTheme(){applyLayout();const t=themeNow(),root=document.documentElement;if(root.dataset.theme!==t){root.dataset.theme=t;const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=t==='night'?'#0b1712':'#4a7a52';if(S.tab==='mapa'&&MAP)drawMap()}return t}
 const greet=()=>{const h=new Date().getHours();return h<4?'Dobrou noc':h<10?'Dobré ráno':h<12?'Dobré dopoledne':h<18?'Dobrý den':h<22?'Dobrý večer':'Dobrou noc'};
 const FOREST=(()=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;let o='';for(let i=0;i<96;i++){const x=i*17+r()*10,h=24+r()*30,w=h*.46;o+=`<path d="M${x.toFixed(1)} ${(56-h).toFixed(1)}L${(x+w).toFixed(1)} 56H${(x-w).toFixed(1)}Z"/>`}return `<svg class="forest" viewBox="0 0 1640 56" preserveAspectRatio="xMinYMax slice" aria-hidden="true" fill="var(--forest)">${o}</svg>`})();
 const HLOGO='<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42C13 34 5 26 6 16c1-6 7-9 12-6 3 2 5 5 6 9Z" fill="#fbf7ec"/><path d="M24 42c11-8 19-16 18-26-1-6-7-9-12-6-3 2-5 5-6 9Z" fill="#d9a441"/></svg>';
@@ -569,7 +581,7 @@ function render(){
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
  applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
- const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.12</span></footer>`;
+ const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.13</span></footer>`;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
  if(S.tab==='vypravy'&&S.lib){drawLib();const q=document.getElementById('libq');q.oninput=()=>{S.q=q.value;drawLib()}}
@@ -587,7 +599,7 @@ function bindCards(){
  })}
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-me],[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-navpos],[data-me],[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan]');if(!t)return;const d=t.dataset;
  if(d.tab){S.tab=d.tab;S.cat=null;S.lib=false;S.pair=[];closeL();render();toTop()}
  else if(d.start){closeL();start(d.start)}
  else if(d.swap!==undefined){swap(+d.swap)}
@@ -612,6 +624,7 @@ document.addEventListener('click',e=>{
  else if(d.view){photoUrl(d.view).then(u=>{const v=document.createElement('div');v.className='viewer';v.innerHTML=`<img alt="" src="${u}">`;v.onclick=()=>v.remove();document.body.appendChild(v)})}
  else if(d.cedit)customForm(d.cedit);
  else if(d.cdel){const c=D.custom.find(k=>k.id===d.cdel);confirmBox('Smazat nápad?',`„${esc(c.n)}“ zmizí z nabídky. Zápisy v deníku zůstanou.`,'Smazat',()=>{gone('c:'+c.id);D.active.filter(a=>a.id===c.id).forEach(k=>gone('a:'+k.id+':'+k.start));D.custom=D.custom.filter(k=>k!==c);D.active=D.active.filter(a=>a.id!==c.id);save();reindex();render();toast('Nápad smazán')},true)}
+ else if(d.navpos){D.navpos=d.navpos;save();applyLayout();render()}
  else if(d.me!==undefined){D.me=d.me;save();render()}
  else if(d.memo!==undefined){if(d.memo){entryDetail(d.memo)}else{D.memoKey=d.key;save();render()}}
  else{const a=d.a;

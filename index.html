@@ -21,7 +21,7 @@
 :root[data-theme=night]{color-scheme:dark;--bg:#10201a;--ink:#f1efe6;--mut:#a8b8a8;--line:#28443a;--soft:#22392f;--card:#1b3127;--panel:#172a22;--g:#9cc9a6;--g2:#3f7a55;--gd:#1f4230;--gold:#e0b056;--acc:#d9a441;--accInk:#16201a;--hero:linear-gradient(170deg,#0b1712,#1f4230);--heroTop:#0b1712;--heroInk:#f6f1e2;--forest:rgba(0,0,0,.55);--nav:#0d1a14;--chipBg:#264336;--chipInk:#e9cf8f;--tried:#e5c27a;--tried-bg:#2c2618;--season:#e3b77d;--season-bg:#2c261c;--map:#151d17;--bline:#45685a;--red:#ee9a8c;--redLine:#6a3a33;--t-h:#1d3530;--t-v:#33281c;--t-p:#22392a;--t-d:#2a3327;--t-w:#182638}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;margin:0;overflow:hidden;background:linear-gradient(to bottom,var(--heroTop) 0,var(--heroTop) 30%,var(--bg) 30%,var(--bg) 70%,var(--nav) 70%) var(--bg)}
-body{height:100%;height:100dvh;overflow:hidden;display:flex;flex-direction:column;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,ui-rounded,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{height:100%;overflow:hidden;display:flex;flex-direction:column;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,ui-rounded,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-align:inherit;padding:0}
 [hidden]{display:none!important}
 .scroller{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
@@ -169,6 +169,20 @@ svg.sc{display:block;width:100%;height:100%}
 }
 @media(max-height:620px) and (min-width:560px){.hero .hi br.nb{display:none}}
 @media(min-width:640px){.pair{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Boční lišta vpravo: iPhone Duo (složený i rozložený), telefon na šířku, tablet.
+   Na běžném iPhonu a Androidu zůstává klasická lišta dole. */
+html.rail{background:var(--nav)}
+html.rail body{flex-direction:row;background:var(--nav)}
+html.rail .scroller{order:1;background:var(--bg)}
+html.rail nav{order:2;flex:none;width:calc(80px + env(safe-area-inset-right,0px));flex-direction:column;justify-content:center;border-top:0;border-left:1px solid var(--line);padding:max(12px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) 8px}
+html.rail nav .in{grid-template-columns:minmax(0,1fr);gap:4px;max-width:none}
+html.rail nav button{min-height:58px;padding:7px 0 6px;border-radius:16px;gap:3px}
+html.rail nav button.on{background:color-mix(in srgb,var(--g2) 15%,transparent)}
+:root[data-theme=night].rail nav button.on{background:color-mix(in srgb,var(--g) 16%,transparent)}
+html.rail .hero{padding-right:16px}
+html.rail .app{padding-right:16px}
+html.rail .toast{max-width:calc(100% - 120px)}
 @media(prefers-reduced-motion:reduce){.party{display:none}.pop{animation:none}}
 .hint{text-align:center;color:var(--mut);font-size:13px;margin:12px 0 6px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:900;font-size:16px;background:var(--ink);color:var(--bg);text-align:center}
@@ -242,7 +256,7 @@ textarea,input[type=date],input[type=text],select{width:100%;font:inherit;font-s
 .entry .th{width:64px;height:52px;border-radius:12px;overflow:hidden;flex:none}
 .entry b{display:block;line-height:1.25}.entry span{font-size:14px;color:var(--mut)}
 .entry .st{margin-left:auto;color:var(--gold);font-weight:900;white-space:nowrap;padding-left:6px}
-#map{height:min(64vh,600px);min-height:360px;border-radius:24px;overflow:hidden;background:var(--map);z-index:1}
+#map{height:min(64vh,600px);min-height:300px;border-radius:24px;overflow:hidden;background:var(--map);z-index:1}
 .darkmap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
 .pin{width:22px;height:22px;border-radius:50%;background:#2e5c3f;border:3px solid #fff;box-shadow:0 0 0 6px rgba(46,92,63,.18)}
 .homepin{width:34px;height:30px;border-radius:10px;background:#c99a3e;border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;position:relative}
@@ -392,15 +406,29 @@ nav button{position:relative}
 }
 @media(min-width:600px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1100px){.stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* úzký displej s boční lištou (složené Duo): kompaktnější lišta i karty */
+html.rail.narrow nav{width:calc(66px + env(safe-area-inset-right,0px));padding-left:5px;padding-right:max(5px,env(safe-area-inset-right,0px))}
+html.rail.narrow nav button{font-size:10px;min-height:54px}
+html.rail.narrow .app{padding-left:12px;padding-right:12px}
+html.rail.narrow .tile .th{width:84px}
+html.rail.narrow .tile b{font-size:18px}
+html.rail.narrow .tile{gap:10px;padding-right:10px}
+html.rail.narrow .card{display:block!important}
+html.rail.narrow .card .top{height:86px!important;min-height:0!important}
+html.rail.narrow .card .env{left:auto;right:8px}
+html.rail.narrow .mission .th{width:76px}
+html.rail.narrow .mission .gl,html.rail.narrow .step .ctx{display:none}
+html.rail.narrow .picker .locsw button{font-size:13px}
+html.rail.narrow .syncbtns{grid-template-columns:minmax(0,1fr)}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=10"></script>
-<script src="ideas.js?v=10"></script>
+<script src="scenes.js?v=11"></script>
+<script src="ideas.js?v=11"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
