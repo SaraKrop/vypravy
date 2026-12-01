@@ -1,4 +1,4 @@
-/* Výpravy Sáry a Fíly – aplikace. Všechna data zůstávají v tomto zařízení (IndexedDB). */
+/* Výpravy Sáry a Fíly – aplikace. Data jsou v telefonu (IndexedDB) a ve společném úložišti Supabase. */
 (function(){
 'use strict';
 const {scene,spr}=window.SCENES;
@@ -247,18 +247,18 @@ function vUspechy(){
 function vNast(){
  const nb=D.lastBackup?Math.round((pd(today())-pd(D.lastBackup))/864e5):null;
  return `<h2>Nastavení</h2>
- ${D.entries.length&&(nb===null||nb>30)?`<div class="quest" style="margin:0 0 8px">${ic('download')}<div><b>${nb===null?'Ještě nemáte zálohu':'Poslední záloha je '+nb+' dní stará'}</b>Uložte si deník do souboru, ať o vzpomínky nepřijdete.</div></div>`:''}
+ ${D.entries.length&&(nb===null||nb>30)?`<div class="quest" style="margin:0 0 8px">${ic('download')}<div><b>${nb===null?'Ještě nemáte zálohu do souboru':'Poslední záloha do souboru je '+nb+' dní stará'}</b>Deník je v bezpečí i v úložišti, vlastní kopie se ale hodí jako pojistka navíc.</div></div>`:''}
  ${(()=>{const {rise,set}=sunToday();const m=D.theme||'auto';return `<div class="setblock"><b>Vzhled</b><div class="themesw" role="radiogroup" aria-label="Vzhled">${[['auto','Podle slunce','linear-gradient(90deg,#eef3ec 0 50%,#10201a 50%)'],['day','Šalvěj','linear-gradient(160deg,#2d5f41,#eef3ec)'],['night','Lesní noc','linear-gradient(170deg,#0b1712,#1f4230)']].map(([k,l,g])=>`<button role="radio" aria-checked="${m===k}" class="${m===k?'on':''}" data-theme="${k}"><i style="background:${g}"></i>${l}</button>`).join('')}</div><p class="note" style="margin-top:4px">${m==='auto'?`Přes den šalvěj, po západu slunce lesní noc. Dnes ${base().from==='z Buděk'?'v Buďkách':'v Písku'}: východ ${hhmm(rise)}, západ ${hhmm(set)}.`:'Vzhled je nastavený ručně.'}</p></div>`})()}
 
  ${CLOUD_ON?cloudBlock():(()=>{const o=other();return `<div class="setblock sync"><b>Společný deník</b>${D.me?`<p class="note" style="margin:4px 0 12px">Tenhle telefon je ${esc(WHO[D.me].n==='Sára'?'Sářin':'Fílův')}. Pošlete ${esc(o.to)} soubor třeba přes WhatsApp nebo AirDrop, ${esc(o.n==='Sára'?'ona':'on')} ho načte a deníky se sloučí. Pak to samé obráceně.${D.lastSync?` Naposledy sloučeno ${fd(D.lastSync)}.`:''}</p><div class="syncbtns"><button class="btn g" data-a="sendsync">${ic('download')} Poslat ${esc(o.to)}</button><label class="btn ghost">${ic('upload')} Načíst ${esc(o.from)}<input type="file" accept=".json,application/json" id="syncIn" aria-label="Načíst soubor ${esc(o.from)}"></label></div><button class="linkb" data-me="">Změnit, čí je telefon</button>`:`<p class="note" style="margin:4px 0 12px">Deník můžete mít oba stejný. Nejdřív vyberte, čí je tenhle telefon.</p><div class="syncbtns"><button class="btn ghost" data-me="sara">Sářin telefon</button><button class="btn ghost" data-me="fila">Fílův telefon</button></div>`}</div>`})()}
  <button class="set" data-a="onb"><div>Jak to funguje<span>Krátký průvodce aplikací</span></div>${ic('help','width="22" height="22"')}</button>
  <button class="set" data-a="custom"><div>Přidat vlastní nápad<span>Název, popis, délka, štítky a side quest</span></div>${ic('plus','width="22" height="22"')}</button>
  ${D.custom.length?`<button class="set" data-a="customlist"><div>Naše vlastní nápady<span>${D.custom.length} ${plural(D.custom.length,'nápad','nápady','nápadů')} · upravit nebo smazat</span></div>›</button>`:''}
- <div class="set"><div>Nahrát nové nápady<span>Balíček od Clauda (soubor .json)</span></div>${ic('upload','width="22" height="22"')}<input type="file" accept=".json,application/json" id="packIn" aria-label="Nahrát balíček"></div>
+ <div class="set"><div>Nahrát nové nápady<span>Balíček nápadů (soubor .json)</span></div>${ic('upload','width="22" height="22"')}<input type="file" accept=".json,application/json" id="packIn" aria-label="Nahrát balíček"></div>
  <button class="set" data-a="backup"><div>Zálohovat deník<span>${D.lastBackup?'Naposledy '+fd(D.lastBackup):'Uloží zápisy i fotky do jednoho souboru'}</span></div>${ic('download','width="22" height="22"')}</button>
  <div class="set"><div>Obnovit ze zálohy<span>Načte deník ze souboru zálohy</span></div>${ic('upload','width="22" height="22"')}<input type="file" accept=".json,application/json" id="restoreIn" aria-label="Obnovit zálohu"></div>
  <p class="note">V knihovně je ${allIdeas().length} nápadů (${BUILTIN.length} základních${D.packs.length?`, ${D.packs.length} z balíčků`:''}${D.custom.length?`, ${D.custom.length} vlastních`:''}). Splněno ${D.entries.length}.</p>
- <p class="note">Všechno, co do aplikace zapíšete, zůstává jen v tomto telefonu. Ven odchází jen soubor, který sami pošlete.</p>`}
+ <p class="note">Deník se ukládá v telefonu a v zabezpečeném úložišti v EU. Přístup k němu máte po přihlášení jen vy dva.</p>`}
 
 /* ---------- okna ---------- */
 let closeHook=null;
@@ -425,7 +425,7 @@ function celebrate(pts,badges,level){
 /* úvodní průvodce */
 const ONB=[['compass','Vyberte délku','Hodinka, večer doma, půl dne, celý den nebo víkend. Aplikace vám ukáže dva nápady a vy si spolu vyberete. Když se nelíbí, dejte „Jiný“.','picnic'],
  ['star','Plňte side questy','Po startu výpravy se odemkne malá hravá výzva. Až budete hotoví, zapište výpravu do deníku s fotkami, hvězdičkami a poznámkou. Za všechno sbíráte body a odznaky.','castle'],
- ['download','Data jsou jen vaše','Deník zůstává jen v tomhle telefonu, nikam se neposílá. Proto jednou za čas v Nastavení ťukněte na „Zálohovat deník“.','cabin']];
+ ['download','Deník máte společný','Co zapíše jeden, uvidí do chvilky i druhý. Deník je v telefonu i v zabezpečeném úložišti, kam máte přístup jen vy dva. Funguje i bez internetu.','cabin']];
 function onboarding(i=0){
  const [icn,t,b,sc]=ONB[i];
  layer(`<div class="hd">${scene(sc)}</div><div class="small onb"><div class="dotsnav">${ONB.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><h2>${t}</h2><p class="muted">${b}</p>
@@ -492,8 +492,11 @@ async function backup(){
 async function restore(file){
  let j;try{j=JSON.parse(await file.text());if(j.app!=='vypravy'||!j.state)throw new Error('Tohle není záloha Výprav')}catch(err){toast('Soubor nejde načíst: '+err.message);return}
  if(j.kind==='sync'){readSync(file);return}
- confirmBox('Obnovit ze zálohy?',`Záloha z ${fd(j.date||today())} obsahuje ${j.state.entries.length} ${plural(j.state.entries.length,'zápis','zápisy','zápisů')}. Současný obsah aplikace se nahradí obsahem zálohy.`,'Obnovit',async()=>{
-  try{await DB.clear('photos');for(const [k,u] of Object.entries(j.photos||{})){const b=await (await fetch(u)).blob();await DB.put('photos',k,b)}const me=D.me;D={...blank(),...j.state,me};await save();reindex();render();toast('Deník obnoven')}catch(err){toast('Obnova se nepovedla: '+err.message)}},true)}
+ confirmBox('Obnovit ze zálohy?',`Záloha z ${fd(j.date||today())} obsahuje ${j.state.entries.length} ${plural(j.state.entries.length,'zápis','zápisy','zápisů')}. Zápisy a fotky ze zálohy se doplní do společného deníku. Nic, co v něm už je, se nesmaže.`,'Obnovit',async()=>{
+  try{for(const [k,u] of Object.entries(j.photos||{})){if(await DB.get('photos',k))continue;const b=await (await fetch(u)).blob();await DB.put('photos',k,b)}
+   const r=mergePlan({entries:j.state.entries||[],active:j.state.active||[],tried:j.state.tried||[],custom:j.state.custom||[],packs:j.state.packs||[],gone:{}});
+   Object.assign(D,{entries:r.entries,active:r.active,tried:r.tried,custom:r.custom,packs:r.packs,gone:r.G});await save();reindex();render();toast('Záloha doplněna do deníku')}
+  catch(err){toast('Obnova se nepovedla: '+err.message)}},true)}
 
 
 /* ---------- společný deník: synchronizace souborem ---------- */
@@ -623,26 +626,26 @@ async function cloudSync(manual){
   const old=[...listed].filter(([k,o])=>!need.has(k)&&Date.now()-Date.parse(o.created_at||o.updated_at||0)>2*864e5).map(([k])=>`${c}/${k}.jpg`);
   if(old.length)await sb('/storage/v1/object/photos',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:old})});
   CLOUD.last=Date.now();CLOUD.err='';
-  if(CLOUD.first){CLOUD.first=false;toast('Hotovo, deník je společný')}else if(manual)toast(out.length?'Synchronizováno':'Máte oba totéž');
+  if(CLOUD.first){CLOUD.first=false;toast('Hotovo, deník je společný')}else if(manual)toast('Srovnáno, máte oba totéž');
   const changed=canon([D.entries,D.active,D.custom,D.tried,D.packs.length])!==before;
   if(changed)reindex();
   const typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if((changed||S.tab==='nast')&&!typing)render();
  }catch(e){
-  CLOUD.err=e.nologin?'Je potřeba se znovu přihlásit':e.offline?'Bez připojení, uloženo v telefonu':(e.message||'Chyba');
+  CLOUD.err=e.nologin?'Je potřeba se znovu přihlásit':e.offline?'Bez internetu. Zápisy jsou uložené v telefonu a srovnají se samy.':e.status?'Srovnání se teď nepovedlo, zkusím to znovu za chvíli.':(e.message||'Srovnání se teď nepovedlo, zkusím to znovu za chvíli.');
   if(e.nologin)showGate();else if(manual)toast(CLOUD.err);
   if(S.tab==='nast'&&!(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)))render();
  }finally{CLOUD.busy=false;if(CLOUD.pend){CLOUD.pend=false;schedSync()}}}
 const ago=t=>{if(!t)return 'zatím ne';const m=Math.round((Date.now()-t)/6e4);return m<1?'před chvílí':m<60?`před ${m} min`:`v ${new Date(t).getHours()}:${String(new Date(t).getMinutes()).padStart(2,'0')}`};
 function cloudBlock(){const s=CLOUD.s;if(!s)return '';
- return `<div class="setblock sync"><b>Společný deník</b><p class="note" style="margin:4px 0 12px">Přihlášen${s.name==='Sára'?'a':''} ${esc(s.name||'')} (${esc(s.email||'')}). Deník se sám srovnává s ${s.name==='Sára'?'Fílovým':'Sářiným'} telefonem.<br><span class="${CLOUD.err?'cerr':'cok'}">${CLOUD.err?esc(CLOUD.err):'Synchronizováno '+ago(CLOUD.last)}</span></p>
+ return `<div class="setblock sync"><b>Společný deník</b><p class="note" style="margin:4px 0 12px">Přihlášen${s.name==='Sára'?'a':''} ${esc(s.name||'')} (${esc(s.email||'')}). Deník se sám srovnává s ${s.name==='Sára'?'Fílovým':'Sářiným'} telefonem.<br><span class="${CLOUD.err?'cerr':'cok'}">${CLOUD.err?esc(CLOUD.err):'Srovnáno '+ago(CLOUD.last)}</span></p>
  <div class="syncbtns"><button class="btn ghost" data-a="syncnow">${ic('refresh')}Srovnat teď</button><button class="btn ghost" data-a="pwchange">Změnit heslo</button></div><button class="linkb" data-a="logout">Odhlásit se</button></div>`}
 function showGate(){if(document.getElementById('gate'))return;const g=document.createElement('div');g.id='gate';g.className='gate';
  g.innerHTML=`<form class="gin" autocomplete="on">${HLOGO}<h1>Výpravy Sáry a Fíly</h1><p>Přihlaste se, ať máte deník společný na obou telefonech.</p>
  <label class="fl" for="gem">E-mail</label><input id="gem" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required>
  <label class="fl" for="gpw">Heslo</label><input id="gpw" type="password" autocomplete="current-password" required>
  <p class="gerr" id="gerr" role="alert"></p><button class="btn g" type="submit" id="gbtn">Přihlásit se</button>${D.entries.length?`<button class="btn ghost" type="button" id="gbak">${ic('download')}Nejdřív uložit zálohu do souboru</button>`:''}
- <p class="gnote">Data zůstávají i v telefonu, aplikace funguje i bez internetu. K deníku máte přístup jen vy dva.</p></form>`;
+ <p class="gnote">Deník je uložený v telefonu i v zabezpečeném úložišti. Přístup k němu máte jen vy dva a aplikace funguje i bez internetu.</p></form>`;
  document.body.appendChild(g);
  const gb=g.querySelector('#gbak');if(gb)gb.onclick=()=>backup();
  g.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const b=g.querySelector('#gbtn'),er=g.querySelector('#gerr');b.disabled=true;b.textContent='Přihlašuji…';er.textContent='';
@@ -699,7 +702,7 @@ function render(){
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
  applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
- const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.18</span></footer>`;
+ const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.19</span></footer>`;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
  if(S.tab==='vypravy'&&S.lib){drawLib();const q=document.getElementById('libq');q.oninput=()=>{S.q=q.value;drawLib()}}
