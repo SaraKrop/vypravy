@@ -188,8 +188,6 @@ html.rail .app{padding-right:16px}
 html.rail .toast{max-width:calc(100% - 120px)}
 /* Pruh pod stavovým řádkem (rozložené Duo na výšku): barva hlavičky, obsah pod ním neprosvítá */
 body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--heroTop);z-index:950;pointer-events:none}
-/* Rozložené Duo na šířku: lišta splyne se systémovým sloupcem vpravo */
-html.duo.rail nav{border-left:0}
 @media(prefers-reduced-motion:reduce){.party{display:none}.pop{animation:none}}
 .hint{text-align:center;color:var(--mut);font-size:13px;margin:12px 0 6px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:900;font-size:16px;background:var(--ink);color:var(--bg);text-align:center}
@@ -449,26 +447,18 @@ nav{border-top-color:var(--line)}
 /* Dvojité ťuknutí nepřibližuje (jen ovládací prvky, pole formulářů zůstávají beze změny) */
 button,a,label,summary,[role=button],[data-tab],nav,.tile,.arow,.mission,.chip,.seg,.locsw,.stars,.grid7,.photos,.sheet .x,.wheelcta,.libbtn,.set,.ck{touch-action:manipulation}
 input,textarea,select{touch-action:auto}
-/* Rozložené Duo na šířku a složené Duo se sloupcem: tmavá lišta, na ní jsou dobře vidět bílé ikony stavového řádku */
-html.duo.rail nav{background:var(--heroTop)!important;border-left:0}
-html.duo.rail nav button{color:rgba(255,255,255,.74)}
-html.duo.rail nav button.on{color:#fff;background:rgba(255,255,255,.16)!important}
-html.duo.rail{background:var(--heroTop)}html.duo.rail body{background:var(--heroTop)}
-/* Složené Duo: stránka přes celých 466 pt, lišta ve stavovém sloupci pod hodinami */
-html.rail.cover nav{width:var(--colw,84px)!important;padding:172px 4px max(10px,env(safe-area-inset-bottom,0px)) 4px!important;justify-content:center}
-html.rail.cover nav button{font-size:10px;min-height:56px}
-html.cover .sheet,html.cover .viewer{right:var(--colw,84px)}
-html.cover .toast{right:var(--colw,84px)}
-#sap{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-right:env(safe-area-inset-right,0px)}
+/* iPhone Duo: systémový sloupec vpravo (složené, na šířku) i pruh nahoře (na výšku) kreslí iOS barvou pozadí stránky.
+   Proto má html na Duu barvu hlavičky: hlavička tak vizuálně pokračuje přes celý displej, bez bílého pruhu a rozmazání. */
+html.duo{background:var(--heroTop)}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
-<div id="layer"></div><div id="sap" aria-hidden="true"></div>
-<script src="scenes.js?v=13"></script>
-<script src="ideas.js?v=13"></script>
+<div id="layer"></div>
+<script src="scenes.js?v=14"></script>
+<script src="ideas.js?v=14"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
