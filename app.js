@@ -94,7 +94,7 @@ const DB={db:null,
  keys(store){return new Promise((res,rej)=>{const r=this.db.transaction(store).objectStore(store).getAllKeys();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
  clear(store){return this.tx(store,'readwrite',s=>{s.clear()})}};
 
-const blank=()=>({v:1,entries:[],active:[],tried:[],custom:[],packs:[],memoKey:'',loc:'pisek',lastBackup:'',created:today()});
+const blank=()=>({v:1,entries:[],active:[],tried:[],custom:[],packs:[],memoKey:'',loc:'pisek',theme:'auto',lastBackup:'',created:today()});
 let D=blank();
 const save=()=>DB.put('kv','state',D).catch(e=>toast('Uložení se nepovedlo: '+e.message));
 
@@ -156,13 +156,13 @@ function memo(){
 function vHome(){
  const act=D.active.map(a=>({a,x:byId(a.id)||a.idea})).filter(o=>o.x).sort((p,q)=>(p.a.plan||'9999').localeCompare(q.a.plan||'9999'));const m=memo();
  return `${m?`<button class="memo" data-memo="${m.entry||''}" data-key="${m.key}">${ic('book')}<div><b>${esc(m.t)}</b><span>${esc(m.b)}</span></div><span class="x2" data-a="memoclose" aria-label="Zavřít">×</span></button>`:''}
-${act.length?`<section class="now"><div class="secth"><b>${ic('flame')}Právě plníte</b><span>${act.length} ze 3</span></div><div class="active">${act.map(({a,x})=>{const days=Math.max(0,Math.round((pd(today())-pd(a.start))/864e5));const st=a.plan?`<span class="plan">${ic('calendar')}${relDay(a.plan)}${a.time?' v '+a.time:''}</span>`:`<span class="since"><i class="pulse"></i>Probíhá ${days===0?'od dneška':days===1?'od včera':days+' '+plural(days,'den','dny','dní')}</span>`;return `<button class="mission" data-act="${esc(a.id)}"><div class="th">${scene(x.sc)}<span class="mbadge">${CATS[x.c][0]}</span></div><div class="mbody"><b>${esc(x.n)}</b>${st}<span class="mq">${ic('star')}Side quest odemčený</span></div><span class="go"><span class="gl">Otevřít</span> ›</span></button>`}).join('')}</div></section>`:''}
-<section class="picker"><h2>${act.length?'Nová výprava':'Kam vyrazíme?'}</h2>
+${act.length?`<section class="now"><div class="active">${act.map(({a,x},ix)=>{const days=Math.max(0,Math.round((pd(today())-pd(a.start))/864e5));const st=a.plan?`<span class="plan">${ic('calendar')}${relDay(a.plan)}${a.time?' v '+a.time:''}</span>`:`<span class="since">Probíhá ${days===0?'od dneška':days===1?'od včera':days+' '+plural(days,'den','dny','dní')}</span>`;return `<button class="mission" data-act="${esc(a.id)}"><div class="th">${scene(x.sc)}<span class="mbadge">${CATS[x.c][0]}</span></div><div class="mbody"><span class="lbl"><i></i>Právě plníte${act.length>1?` · ${ix+1} ze ${act.length}`:''}</span><b>${esc(x.n)}</b>${st}<span class="mq">${ic('star')}Side quest odemčený</span></div><span class="go"><span class="gl">Otevřít</span> ›</span></button>`}).join('')}</div></section>`:''}
+<section class="picker"><h2>Nová výprava</h2>
 <div class="step"><span class="num">1</span><b>Odkud vyrážíte</b></div>
 <div class="locsw" role="radiogroup" aria-label="Odkud vyrážíte">${Object.entries(BASES).map(([k,b])=>`<button role="radio" aria-checked="${loc()===k}" class="${loc()===k?'on':''}" data-loc="${k}">${ic(k==='cz'?'map':'pin')}<span>${b.n}</span></button>`).join('')}</div>
 ${loc()==='cz'?'<p class="locnote">Po celém Česku nabízíme jen celodenní a víkendové výpravy. Na hodinku se přes republiku nejezdí.</p>':''}
 <div class="step"><span class="num">2</span><b>Na jak dlouho</b><span class="ctx">${ic(loc()==='cz'?'map':'pin')}${base().around}</span></div>
-<div class="tiles">${Object.entries(CATS).map(([k,c])=>{const n=countCat(k);const off=loc()==='cz'&&!['d','w'].includes(k);if(off)return '';return `<button class="tile" data-cat="${k}"><div class="th">${scene(c[2])}</div><div><b>${c[0]}</b><span>${c[1]}</span><em class="tcount">${n} ${plural(n,'nápad','nápady','nápadů')}</em></div><span class="arr">›</span></button>`}).join('')}</div></section>
+<div class="tiles">${Object.entries(CATS).map(([k,c])=>{const n=countCat(k);const off=loc()==='cz'&&!['d','w'].includes(k);if(off)return '';return `<button class="tile t-${k}" data-cat="${k}"><div class="th">${scene(c[2])}</div><div><b>${c[0]}</b><span>${c[1]}</span><em class="tcount">${n} ${plural(n,'nápad','nápady','nápadů')}</em></div><span class="arr">›</span></button>`}).join('')}</div></section>
 <button class="wheelcta" data-a="wheelhome"><span class="wmini">${wheelSvg(['#1f4230','#c99a3e','#2e5c3f','#4a7a52','#1f4230','#c99a3e','#2e5c3f','#4a7a52'].map(c=>({c})),40)}</span><span><b>Nemůžete se rozhodnout?</b><small>Zatočte kolem štěstí a vybere za vás</small></span><span class="arr">›</span></button>
 <button class="libbtn" data-a="lib">${ic('grid')}<span>Procházet všechny nápady<small>${allIdeas().length} nápadů, hledání podle názvu i místa</small></span><span class="arr">›</span></button>`}
 
@@ -204,7 +204,7 @@ function drawMap(){
  if(!window.L){el.innerHTML=window.PROTO?'<div class="empty" style="height:100%;display:flex;flex-direction:column;justify-content:center"><b>Mapa je v prototypu vypnutá</b>V aplikaci funguje beze změny.</div>':'<div class="empty" style="height:100%;display:flex;flex-direction:column;justify-content:center"><b>Mapa potřebuje internet</b>Připojte se a otevřete záložku znovu.</div>';return}
  if(MAP){MAP.remove();MAP=null}
  MAP=L.map(el,{zoomControl:false,attributionControl:true}).setView(HOME,9);
- const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+ const dark=document.documentElement.dataset.theme==='night';
  el.classList.toggle('darkmap',dark);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(MAP);
  const pop=document.getElementById('pop');const show=arr=>{pop.innerHTML=entryList(arr)};
@@ -244,6 +244,7 @@ function vNast(){
  const nb=D.lastBackup?Math.round((pd(today())-pd(D.lastBackup))/864e5):null;
  return `<h2>Nastavení</h2>
  ${D.entries.length&&(nb===null||nb>30)?`<div class="quest" style="margin:0 0 8px">${ic('download')}<div><b>${nb===null?'Ještě nemáte zálohu':'Poslední záloha je '+nb+' dní stará'}</b>Uložte si deník do souboru, ať o vzpomínky nepřijdete.</div></div>`:''}
+ ${(()=>{const {rise,set}=sunToday();const m=D.theme||'auto';return `<div class="setblock"><b>Vzhled</b><div class="themesw" role="radiogroup" aria-label="Vzhled">${[['auto','Podle slunce','linear-gradient(90deg,#e6ede4 0 50%,#10201a 50%)'],['day','Šalvěj','linear-gradient(160deg,#4a7a52,#e6ede4)'],['night','Lesní noc','linear-gradient(170deg,#0b1712,#1f4230)']].map(([k,l,g])=>`<button role="radio" aria-checked="${m===k}" class="${m===k?'on':''}" data-theme="${k}"><i style="background:${g}"></i>${l}</button>`).join('')}</div><p class="note" style="margin-top:4px">${m==='auto'?`Přes den šalvěj, po západu slunce lesní noc. Dnes ${base().from==='z Buděk'?'v Buďkách':'v Písku'}: východ ${hhmm(rise)}, západ ${hhmm(set)}.`:'Vzhled je nastavený ručně.'}</p></div>`})()}
  <button class="set" data-a="onb"><div>Jak to funguje<span>Krátký průvodce aplikací</span></div>${ic('help','width="22" height="22"')}</button>
  <button class="set" data-a="custom"><div>Přidat vlastní nápad<span>Název, popis, délka, štítky a side quest</span></div>${ic('plus','width="22" height="22"')}</button>
  ${D.custom.length?`<button class="set" data-a="customlist"><div>Naše vlastní nápady<span>${D.custom.length} ${plural(D.custom.length,'nápad','nápady','nápadů')} · upravit nebo smazat</span></div>›</button>`:''}
@@ -484,6 +485,22 @@ async function restore(file){
  confirmBox('Obnovit ze zálohy?',`Záloha z ${fd(j.date||today())} obsahuje ${j.state.entries.length} ${plural(j.state.entries.length,'zápis','zápisy','zápisů')}. Současný obsah aplikace se nahradí obsahem zálohy.`,'Obnovit',async()=>{
   try{await DB.clear('photos');for(const [k,u] of Object.entries(j.photos||{})){const b=await (await fetch(u)).blob();await DB.put('photos',k,b)}D={...blank(),...j.state};await save();reindex();render();toast('Deník obnoven')}catch(err){toast('Obnova se nepovedla: '+err.message)}},true)}
 
+/* ---------- vzhled podle slunce ---------- */
+function sunTimes(date,lat,lon){
+ const rad=Math.PI/180,J=date.getTime()/864e5+2440587.5,n=Math.ceil(J-2451545+0.0008),Js=n-lon/360;
+ const M=(357.5291+0.98560028*Js)%360,C=1.9148*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+0.0003*Math.sin(3*M*rad);
+ const lam=(M+C+180+102.9372)%360,Jt=2451545+Js+0.0053*Math.sin(M*rad)-0.0069*Math.sin(2*lam*rad);
+ const dec=Math.asin(Math.sin(lam*rad)*Math.sin(23.4397*rad));
+ const cw=(Math.sin(-0.833*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec));const w=Math.acos(Math.max(-1,Math.min(1,cw)))/rad;
+ const t=j=>new Date((j-2440587.5)*864e5);return {rise:t(Jt-w/360),set:t(Jt+w/360)}}
+const sunToday=()=>{const ll=(BASES[D.loc]||BASES.pisek).ll;return sunTimes(new Date(),ll[0],ll[1])};
+const hhmm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+function themeNow(){const m=D.theme||'auto';if(m==='day'||m==='night')return m;const {rise,set}=sunToday(),now=new Date();return now>=rise&&now<set?'day':'night'}
+function applyTheme(){const t=themeNow(),root=document.documentElement;if(root.dataset.theme!==t){root.dataset.theme=t;const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=t==='night'?'#0b1712':'#4a7a52';if(S.tab==='mapa'&&MAP)drawMap()}return t}
+const greet=()=>{const h=new Date().getHours();return h<4?'Dobrou noc':h<10?'Dobré ráno':h<12?'Dobré dopoledne':h<18?'Dobrý den':h<22?'Dobrý večer':'Dobrou noc'};
+const FOREST=(()=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;let o='';for(let i=0;i<96;i++){const x=i*17+r()*10,h=24+r()*30,w=h*.46;o+=`<path d="M${x.toFixed(1)} ${(56-h).toFixed(1)}L${(x+w).toFixed(1)} 56H${(x-w).toFixed(1)}Z"/>`}return `<svg class="forest" viewBox="0 0 1640 56" preserveAspectRatio="xMinYMax slice" aria-hidden="true" fill="var(--forest)">${o}</svg>`})();
+const HLOGO='<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42C13 34 5 26 6 16c1-6 7-9 12-6 3 2 5 5 6 9Z" fill="#fbf7ec"/><path d="M24 42c11-8 19-16 18-26-1-6-7-9-12-6-3 2-5 5-6 9Z" fill="#d9a441"/></svg>';
+
 /* ---------- vykreslení ---------- */
 const toTop=()=>{const sc=document.getElementById('scroller');if(sc)sc.scrollTop=0};
 const TABS=[['vypravy','Výpravy','compass'],['denik','Deník','book'],['mapa','Mapa','map'],['uspechy','Úspěchy','star'],['nast','Nastavení','gear']];
@@ -492,7 +509,8 @@ function render(){
  const v=S.tab==='vypravy'?(S.lib?vLib():S.cat?vCat():vHome()):{denik:vDenik,mapa:vMapa,uspechy:vUspechy,nast:vNast}[S.tab]();
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
- document.getElementById('app').innerHTML=`<header>${LOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></header>${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.8</span></footer>`;
+ applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br>kam vyrazíme?</div>`:''}</div>${FOREST}`;
+ const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.9</span></footer>`;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
  if(S.tab==='vypravy'&&S.lib){drawLib();const q=document.getElementById('libq');q.oninput=()=>{S.q=q.value;drawLib()}}
@@ -510,7 +528,7 @@ function bindCards(){
  })}
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-wstart],[data-wprev],[data-plan]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan]');if(!t)return;const d=t.dataset;
  if(d.tab){S.tab=d.tab;S.cat=null;S.lib=false;S.pair=[];closeL();render();toTop()}
  else if(d.start){closeL();start(d.start)}
  else if(d.swap!==undefined){swap(+d.swap)}
@@ -519,6 +537,7 @@ document.addEventListener('click',e=>{
  else if(d.libcat){S.libCat=d.libcat;document.querySelectorAll('[data-libcat]').forEach(b=>b.classList.toggle('on',b===t));drawLib()}
  else if(d.onb)onboarding(+d.onb);
  else if(d.loc){D.loc=d.loc;save();S.pair=[];render()}
+ else if(d.theme&&t.closest('.themesw')){D.theme=d.theme;save();render();toast(d.theme==='auto'?'Vzhled se řídí sluncem':d.theme==='day'?'Vzhled: Šalvěj':'Vzhled: Lesní noc')}
  else if(d.wstart){closeL();start(d.wstart)}
  else if(d.wprev){ideaDetail(d.wprev,'lib')}
  else if(d.plan){plannerSheet(d.plan)}
@@ -564,6 +583,7 @@ function seedProto(){
  catch(err){document.getElementById('app').innerHTML=`<div class="empty" style="margin-top:40px"><b>Úložiště není dostupné</b>${esc(err.message)}. Zkuste aplikaci otevřít mimo anonymní režim.</div>`;return}
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
  reindex();render();
+ setInterval(applyTheme,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyTheme();if(S.tab==='vypravy'&&!S.cat&&!S.lib)render()}});
  if(!D.onboarded&&!D.entries.length)onboarding(0);else if(!D.onboarded){D.onboarded=1;save()}
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
