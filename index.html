@@ -463,15 +463,45 @@ html.duo{background:var(--heroTop)}
 .gerr{color:var(--red);font-weight:800;font-size:14px;min-height:20px;margin:8px 0 2px}
 input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--bline);border-radius:14px;padding:12px 12px;background:var(--card);color:var(--ink)}
 .cok{color:var(--g);font-weight:800}.cerr{color:var(--red);font-weight:800}
+
+/* --- Na noc: vínově červená jen na dlaždici (a štítku pikantnosti), zbytek aplikace v původních barvách --- */
+:root{--noc:#9b2335;--nocInk:#8a1f31;--nocSoft:#f8e5e8;--nocTile:linear-gradient(135deg,#5b1428 0%,#8e2a3c 100%);--nocHero:linear-gradient(160deg,#4f1224 0%,#86283a 100%);--nocTop:#4f1224;--nocBtn:#9b2335}
+:root[data-theme=night]{--noc:#ee8e9b;--nocInk:#f3b5bd;--nocSoft:#3a1a22;--nocTile:linear-gradient(135deg,#2e0b16 0%,#5e1a2a 100%);--nocHero:linear-gradient(170deg,#24091a 0%,#5a1a2c 100%);--nocTop:#24091a;--nocBtn:#b8344c}
+.tile.t-n{background:var(--nocTile);border-color:transparent;color:#fff;box-shadow:0 6px 20px rgba(91,20,40,.28)}
+.tile.t-n span{color:rgba(255,255,255,.82)}.tile.t-n .arr{color:#ffd0d7}
+.tile.t-n .tcount{background:rgba(255,255,255,.16);color:#ffe3e7}
+.tile.t-n .th{position:relative}.tile.t-n .th::after{content:'';position:absolute;inset:0;box-shadow:inset -18px 0 22px -14px rgba(91,20,40,.9)}
+.tag.hot{background:var(--nocSoft);color:var(--nocInk);font-weight:900;border:1px solid color-mix(in srgb,var(--noc) 30%,transparent)}
+.tag.hot.h4{background:var(--noc);color:#fff}
+:root[data-theme=night] .tag.hot.h4{background:var(--nocBtn);color:#fff;border-color:transparent}
+:root[data-theme=night] .tag.hot{background:#3d1a24;color:#f6c2c9}
+.noctgl.on i{background:var(--nocBtn)!important}
+/* uvnitř kategorie Na noc a v detailu jejích nápadů */
+:root.noc{--hero:var(--nocHero);--heroTop:var(--nocTop)}
+html.noc .cathead h2,html.noc .back{color:var(--noc)}
+html.noc .seg button.on,html.noc .tgl.on i{background:var(--nocBtn);color:#fff}
+html.noc .card{border-color:color-mix(in srgb,var(--noc) 28%,var(--line))}
+html.noc .card .lock,.sheet.noc .quest svg{color:var(--nocInk)}
+html.noc .btn.g,.sheet.noc .btn.g{background:var(--nocBtn);color:#fff}
+.sheet.noc .quest{border-left-color:var(--noc)}.sheet.noc .quest.locked{border-left-color:color-mix(in srgb,var(--noc) 45%,var(--line))}
+.sheet.noc .pulse{background:var(--nocBtn)}
+html.noc .wheelwrap .btn.g{background:var(--nocBtn)}
+/* kalendář: den se splněnou výpravou Na noc */
+.grid7 .d.has.noc{background:var(--nocBtn)}
+/* v kontextu Na noc ladí i ostatní štítky do vínové, aby se nemíchala zelená s červenou */
+html.noc .tag.free,.sheet.noc .tag.free{background:var(--nocSoft);color:var(--nocInk)}
+:root[data-theme=night] html.noc .tag.free,:root[data-theme=night].noc .tag.free,:root[data-theme=night] .sheet.noc .tag.free{background:#3d1a24;color:#f6c2c9}
+.callg{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:13px;font-weight:800;color:var(--mut)}.callg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:var(--g2)}.callg i.n{background:var(--nocBtn)}
+.grid7 .d.has.both{background:linear-gradient(135deg,var(--g2) 0 50%,var(--nocBtn) 50% 100%)}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=17"></script>
-<script src="ideas.js?v=17"></script>
+<script src="scenes.js?v=18"></script>
+<script src="ideas.js?v=18"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

@@ -60,19 +60,21 @@ const ic=(n,a='')=>`<svg ${a} viewBox="0 0 24 24" fill="none" stroke="currentCol
 const LOGO='<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42C13 34 5 26 6 16c1-6 7-9 12-6 3 2 5 5 6 9Z" fill="#1f4230"/><path d="M24 42c11-8 19-16 18-26-1-6-7-9-12-6-3 2-5 5-6 9Z" fill="#4a7a52"/><path d="M24 40C20 30 16 22 11 15M24 40c4-10 8-18 13-25" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/></svg>';
 
 /* ---------- konstanty ---------- */
-const CATS={h:['Hodinka','do 1 hodiny','river'],v:['Večer doma','2–3 hodiny','talk'],p:['Půl dne','asi 4 hodiny','picnic'],d:['Celý den','od rána do večera','town'],w:['Víkend','2 dny','tent']};
-const PTS={h:10,v:15,p:25,d:35,w:50},HRS={h:1,v:3,p:4,d:9,w:30};
+const CATS={h:['Hodinka','do 1 hodiny','river'],v:['Večer doma','2–3 hodiny','talk'],p:['Půl dne','asi 4 hodiny','picnic'],d:['Celý den','od rána do večera','town'],w:['Víkend','2 dny','tent'],n:['Na noc','jen pro vás dva','nanoc']};
+const PTS={h:10,v:15,p:25,d:35,w:50,n:20},HRS={h:1,v:3,p:4,d:9,w:30,n:3};
+const HOT=['','Romantické','Hravé','Odvážné','Pro experty'];
+const showNoc=()=>D.shownoc!==false&&allIdeas().some(x=>x.c==='n'); /* kategorie Na noc: jen se soukromým balíčkem a se zapnutým přepínačem */
 const EFF=['','Pohoda','Procházka','Výprava'];
 const DIST=['doma','v Písku','do 20 km','do 60 km','dál'];
 const SEAS={j:'Jaro',l:'Léto',p:'Podzim',z:'Zima'};
 const HOME=[49.3088,14.1475];
 const BASES={pisek:{n:'Písek',ll:[49.3088,14.1475],in:'v Písku',from:'z Písku',around:'kolem Písku',idos:'Písek'},cb:{n:'Buďky',ll:[48.9745,14.4743],in:'v Buďkách',from:'z Buděk',around:'kolem Buděk',idos:'České Budějovice'},cz:{n:'Celé Česko',ll:[49.3088,14.1475],in:'ve městě',from:'z Písku',around:'kdekoliv v Česku',idos:'Písek'}};
-const LIMIT={h:8,v:8,p:45,d:110,w:1e9};
+const LIMIT={h:8,v:8,p:45,d:110,w:1e9,n:110};
 const air=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;const q=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
 const loc=()=>D.loc||'pisek';const base=()=>BASES[loc()];
 const roadKm=x=>x.lat?Math.round(air(base().ll,[x.lat,x.lon])*1.3):null;
 function fits(x,l=loc()){
- if(l==='cz')return x.c==='d'||x.c==='w';
+ if(l==='cz')return x.c==='d'||x.c==='w'||x.c==='n';
  if(x.km==='doma')return true;
  if(x.lat){return air(BASES[l].ll,[x.lat,x.lon])<=LIMIT[x.c]}
  const t=(x.place||'')+' '+x.n+' '+x.d;
@@ -129,7 +131,7 @@ const doneSet=()=>new Set(D.entries.map(e=>String(e.id)));
 const isActive=id=>D.active.some(a=>String(a.id)===String(id));
 const isTried=id=>D.tried.includes(String(id));
 
-const tagHtml=x=>`${x.p?`<span class="tag">${dots(x.p)} Kč</span>`:'<span class="tag free">Zdarma</span>'}<span class="tag">${dots(x.e||1)} ${EFF[x.e||1]}</span><span class="tag">${esc(kmLabel(x))}</span>${x.s&&x.s.length<3?`<span class="tag season">${x.s.split('').map(k=>SEAS[k]).join(', ')}</span>`:''}${x.own?'<span class="tag own">Náš nápad</span>':''}${isTried(x.id)?'<span class="tag tried">Už jsme to zkoušeli</span>':''}`;
+const tagHtml=x=>`${x.c==='n'&&x.hot?`<span class="tag hot h${x.hot}" title="Pikantnost">${'🌶️'.repeat(Math.min(3,x.hot))}${x.hot>3?'🔥':''} ${HOT[x.hot]||''}</span>`:''}${x.p?`<span class="tag">${dots(x.p)} Kč</span>`:'<span class="tag free">Zdarma</span>'}<span class="tag">${dots(x.e||1)} ${EFF[x.e||1]}</span><span class="tag">${esc(kmLabel(x))}</span>${x.s&&x.s.length<3?`<span class="tag season">${x.s.split('').map(k=>SEAS[k]).join(', ')}</span>`:''}${x.own?'<span class="tag own">Náš nápad</span>':''}${isTried(x.id)?'<span class="tag tried">Už jsme to zkoušeli</span>':''}`;
 
 /* ---------- foto ---------- */
 const urlCache={};
@@ -166,14 +168,14 @@ ${act.length?`<section class="now"><div class="active">${act.map(({a,x},ix)=>{co
 <div class="locsw" role="radiogroup" aria-label="Odkud vyrážíte">${Object.entries(BASES).map(([k,b])=>`<button role="radio" aria-checked="${loc()===k}" class="${loc()===k?'on':''}" data-loc="${k}">${ic(k==='cz'?'map':'pin')}<span>${b.n}</span></button>`).join('')}</div>
 ${loc()==='cz'?'<p class="locnote">Po celém Česku nabízíme jen celodenní a víkendové výpravy. Na hodinku se přes republiku nejezdí.</p>':''}
 <div class="step"><span class="num">2</span><b>Na jak dlouho</b><span class="ctx">${ic(loc()==='cz'?'map':'pin')}${base().around}</span></div>
-<div class="tiles">${Object.entries(CATS).map(([k,c])=>{const n=countCat(k);const off=loc()==='cz'&&!['d','w'].includes(k);if(off)return '';return `<button class="tile t-${k}" data-cat="${k}"><div class="th">${scene(c[2])}</div><div><b>${c[0]}</b><span>${c[1]}</span><em class="tcount">${n} ${plural(n,'nápad','nápady','nápadů')}</em></div><span class="arr">›</span></button>`}).join('')}</div></section>
+<div class="tiles">${Object.entries(CATS).map(([k,c])=>{const n=countCat(k);const off=k==='n'?!showNoc():loc()==='cz'&&!['d','w'].includes(k);if(off)return '';return `<button class="tile t-${k}" data-cat="${k}"><div class="th">${scene(c[2])}</div><div><b>${c[0]}</b><span>${c[1]}</span><em class="tcount">${n} ${plural(n,'nápad','nápady','nápadů')}</em></div><span class="arr">›</span></button>`}).join('')}</div></section>
 <button class="wheelcta" data-a="wheelhome"><span class="wmini">${wheelSvg(['#1f4230','#c99a3e','#2e5c3f','#4a7a52','#1f4230','#c99a3e','#2e5c3f','#4a7a52'].map(c=>({c})),40)}</span><span><b>Nemůžete se rozhodnout?</b><small>Zatočte kolem štěstí a vybere za vás</small></span><span class="arr">›</span></button>
 <button class="libbtn" data-a="lib">${ic('grid')}<span>Procházet všechny nápady<small>${allIdeas().length} nápadů, hledání podle názvu i místa</small></span><span class="arr">›</span></button>`}
 
 function vLib(){
  return `<button class="back" data-a="home">‹ Zpět</button><h2>Knihovna nápadů</h2>
 <label class="searchbox">${ic('search')}<input type="search" id="libq" placeholder="Hledat: kavárna, Zvíkov, pivo…" value="${esc(S.q)}" autocomplete="off"></label>
-<div class="chips">${[['all','Vše'],...Object.entries(CATS).map(([k,c])=>[k,c[0]])].map(([k,l])=>`<button class="chip ${S.libCat===k?'on':''}" data-libcat="${k}">${l}</button>`).join('')}</div>
+<div class="chips">${[['all','Vše'],...Object.entries(CATS).filter(([k])=>k!=='n'||showNoc()).map(([k,c])=>[k,c[0]])].map(([k,l])=>`<button class="chip ${S.libCat===k?'on':''}" data-libcat="${k}">${l}</button>`).join('')}</div>
 <div id="libl"></div>`}
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function drawLib(){
@@ -195,11 +197,11 @@ const entryList=arr=>arr.map(e=>`<button class="entry" data-entry="${e.uid}"><di
 function vDenik(){
  if(!S.month){const n=new Date();S.month=[n.getFullYear(),n.getMonth()]}
  const [y,m]=S.month,first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),off=(first.getDay()+6)%7;
- const mk=d=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const has=new Set(D.entries.map(e=>e.date));const t=today();
+ const mk=d=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const has=new Set(D.entries.map(e=>e.date)),hasN=new Set(D.entries.filter(e=>e.idea&&e.idea.c==='n').map(e=>e.date)),hasO=new Set(D.entries.filter(e=>!e.idea||e.idea.c!=='n').map(e=>e.date));const t=today();
  let g='Po Út St Čt Pá So Ne'.split(' ').map(d=>`<div class="dn">${d}</div>`).join('')+'<div></div>'.repeat(off);
- for(let d=1;d<=days;d++){const k=mk(d);g+=has.has(k)?`<button class="d has ${k===t?'today':''}" data-day="${k}">${d}</button>`:`<div class="d ${k===t?'today':''}">${d}</div>`}
+ for(let d=1;d<=days;d++){const k=mk(d);g+=has.has(k)?`<button class="d has${hasN.has(k)?(hasO.has(k)?' both':' noc'):''} ${k===t?'today':''}" data-day="${k}" ${hasN.has(k)?'aria-label="'+d+'. – i výprava Na noc"':''}>${d}</button>`:`<div class="d ${k===t?'today':''}">${d}</div>`}
  const list=[...D.entries].sort((a,b)=>b.date.localeCompare(a.date));
- return `<h2>Náš deník</h2><div class="split"><div class="cal"><div class="calh"><button data-a="prev" aria-label="Předchozí měsíc">‹</button><span>${MONTHS[m]} ${y}</span><button data-a="next" aria-label="Další měsíc">›</button></div><div class="grid7">${g}</div><p class="note">Ťukněte na zelený den a otevře se zápis.</p></div><div>${list.length?entryList(list):'<div class="empty"><b>Deník je zatím prázdný</b>První splněná výprava se objeví tady.</div>'}</div></div>`}
+ return `<h2>Náš deník</h2><div class="split"><div class="cal"><div class="calh"><button data-a="prev" aria-label="Předchozí měsíc">‹</button><span>${MONTHS[m]} ${y}</span><button data-a="next" aria-label="Další měsíc">›</button></div><div class="grid7">${g}</div>${D.entries.some(e=>e.idea&&e.idea.c==='n')?'<div class="callg"><span><i></i>Výprava</span><span><i class="n"></i>Na noc</span></div><p class="note">Ťukněte na barevný den a otevře se zápis.</p>':'<p class="note">Ťukněte na zelený den a otevře se zápis.</p>'}</div><div>${list.length?entryList(list):'<div class="empty"><b>Deník je zatím prázdný</b>První splněná výprava se objeví tady.</div>'}</div></div>`}
 
 function vMapa(){return `<h2>Kde všude jsme byli</h2><div id="map"></div><div class="mappop" id="pop"><p class="muted">Ťukněte na bodík. Zlatý domeček v Písku schovává všechna rande doma.</p></div>`}
 let MAP=null;
@@ -250,6 +252,7 @@ function vNast(){
  ${D.entries.length&&(nb===null||nb>30)?`<div class="quest" style="margin:0 0 8px">${ic('download')}<div><b>${nb===null?'Ještě nemáte zálohu do souboru':'Poslední záloha do souboru je '+nb+' dní stará'}</b>Deník je v bezpečí i v úložišti, vlastní kopie se ale hodí jako pojistka navíc.</div></div>`:''}
  ${(()=>{const {rise,set}=sunToday();const m=D.theme||'auto';return `<div class="setblock"><b>Vzhled</b><div class="themesw" role="radiogroup" aria-label="Vzhled">${[['auto','Podle slunce','linear-gradient(90deg,#eef3ec 0 50%,#10201a 50%)'],['day','Šalvěj','linear-gradient(160deg,#2d5f41,#eef3ec)'],['night','Lesní noc','linear-gradient(170deg,#0b1712,#1f4230)']].map(([k,l,g])=>`<button role="radio" aria-checked="${m===k}" class="${m===k?'on':''}" data-theme="${k}"><i style="background:${g}"></i>${l}</button>`).join('')}</div><p class="note" style="margin-top:4px">${m==='auto'?`Přes den šalvěj, po západu slunce lesní noc. Dnes ${base().from==='z Buděk'?'v Buďkách':'v Písku'}: východ ${hhmm(rise)}, západ ${hhmm(set)}.`:'Vzhled je nastavený ručně.'}</p></div>`})()}
 
+ ${allIdeas().some(x=>x.c==='n')?`<div class="setblock"><b>Na noc</b><p class="note" style="margin:4px 0 10px">Pikantní nápady jen pro vás dva. Když kategorii skryjete, nebude vidět na hlavní obrazovce ani v knihovně.</p><button class="tgl noctgl ${D.shownoc!==false?'on':''}" data-a="noctgl" role="switch" aria-checked="${D.shownoc!==false}"><i></i>Zobrazovat Na noc</button></div>`:''}
  ${CLOUD_ON?cloudBlock():(()=>{const o=other();return `<div class="setblock sync"><b>Společný deník</b>${D.me?`<p class="note" style="margin:4px 0 12px">Tenhle telefon je ${esc(WHO[D.me].n==='Sára'?'Sářin':'Fílův')}. Pošlete ${esc(o.to)} soubor třeba přes WhatsApp nebo AirDrop, ${esc(o.n==='Sára'?'ona':'on')} ho načte a deníky se sloučí. Pak to samé obráceně.${D.lastSync?` Naposledy sloučeno ${fd(D.lastSync)}.`:''}</p><div class="syncbtns"><button class="btn g" data-a="sendsync">${ic('download')} Poslat ${esc(o.to)}</button><label class="btn ghost">${ic('upload')} Načíst ${esc(o.from)}<input type="file" accept=".json,application/json" id="syncIn" aria-label="Načíst soubor ${esc(o.from)}"></label></div><button class="linkb" data-me="">Změnit, čí je telefon</button>`:`<p class="note" style="margin:4px 0 12px">Deník můžete mít oba stejný. Nejdřív vyberte, čí je tenhle telefon.</p><div class="syncbtns"><button class="btn ghost" data-me="sara">Sářin telefon</button><button class="btn ghost" data-me="fila">Fílův telefon</button></div>`}</div>`})()}
  <button class="set" data-a="onb"><div>Jak to funguje<span>Krátký průvodce aplikací</span></div>${ic('help','width="22" height="22"')}</button>
  <button class="set" data-a="custom"><div>Přidat vlastní nápad<span>Název, popis, délka, štítky a side quest</span></div>${ic('plus','width="22" height="22"')}</button>
@@ -262,9 +265,10 @@ function vNast(){
 
 /* ---------- okna ---------- */
 let closeHook=null;
+let LNOC=false; /* další okno patří nápadu Na noc → vínové zvýraznění */
 function layer(h,onclose){
  const prev=closeHook;closeHook=null;if(prev)prev();closeHook=onclose||null;
- const l=document.getElementById('layer');l.innerHTML=`<div class="sheet" id="sh"><div class="pan" id="pan"><div class="grab" aria-hidden="true"></div>${h}</div></div>`;
+ const l=document.getElementById('layer');const nc=LNOC;LNOC=false;l.innerHTML=`<div class="sheet${nc?' noc':''}" id="sh"><div class="pan" id="pan"><div class="grab" aria-hidden="true"></div>${h}</div></div>`;
  document.getElementById('sh').onclick=e=>{if(e.target.id==='sh')closeL()};fillPhotos(l);document.body.style.overflow='hidden';
  /* zavření tažením dolů */
  const pan=document.getElementById('pan');let y0=null,dy=0;
@@ -278,7 +282,7 @@ function confirmBox(title,text,okLabel,onOk,danger){layer(`<div class="dlg" role
 
 function ideaDetail(id,from){
  /* from: 'card' (index karty), 'lib' nebo nic */
- const a=D.active.find(k=>String(k.id)===String(id));const x=byId(id)||(a&&a.idea);if(!x)return;const done=doneSet().has(String(id));
+ const a=D.active.find(k=>String(k.id)===String(id));const x=byId(id)||(a&&a.idea);if(!x)return;const done=doneSet().has(String(id));LNOC=x.c==='n';
  const actions=a?`<div class="center" style="margin-top:24px"><button class="btn g" data-done="${esc(x.id)}">${ic('check')} Splněno, zapsat do deníku</button><button class="btn warn" data-giveup="${esc(x.id)}">Vzdát</button></div>`
   :done?`<p class="note" style="text-align:center;margin-top:20px">Tuhle výpravu už máte v deníku.</p>`
   :`<div class="center" style="margin-top:24px"><button class="btn g" data-start="${esc(x.id)}">${ic('compass')} Jdeme do toho</button>${from!=null&&from!=='lib'?`<button class="btn ghost" data-swapclose="${from}">${ic('refresh')} Jiný nápad</button>`:''}</div>`;
@@ -337,7 +341,7 @@ let _cv;function fitText(t,maxW,font){_cv=_cv||document.createElement('canvas');
  let out=t;while(out.length>1&&c.measureText(out.trim()+'…').width>maxW)out=out.slice(0,-1);
  const sp=out.lastIndexOf(' ');if(sp>0&&out.length-sp<=4)out=out.slice(0,sp); /* raději celé slovo, když se tím moc neztratí */
  return out.replace(/[\s,.:–-]+$/,'')+'…'}
-const WC=['#1f4230','#c99a3e','#2e5c3f','#4a7a52'];
+const WC=['#1f4230','#c99a3e','#2e5c3f','#4a7a52'],WCN=['#5b1428','#c98a1c','#8e2a3c','#6e1d31']; /* WCN: kolo v kategorii Na noc */
 function wheelSvg(segs,size){
  const n=segs.length,R=size/2,cx=R,cy=R,a=360/n;let o='';
  segs.forEach((g,i)=>{const s0=(i*a-90)*Math.PI/180,s1=((i+1)*a-90)*Math.PI/180;const x0=cx+R*Math.cos(s0),y0=cy+R*Math.sin(s0),x1=cx+R*Math.cos(s1),y1=cy+R*Math.sin(s1);
@@ -348,13 +352,13 @@ let W={rot:0,items:[],spinning:false,src:null};
 function openWheel(src){
  /* src: 'cat' = z aktuální délky, 'home' = ze všech délek pro zvolenou oblast */
  const dn=doneSet(),sn=seasonNow();
- let p=src==='cat'?pool():allIdeas().filter(x=>fits(x)&&!dn.has(x.id)&&!isActive(x.id)&&(!x.s||x.s.includes(sn)));
+ let p=src==='cat'?pool():allIdeas().filter(x=>x.c!=='n'&&fits(x)&&!dn.has(x.id)&&!isActive(x.id)&&(!x.s||x.s.includes(sn)));
  if(p.length<2){toast('Na kolo je tu málo nápadů, zkuste jiné filtry');return}
  const items=[];const left=p.slice();while(items.length<Math.min(8,p.length)&&left.length){const x=wpick(left);items.push(x);left.splice(left.indexOf(x),1)}
  W={rot:0,items,spinning:false,src};
  const short=t=>fitText(t,110,'800 12px Nunito, system-ui, sans-serif');
  layer(`<div class="small wheelwrap"><button class="x xs" data-a="close" aria-label="Zavřít">×</button><h2>Kolo štěstí</h2><p class="muted" style="margin-top:-6px">${src==='cat'?CATS[S.cat][0]:'Všechny délky'} · ${base().around}</p>
- <div class="wheelbox"><div class="wpointer" aria-hidden="true"></div><div class="wdisc" id="wdisc">${wheelSvg(items.map((x,i)=>({label:short(x.n),c:WC[i%4]})),300)}</div></div>
+ <div class="wheelbox"><div class="wpointer" aria-hidden="true"></div><div class="wdisc" id="wdisc">${wheelSvg(items.map((x,i)=>({label:short(x.n),c:(src==='cat'&&S.cat==='n'?WCN:WC)[i%4]})),300)}</div></div>
  <div id="wres" class="wres" aria-live="polite"></div>
  <div class="center" style="margin-top:14px" id="wbtns"><button class="btn g" data-a="spin">${ic('wheel')} Zatočit</button></div></div>`);
 }
@@ -433,7 +437,7 @@ function onboarding(i=0){
 }
 
 async function entryDetail(u){
- const e=D.entries.find(k=>k.uid===u);if(!e)return;const x=e.idea;
+ const e=D.entries.find(k=>k.uid===u);if(!e)return;const x=e.idea;LNOC=x.c==='n';
  layer(`<div class="hd">${scene(x.sc)}<div class="cap"><h2>${esc(x.n)}</h2><div>${fd(e.date)} · ${CATS[x.c]?CATS[x.c][0]:''}</div></div><button class="x" data-a="close" aria-label="Zavřít">×</button></div>
  <div class="ct"><div style="font-size:30px;letter-spacing:2px;margin-top:10px"><span class="gold">${'★'.repeat(e.stars||0)}</span><span style="color:var(--line)">${'★'.repeat(5-(e.stars||0))}</span></div>
  ${e.note?`<p style="font-size:18px;font-weight:700;margin:8px 0 0;white-space:pre-wrap">„${esc(e.note)}“</p>`:'<p class="muted">Bez poznámky.</p>'}
@@ -701,8 +705,8 @@ function render(){
  const v=S.tab==='vypravy'?(S.lib?vLib():S.cat?vCat():vHome()):{denik:vDenik,mapa:vMapa,uspechy:vUspechy,nast:vNast}[S.tab]();
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
- applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
- const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.19</span></footer>`;
+ document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
+ const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.20</span></footer>`;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
  if(S.tab==='vypravy'&&S.lib){drawLib();const q=document.getElementById('libq');q.oninput=()=>{S.q=q.value;drawLib()}}
@@ -758,14 +762,16 @@ document.addEventListener('click',e=>{
   else if(a==='onbdone'){D.onboarded=1;save();closeL()}
   else if(a==='showach'){closeL();S.tab='uspechy';render();toTop()}else if(a==='free'){S.free=!S.free;S.pair=[];render()}
   else if(a==='prev'||a==='next'){let[y,m]=S.month;m+=a==='next'?1:-1;if(m<0){m=11;y--}if(m>11){m=0;y++}S.month=[y,m];render()}
-  else if(a==='custom')customForm();else if(a==='customlist')customList();else if(a==='backup')backup();else if(a==='syncnow')cloudSync(true);else if(a==='pwchange')pwChange();else if(a==='logout')confirmBox('Odhlásit se?','Deník v tomhle telefonu zůstane, jen se přestane srovnávat. Pro další použití se bude potřeba znovu přihlásit.','Odhlásit',()=>logout());else if(a==='sendsync'){closeL();sendSync()}}
+  else if(a==='custom')customForm();else if(a==='customlist')customList();else if(a==='backup')backup();else if(a==='noctgl'){D.shownoc=D.shownoc===false;save();render();toast(D.shownoc?'Na noc se zobrazuje':'Na noc je skryté')}else if(a==='syncnow')cloudSync(true);else if(a==='pwchange')pwChange();else if(a==='logout')confirmBox('Odhlásit se?','Deník v tomhle telefonu zůstane, jen se přestane srovnávat. Pro další použití se bude potřeba znovu přihlásit.','Odhlásit',()=>logout());else if(a==='sendsync'){closeL();sendSync()}}
 });
 
 /* ---------- ukázková data prototypu ---------- */
 function seedProto(){
  reindex();const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};const ahead=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
  const E=[[303,90,5,'Rarach se neukázal, ale výhled ze Zvíkova byl úžasný.',1],[330,62,5,'Zámek jak z pohádky, v parku jsme byli do tmy.',1],[201,48,5,'Vajíčka napoprvé dokonalá.',0],[104,34,4,'Brunch super, příště zkusíme jinou kávu.',1],[228,27,2,'Pivo dobré, ale moc hluku.',0],[112,20,4,'Nahoře foukalo, ale stálo to za to.',1],[402,13,5,'Vor po Vltavě byl nejlepší zážitek roku.',1],[203,6,4,'Ty 4 minuty jsme nevydrželi.',0]];
+ D.packs=[1,2,3,4].map(h=>({id:'pk_n'+h,c:'n',hot:h,n:'Ukázka Na noc '+h,d:'Ukázkový text pro prototyp. Skutečné nápady jsou jen v soukromém balíčku.',sc:'nanoc',p:h>2?2:0,e:1,km:'doma',o:0,q:'Ukázkový side quest.'}));
  D.entries=E.map(([id,d,st,note,q])=>{const x=byId(id);return {uid:uid(),id:String(id),date:ago(d),stars:st,note,quest:!!q,photos:[],idea:snap(x)}});
+ reindex();[['pk_n1',3,5,'Ukázková poznámka.'],['pk_n2',6,4,'Ukázková poznámka.']].forEach(([id,d,st,note])=>D.entries.push({uid:uid(),id,date:ago(d),stars:st,note,quest:true,photos:[],idea:snap(byId(id))}));
  const k=byId(405);D.active=[{id:'405',start:ago(2),plan:ahead(5),time:'08:30',tr:'auto',checked:[],idea:{...snap(k),d:k.d}}];
  D.onboarded=1;
 }
