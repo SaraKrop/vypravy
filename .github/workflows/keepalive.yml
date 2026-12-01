@@ -1,0 +1,28 @@
+# Hlídání proti uspání databáze Supabase (bezplatný plán uspí projekt po týdnu bez provozu).
+# Každé 3 dny posune v databázi jedno časové razítko (funkce keepalive, nic jiného nevidí ani nemění).
+# Druhý krok udržuje tuhle úlohu zapnutou – GitHub jinak plánované úlohy veřejného repozitáře
+# po 60 dnech bez změn vypne.
+name: Hlídání databáze
+
+on:
+  schedule:
+    - cron: '23 7 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ťuknout do databáze
+        run: |
+          curl -fsS --retry 3 --retry-delay 20 -X POST \
+            "https://tnjudqhvwrbxnkjrdzer.supabase.co/rest/v1/rpc/keepalive" \
+            -H "apikey: sb_publishable_AeSX_H78iz_zx0Wu4WgLYg_xDaYUPTG" \
+            -H "Content-Type: application/json" -d '{}'
+      - name: Nechat úlohu zapnutou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keepalive.yml/enable"
