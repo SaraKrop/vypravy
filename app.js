@@ -85,11 +85,9 @@ const kmLabel=x=>{if(x.km==='doma')return 'Doma';const k=roadKm(x);if(k!=null){r
 const MONTHS=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
 
 /* ---------- úložiště (IndexedDB) ---------- */
-/* ---------- společný deník přes Supabase: zapnutí ----------
-   Zatím jen testovací režim: otevřít ?cloud=1 (vypnout ?cloud=0). Test má vlastní úložiště v telefonu,
-   skutečná data v aplikaci na ploše se ho netýkají. */
-const CLOUD_ON=(()=>{try{const q=new URLSearchParams(location.search).get('cloud');if(q==='1')localStorage.setItem('vyp-cloud','1');if(q==='0')localStorage.removeItem('vyp-cloud');return !window.PROTO&&localStorage.getItem('vyp-cloud')==='1'}catch(e){return false}})();
-const DBNAME=CLOUD_ON?'vypravy-test':'vypravy';
+/* ---------- společný deník přes Supabase: zapnutý (mimo ukázková data prototypu) ---------- */
+const CLOUD_ON=!window.PROTO;
+const DBNAME='vypravy';
 const DB={db:null,
  open(){return new Promise((res,rej)=>{const r=indexedDB.open(DBNAME,1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('kv');d.createObjectStore('photos')};r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
  tx(store,mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction(store,mode);const s=t.objectStore(store);const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
@@ -580,6 +578,7 @@ async function sb(path,opt={}){
 async function login(email,pw){
  const j=await sbAuth('token?grant_type=password',{email:email.trim().toLowerCase(),password:pw});
  CLOUD.s=null;await keepSession(j);
+ if(!(await DB.get('kv','precloud').catch(()=>null)))await DB.put('kv','precloud',JSON.parse(JSON.stringify(D))); /* pojistka: kopie deníku před prvním srovnáním */
  const m=await (await sb(`/rest/v1/members?select=couple_id,name&user_id=eq.${CLOUD.s.uid}`)).json();
  if(!m.length){await logout(true);throw new Error('Účet není přiřazený k vašemu páru')}
  await keepSession(j,{couple:m[0].couple_id,name:m[0].name});
@@ -642,9 +641,10 @@ function showGate(){if(document.getElementById('gate'))return;const g=document.c
  g.innerHTML=`<form class="gin" autocomplete="on">${HLOGO}<h1>Výpravy Sáry a Fíly</h1><p>Přihlaste se, ať máte deník společný na obou telefonech.</p>
  <label class="fl" for="gem">E-mail</label><input id="gem" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required>
  <label class="fl" for="gpw">Heslo</label><input id="gpw" type="password" autocomplete="current-password" required>
- <p class="gerr" id="gerr" role="alert"></p><button class="btn g" type="submit" id="gbtn">Přihlásit se</button>
+ <p class="gerr" id="gerr" role="alert"></p><button class="btn g" type="submit" id="gbtn">Přihlásit se</button>${D.entries.length?`<button class="btn ghost" type="button" id="gbak">${ic('download')}Nejdřív uložit zálohu do souboru</button>`:''}
  <p class="gnote">Data zůstávají i v telefonu, aplikace funguje i bez internetu. K deníku máte přístup jen vy dva.</p></form>`;
  document.body.appendChild(g);
+ const gb=g.querySelector('#gbak');if(gb)gb.onclick=()=>backup();
  g.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const b=g.querySelector('#gbtn'),er=g.querySelector('#gerr');b.disabled=true;b.textContent='Přihlašuji…';er.textContent='';
   try{await login(g.querySelector('#gem').value,g.querySelector('#gpw').value);g.remove();render();toast('Přihlášeno, srovnávám deník…');cloudSync()}
   catch(e){er.textContent=e.message;b.disabled=false;b.textContent='Přihlásit se'}}}
@@ -699,7 +699,7 @@ function render(){
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
  applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
- const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.17</span></footer>`;
+ const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.18</span></footer>`;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
  if(S.tab==='vypravy'&&S.lib){drawLib();const q=document.getElementById('libq');q.oninput=()=>{S.q=q.value;drawLib()}}
