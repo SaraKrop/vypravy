@@ -136,7 +136,16 @@ const tagHtml=x=>`${x.c==='n'&&x.hot?`<span class="tag hot h${x.hot}" title="Pik
 /* ---------- foto ---------- */
 const urlCache={};
 async function photoUrl(id){if(urlCache[id])return urlCache[id];const b=await DB.get('photos',id);if(!b)return '';return urlCache[id]=URL.createObjectURL(b)}
-function compress(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const M=1600,s=Math.min(1,M/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('foto')),'image/jpeg',.82)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Fotku se nepodařilo načíst'))};img.src=u})}
+function loadImg(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>res([img,u]);img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Fotku se nepodařilo načíst'))};img.src=u})}
+const isHeif=f=>/hei[cf]/i.test(f.type||'')||/\.(heic|heif)$/i.test(f.name||'');
+let HEIC=null;const heicLib=()=>HEIC||(HEIC=new Promise((res,rej)=>{const s=document.createElement('script');s.src='heic-to.js?v=1';s.onload=()=>window.HeicTo?res(window.HeicTo):rej(new Error('x'));s.onerror=()=>{HEIC=null;rej(new Error('Převod HEIF potřebuje internet, zkuste to znovu online'))};document.head.appendChild(s)}));
+async function compress(file){
+ let r;try{r=await loadImg(file)}catch(e){
+  if(!isHeif(file))throw e;
+  const H=await heicLib();let j;try{j=await H({blob:file,type:'image/jpeg',quality:.9})}catch(_){throw new Error('Fotku HEIF se nepodařilo převést')}
+  r=await loadImg(j)}
+ const [img,u]=r;const M=1600,s=Math.min(1,M/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));const c=document.createElement('canvas');c.width=Math.round((img.naturalWidth||img.width)*s);c.height=Math.round((img.naturalHeight||img.height)*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+ return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('foto')),'image/jpeg',.82))}
 async function fillPhotos(root){for(const el of root.querySelectorAll('img[data-ph]')){el.src=await photoUrl(el.dataset.ph)}}
 
 /* ---------- stav UI ---------- */
@@ -189,7 +198,7 @@ function vCat(){
  return `<button class="back" data-a="home">‹ Zpět na výběr</button>
 <div class="cathead"><div><h2>${CATS[S.cat][0]}</h2><div class="ctxline"><button class="ctx" data-a="home" aria-label="Změnit místo">${ic(loc()==='cz'?'map':'pin')}${base().around}</button><span>${CATS[S.cat][1]}</span></div></div>
 <div class="filters"><div class="seg">${[['all','Vše'],['out','Venku'],['in','Doma']].map(f=>`<button class="${S.env===f[0]?'on':''}" data-env="${f[0]}">${f[1]}</button>`).join('')}</div><button class="tgl ${S.free?'on':''}" data-a="free"><i></i>Jen zdarma</button></div></div>
-<div class="pair">${cards.length?cards.map((x,i)=>`<div class="card" data-i="${i}" data-id="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(x.n)}, otevřít detail"><div class="top">${scene(x.sc)}${whyOf(x)?`<span class="why">${ic('heartfill')}Podle hvězdiček</span>`:''}<span class="env" title="${x.o?'Venku':'Doma'}">${ic(x.o?'sun':'home')}</span></div><div class="body"><h4>${esc(x.n)}</h4>${whyOf(x)?`<div class="whyt">${esc(whyOf(x))}</div>`:''}<p>${esc(x.d)}</p><div class="tags">${tagHtml(x)}</div><div class="cfoot"><span class="lock">${ic('lock')} Side quest čeká</span><button class="swapb" data-swap="${i}" aria-label="Ukázat jiný nápad">${ic('refresh')} Jiný</button></div></div></div>`).join(''):`<div class="empty"><b>Tady je teď prázdno</b>Zkuste jiné filtry, nebo si v Nastavení nahrajte nový balíček nápadů.</div>`}</div>
+<div class="pair">${cards.length?cards.map((x,i)=>`<div class="card${S.cin===i?' cin':''}" data-i="${i}" data-id="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(x.n)}, otevřít detail"><div class="top">${scene(x.sc)}${whyOf(x)?`<span class="why">${ic('heartfill')}Podle hvězdiček</span>`:''}<span class="env" title="${x.o?'Venku':'Doma'}">${ic(x.o?'sun':'home')}</span></div><div class="body"><h4>${esc(x.n)}</h4>${whyOf(x)?`<div class="whyt">${esc(whyOf(x))}</div>`:''}<p>${esc(x.d)}</p><div class="tags">${tagHtml(x)}</div><div class="cfoot"><span class="lock">${ic('lock')} Side quest čeká</span><button class="swapb" data-swap="${i}" aria-label="Ukázat jiný nápad">${ic('refresh')} Jiný</button></div></div></div>`).join(''):`<div class="empty"><b>Tady je teď prázdno</b>Zkuste jiné filtry, nebo si v Nastavení nahrajte nový balíček nápadů.</div>`}</div>
 ${cards.length?`<p class="hint">Ťukněte na kartu pro detail · „Jiný“ nebo smetení stranou ji vymění</p>`:''}
 <div class="center"><button class="btn ghost" data-a="shuffle">${ic('shuffle')} Zamíchat</button>${cards.length?`<button class="btn ghost" data-a="wheel">${ic('wheel')} Kolo štěstí</button>`:''}</div>`}
 
@@ -266,15 +275,21 @@ function vNast(){
 /* ---------- okna ---------- */
 let closeHook=null;
 let LNOC=false; /* další okno patří nápadu Na noc → vínové zvýraznění */
-function layer(h,onclose){
+function layer(h,onclose,onLeft){
  const prev=closeHook;closeHook=null;if(prev)prev();closeHook=onclose||null;
  const l=document.getElementById('layer');const nc=LNOC;LNOC=false;l.innerHTML=`<div class="sheet${nc?' noc':''}" id="sh"><div class="pan" id="pan"><div class="grab" aria-hidden="true"></div>${h}</div></div>`;
  document.getElementById('sh').onclick=e=>{if(e.target.id==='sh')closeL()};fillPhotos(l);document.body.style.overflow='hidden';
- /* zavření tažením dolů */
- const pan=document.getElementById('pan');let y0=null,dy=0;
- pan.addEventListener('touchstart',e=>{if(pan.scrollTop<=0&&!e.target.closest('input,textarea,select,.scenes,.wdisc')){y0=e.touches[0].clientY;dy=0}else y0=null},{passive:true});
- pan.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){e.preventDefault();pan.style.transition='none';pan.style.transform=`translateY(${dy}px)`}},{passive:false});
- pan.addEventListener('touchend',()=>{if(y0==null)return;y0=null;pan.style.transition='transform .2s';if(dy>110){pan.style.transform='translateY(100%)';setTimeout(closeL,180)}else pan.style.transform=''});
+ /* zavření tažením dolů; s onLeft i švih zprava doleva (jiný nápad) */
+ const pan=document.getElementById('pan');let y0=null,x0=0,dy=0,dx=0,ax=null;
+ pan.addEventListener('touchstart',e=>{ax=null;dx=0;dy=0;if(!e.target.closest('input,textarea,select,.scenes,.wdisc')&&e.touches.length===1){y0=e.touches[0].clientY;x0=e.touches[0].clientX}else y0=null},{passive:true});
+ pan.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;dx=e.touches[0].clientX-x0;
+  if(!ax){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;ax=onLeft&&Math.abs(dx)>Math.abs(dy)*1.2?'x':(pan.scrollTop<=0?'y':'n')}
+  if(ax==='x'){e.preventDefault();pan.style.transition='none';const v=dx<0?dx:dx/4;pan.style.transform=`translateX(${v}px) rotate(${v/40}deg)`;pan.style.opacity=1-Math.min(Math.abs(v)/500,.4)}
+  else if(ax==='y'&&dy>0){e.preventDefault();pan.style.transition='none';pan.style.transform=`translateY(${dy}px)`}},{passive:false});
+ pan.addEventListener('touchend',()=>{if(y0==null)return;y0=null;pan.style.transition='transform .2s,opacity .2s';
+  if(ax==='x'&&dx<-80){pan.style.transform='translateX(-110%) rotate(-6deg)';pan.style.opacity='0';setTimeout(onLeft,190)}
+  else if(ax==='y'&&dy>110){pan.style.transform='translateY(100%)';setTimeout(closeL,180)}
+  else{pan.style.transform='';pan.style.opacity=''}});
 }
 function closeL(){const h=closeHook;closeHook=null;if(h)h();document.getElementById('layer').innerHTML='';document.body.style.overflow=''}
 function toast(t){document.querySelectorAll('.toast').forEach(n=>n.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
@@ -283,6 +298,7 @@ function confirmBox(title,text,okLabel,onOk,danger){layer(`<div class="dlg" role
 function ideaDetail(id,from){
  /* from: 'card' (index karty), 'lib' nebo nic */
  const a=D.active.find(k=>String(k.id)===String(id));const x=byId(id)||(a&&a.idea);if(!x)return;const done=doneSet().has(String(id));LNOC=x.c==='n';
+ const canSwap=!a&&!done&&typeof from==='number'&&S.pair[from]===x.id;
  const actions=a?`<div class="center" style="margin-top:24px"><button class="btn g" data-done="${esc(x.id)}">${ic('check')} Splněno, zapsat do deníku</button><button class="btn warn" data-giveup="${esc(x.id)}">Vzdát</button></div>`
   :done?`<p class="note" style="text-align:center;margin-top:20px">Tuhle výpravu už máte v deníku.</p>`
   :`<div class="center" style="margin-top:24px"><button class="btn g" data-start="${esc(x.id)}">${ic('compass')} Jdeme do toho</button>${from!=null&&from!=='lib'?`<button class="btn ghost" data-swapclose="${from}">${ic('refresh')} Jiný nápad</button>`:''}</div>`;
@@ -294,7 +310,7 @@ function ideaDetail(id,from){
  ${x.tip?`<h3>Tip</h3><p style="margin:0">${esc(x.tip)}</p>`:''}</div>
  <div>${x.recipe?`<h3>Ingredience pro 2</h3><ul>${x.recipe.ing.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><h3>Postup</h3><ol>${x.recipe.how.map(b=>`<li>${esc(b)}</li>`).join('')}</ol>`:''}
  ${a||done?`<div class="quest">${ic('star')}<div><b>Side quest</b>${esc(x.q||'Tentokrát bez questu, užijte si to.')}</div></div>`:`<div class="quest locked">${ic('lock')}<div><b>Side quest čeká</b>Odemkne se, až výpravu začnete.</div></div>`}</div></div>
- ${actions}</div>`);
+ ${actions}</div>`,null,canSwap?()=>{swap(from);const n=S.pair[from];if(n&&n!==x.id){ideaDetail(n,from);const p=document.getElementById('pan');if(p)p.classList.add('slidein')}else closeL()}:null);
 }
 
 function start(id){
@@ -318,8 +334,8 @@ function entryForm(opts){
  <label class="fl" for="nt">Poznámka</label><textarea id="nt" rows="3" placeholder="Na co chcete vzpomínat?">${esc(ex?ex.note:'')}</textarea>
  <div class="center" style="margin-top:20px"><button class="btn g" id="save">${ex?'Uložit změny':'Uložit výpravu'}</button></div></div>`);
  const box=document.getElementById('phs');
- const drawP=async()=>{box.innerHTML=photos.map((p,i)=>`<div class="ph"><img alt="" data-ph="${p}"><button type="button" class="rm" data-rmp="${i}" aria-label="Odebrat">×</button></div>`).join('')+`<label class="addph">+ Přidat fotky<input type="file" accept="image/*" multiple id="pf"></label>`;await fillPhotos(box);
-  document.getElementById('pf').onchange=async ev=>{const fs=[...ev.target.files];if(!fs.length)return;toast('Ukládám fotky…');for(const f of fs){try{const b=await compress(f);const id='ph_'+uid();await DB.put('photos',id,b);photos.push(id);added.push(id)}catch(err){toast(err.message)}}drawP()};
+ const drawP=async()=>{box.innerHTML=photos.map((p,i)=>`<div class="ph"><img alt="" data-ph="${p}"><button type="button" class="rm" data-rmp="${i}" aria-label="Odebrat">×</button></div>`).join('')+`<label class="addph">+ Přidat fotky<input type="file" accept="image/*,.heic,.heif,image/heic,image/heif" multiple id="pf"></label>`;await fillPhotos(box);
+  document.getElementById('pf').onchange=async ev=>{const fs=[...ev.target.files];if(!fs.length)return;toast(fs.some(isHeif)?'Ukládám fotky (HEIF převádím, chvilku to trvá)…':'Ukládám fotky…');for(const f of fs){try{const b=await compress(f);const id='ph_'+uid();await DB.put('photos',id,b);photos.push(id);added.push(id)}catch(err){toast(err.message)}}drawP()};
   box.querySelectorAll('[data-rmp]').forEach(b=>b.onclick=()=>{photos.splice(+b.dataset.rmp,1);drawP()})};
  drawP();
  const sb=document.getElementById('stars');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s<=st))};
@@ -721,7 +737,7 @@ function render(){
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
  document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
- const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.21</span></footer>`;
+ const appEl=document.getElementById('app');appEl.className='app'+(homeV?' ov':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.22</span></footer>`;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
  if(S.tab==='vypravy'&&S.lib){drawLib();const q=document.getElementById('libq');q.oninput=()=>{S.q=q.value;drawLib()}}
@@ -730,13 +746,26 @@ function render(){
 }
 function bindCards(){
  document.querySelectorAll('.card').forEach(c=>{
-  let sx=null,sy=0,dx=0;
-  c.onpointerdown=e=>{if(e.target.closest('[data-swap]')){sx=null;return}sx=e.clientX;sy=e.clientY;dx=0;c.style.transition='none'};
-  c.onpointermove=e=>{if(sx==null)return;dx=e.clientX-sx;if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-sy)){c.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`;c.style.opacity=1-Math.min(Math.abs(dx)/300,.6)}};
-  c.onpointerup=e=>{if(sx==null)return;c.style.transition='';const moved=Math.abs(e.clientY-sy);sx=null;if(Math.abs(dx)>90){c.style.transform=`translateX(${dx>0?600:-600}px) rotate(${dx/10}deg)`;c.style.opacity=0;setTimeout(()=>swap(+c.dataset.i),220)}else{c.style.transform='';c.style.opacity='';if(Math.abs(dx)<8&&moved<8)ideaDetail(c.dataset.id,+c.dataset.i)}};
-  c.onpointercancel=()=>{sx=null;c.style.transition='';c.style.transform='';c.style.opacity=''};
-  c.onkeydown=e=>{if(e.key==='Enter'&&e.target===c)ideaDetail(c.dataset.id,+c.dataset.i)};
- })}
+  /* švih do strany vymění jen tuhle kartu; dotyk přes touch události (spolehlivé na iOS), myš přes pointer */
+  let sx=null,sy=0,dx=0,ax=null,tch=false;
+  const i=+c.dataset.i;
+  const move=(x,y,e)=>{if(sx==null)return;dx=x-sx;const dy=y-sy;
+   if(!ax){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;ax=Math.abs(dx)>Math.abs(dy)?'x':'y';if(ax==='x')c.style.transition='none'}
+   if(ax!=='x')return;if(e&&e.cancelable)e.preventDefault();c.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`;c.style.opacity=1-Math.min(Math.abs(dx)/300,.6)};
+  const end=()=>{if(sx==null)return;sx=null;const was=ax;ax=null;c.style.transition='';
+   if(was==='x'&&Math.abs(dx)>70){c.style.transform=`translateX(${dx>0?600:-600}px) rotate(${dx/10}deg)`;c.style.opacity=0;setTimeout(()=>{S.cin=i;swap(i)},200)}
+   else{c.style.transform='';c.style.opacity='';if(!was)ideaDetail(c.dataset.id,i)}};
+  const reset=()=>{sx=null;ax=null;c.style.transition='';c.style.transform='';c.style.opacity=''};
+  c.addEventListener('touchstart',e=>{tch=true;if(e.touches.length!==1||e.target.closest('[data-swap]')){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;ax=null},{passive:true});
+  c.addEventListener('touchmove',e=>{if(sx==null)return;if(e.touches.length!==1){reset();return}move(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
+  c.addEventListener('touchend',e=>{if(sx==null)return;if(!ax&&e.cancelable)e.preventDefault();end()},{passive:false});
+  c.addEventListener('touchcancel',reset);
+  c.onpointerdown=e=>{if(e.pointerType!=='mouse'||tch||e.target.closest('[data-swap]'))return;sx=e.clientX;sy=e.clientY;dx=0;ax=null;try{c.setPointerCapture(e.pointerId)}catch(_){}};
+  c.onpointermove=e=>{if(e.pointerType==='mouse')move(e.clientX,e.clientY,null)};
+  c.onpointerup=e=>{if(e.pointerType==='mouse')end()};
+  c.onpointercancel=e=>{if(e.pointerType==='mouse')reset()};
+  c.onkeydown=e=>{if(e.key==='Enter'&&e.target===c)ideaDetail(c.dataset.id,i)};
+ });S.cin=null}
 
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-me],[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan]');if(!t)return;const d=t.dataset;
