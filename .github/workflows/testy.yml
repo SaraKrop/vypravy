@@ -1,0 +1,30 @@
+# Automatické testy: při každé změně ověří, že app.js odpovídá složce src
+# a projde aplikaci na Duu, iPhonu, Androidu a počítači ve světlém i tmavém vzhledu.
+name: Testy aplikace
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Připravit prohlížeč
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: app.js odpovídá složce src
+        run: python3 build/build.py --check
+      - name: Projít aplikaci na všech velikostech
+        run: python3 tests/smoke.py

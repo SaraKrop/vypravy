@@ -1,0 +1,92 @@
+/* ---------- vykreslení ---------- */
+const toTop=()=>{const sc=document.getElementById('scroller');if(sc)sc.scrollTop=0};
+const TABS=[['vypravy','Výpravy','compass'],['denik','Deník','book'],['mapa','Mapa','map'],['uspechy','Úspěchy','star'],['nast','Nastavení','gear']];
+function render(){
+ fixLocs();PREF=prefs();
+ const v=S.tab==='vypravy'?(S.lib?vLib():S.cat?vCat():vHome()):{denik:vDenik,mapa:vMapa,uspechy:vUspechy,nast:vNast}[S.tab]();
+ const n=D.entries.length;
+ if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
+ document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
+ const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' ov':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.0</span></footer>`;
+ const bump=D.active.length>(S.lastBadge??D.active.length);S.lastBadge=D.active.length;
+ document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on'+(an==='t'?' pill':''):''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge${bump?' bump':''}" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
+ if(S.tab==='mapa')requestAnimationFrame(drawMap);
+ if(S.tab==='vypravy'&&S.lib){drawLib();const q=document.getElementById('libq');q.oninput=()=>{S.q=q.value;drawLib()}}
+ if(S.tab==='nast'){const p=document.getElementById('packIn');if(p)p.onchange=e=>{const f=e.target.files[0];if(f)importPack(f);e.target.value=''};const sy=document.getElementById('syncIn');if(sy)sy.onchange=e=>{const f=e.target.files[0];if(f)readSync(f);e.target.value=''};const r=document.getElementById('restoreIn');if(r)r.onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''}}
+ bindCards();
+ if(homeV)tipLoad();
+ if(S.tab==='denik'&&S.dview==='gal')fillPhotos(appEl);
+}
+/* FLIP: ostatní karty po výměně plynule dojedou na nové místo místo skoku */
+function flipRec(){S.flip={};document.querySelectorAll('.card').forEach(c=>{S.flip[c.dataset.i]=c.getBoundingClientRect().top})}
+function flipPlay(){const f=S.flip;S.flip=null;if(!f||RM())return;document.querySelectorAll('.card').forEach(c=>{if(c.classList.contains('cin'))return;const o=f[c.dataset.i];if(o==null)return;const d=o-c.getBoundingClientRect().top;if(Math.abs(d)<1)return;
+ c.style.transition='none';c.style.transform=`translateY(${d}px)`;requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='transform .4s cubic-bezier(.2,.8,.2,1)';c.style.transform='';setTimeout(()=>{c.style.transition=''},420)}))})}
+function bindCards(){
+ flipPlay();
+ document.querySelectorAll('.card').forEach(c=>{
+  /* švih do strany vymění jen tuhle kartu; dotyk přes touch události (spolehlivé na iOS), myš přes pointer */
+  let sx=null,sy=0,dx=0,ax=null,tch=false;
+  const i=+c.dataset.i;
+  const move=(x,y,e)=>{if(sx==null)return;dx=x-sx;const dy=y-sy;
+   if(!ax){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;ax=Math.abs(dx)>Math.abs(dy)?'x':'y';if(ax==='x')c.style.transition='none'}
+   if(ax!=='x')return;if(e&&e.cancelable)e.preventDefault();c.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`;c.style.opacity=1-Math.min(Math.abs(dx)/300,.6)};
+  const end=()=>{if(sx==null)return;sx=null;const was=ax;ax=null;c.style.transition='';
+   if(was==='x'&&Math.abs(dx)>70){c.style.transform=`translateX(${dx>0?120:-120}%) rotate(${dx>0?14:-14}deg)`;c.style.opacity=0;setTimeout(()=>{S.cin=i;S.cdir=dx>0?1:-1;flipRec();buzz(8);swap(i)},150)}
+   else{c.style.transform='';c.style.opacity='';if(!was)ideaDetail(c.dataset.id,i)}};
+  const reset=()=>{sx=null;ax=null;c.style.transition='';c.style.transform='';c.style.opacity=''};
+  c.addEventListener('touchstart',e=>{tch=true;if(e.touches.length!==1||e.target.closest('[data-swap]')){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;ax=null},{passive:true});
+  c.addEventListener('touchmove',e=>{if(sx==null)return;if(e.touches.length!==1){reset();return}move(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
+  c.addEventListener('touchend',e=>{if(sx==null)return;if(!ax&&e.cancelable)e.preventDefault();end()},{passive:false});
+  c.addEventListener('touchcancel',reset);
+  c.onpointerdown=e=>{if(e.pointerType!=='mouse'||tch||e.target.closest('[data-swap]'))return;sx=e.clientX;sy=e.clientY;dx=0;ax=null;try{c.setPointerCapture(e.pointerId)}catch(_){}};
+  c.onpointermove=e=>{if(e.pointerType==='mouse')move(e.clientX,e.clientY,null)};
+  c.onpointerup=e=>{if(e.pointerType==='mouse')end()};
+  c.onpointercancel=e=>{if(e.pointerType==='mouse')reset()};
+  c.onkeydown=e=>{if(e.key==='Enter'&&e.target===c)ideaDetail(c.dataset.id,i)};
+ });S.cin=null}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-me],[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan]');if(!t)return;const d=t.dataset;
+ if(d.tab){S.anim=S.tab===d.tab?null:'t';S.tab=d.tab;S.cat=null;S.lib=false;S.pair=[];closeL();render();toTop()}
+ else if(d.start){closeL();start(d.start)}
+ else if(d.swap!==undefined){S.cin=+d.swap;S.cdir=-1;flipRec();swap(+d.swap)}
+ else if(d.swapclose!==undefined){closeL();swap(+d.swapclose)}
+ else if(d.prev)ideaDetail(d.prev,'lib');
+ else if(d.libcat){S.libCat=d.libcat;document.querySelectorAll('[data-libcat]').forEach(b=>b.classList.toggle('on',b===t));drawLib()}
+ else if(d.onb)onboarding(+d.onb);
+ else if(d.loc){D.loc=d.loc;save();S.pair=[];S.anim='cards';render()}
+ else if(d.theme&&t.closest('.themesw')){D.theme=d.theme;save();render();toast(d.theme==='auto'?'Vzhled se řídí sluncem':d.theme==='day'?'Vzhled: Šalvěj':'Vzhled: Lesní noc')}
+ else if(d.wstart){closeL();start(d.wstart)}
+ else if(d.wprev){ideaDetail(d.wprev,'lib')}
+ else if(d.plan){plannerSheet(d.plan)}
+ else if(d.cat){S.cat=d.cat;S.pair=[];S.anim='f';render();toTop()}
+ else if(d.env){S.env=d.env;S.pair=[];S.anim='cards';render()}
+ else if(d.done)entryForm({id:d.done});
+ else if(d.act)ideaDetail(d.act);
+ else if(d.giveup)giveUp(d.giveup);
+ else if(d.entry)entryDetail(d.entry);
+ else if(d.day)dayList(d.day);
+ else if(d.editentry)entryForm({uid:d.editentry});
+ else if(d.delentry){const en=D.entries.find(k=>k.uid===d.delentry);confirmBox('Smazat zápis?',`Zápis „${esc(en.idea.n)}“ z ${fd(en.date)} i jeho fotky zmizí. Výprava se vrátí mezi nápady.`,'Smazat',async()=>{for(const p of en.photos)await DB.del('photos',p);gone('e:'+en.uid);D.entries=D.entries.filter(k=>k!==en);await save();render();toast('Zápis smazán')},true)}
+ else if(d.view){photoUrl(d.view).then(u=>{const v=document.createElement('div');v.className='viewer';v.innerHTML=`<img alt="" src="${u}">`;v.onclick=()=>v.remove();document.body.appendChild(v)})}
+ else if(d.cedit)customForm(d.cedit);
+ else if(d.cdel){const c=D.custom.find(k=>k.id===d.cdel);confirmBox('Smazat nápad?',`„${esc(c.n)}“ zmizí z nabídky. Zápisy v deníku zůstanou.`,'Smazat',()=>{gone('c:'+c.id);D.active.filter(a=>a.id===c.id).forEach(k=>gone('a:'+k.id+':'+k.start));D.custom=D.custom.filter(k=>k!==c);D.active=D.active.filter(a=>a.id!==c.id);save();reindex();render();toast('Nápad smazán')},true)}
+
+ else if(d.me!==undefined){D.me=d.me;save();render()}
+ else if(d.memo!==undefined){if(d.memo){entryDetail(d.memo)}else{D.memoKey=d.key;save();render()}}
+ else{const a=d.a;
+  if(a==='memoclose'){const m=t.closest('[data-memo]');D.memoKey=m.dataset.key;save();render()}
+  else if(a==='rok'){openStory(+t.dataset.y)}else if(a==='rokzav'){closeStory()}else if(a==='rokdal'){closeStory();closeL();S.anim='t';S.tab='vypravy';S.cat=null;S.lib=false;S.pair=[];render();toTop()}
+  else if(a==='tip'){ideaDetail(t.dataset.id,'lib')}else if(a==='tipnext'){tipNext()}
+  else if(a==='dview'){S.dview=t.dataset.v;S.anim='cards';render()}
+  else if(a==='shuffle'){S.pair=[];S.anim='cards';render()}else if(a==='close')closeL();
+  else if(a==='home'){S.cat=null;S.lib=false;S.pair=[];S.anim='b';render();toTop()}
+  else if(a==='lib'){S.lib=true;S.anim='f';render();toTop()}
+  else if(a==='wheel')openWheel('cat');else if(a==='wheelhome')openWheel('home');
+  else if(a==='onb')onboarding(0);
+  else if(a==='onbdone'){D.onboarded=1;save();closeL()}
+  else if(a==='showach'){closeL();S.anim='t';S.tab='uspechy';render();toTop()}else if(a==='free'){S.free=!S.free;S.pair=[];S.anim='cards';render()}
+  else if(a==='prev'||a==='next'){let[y,m]=S.month;m+=a==='next'?1:-1;if(m<0){m=11;y--}if(m>11){m=0;y++}S.month=[y,m];render()}
+  else if(a==='custom')customForm();else if(a==='customlist')customList();else if(a==='backup')backup();else if(a==='noctgl'){D.shownoc=D.shownoc===false;save();render();toast(D.shownoc?'Na noc se zobrazuje':'Na noc je skryté')}else if(a==='syncnow')cloudSync(true);else if(a==='pwchange')pwChange();else if(a==='logout')confirmBox('Odhlásit se?','Deník v tomhle telefonu zůstane, jen se přestane srovnávat. Pro další použití se bude potřeba znovu přihlásit.','Odhlásit',()=>logout());else if(a==='sendsync'){closeL();sendSync()}}
+});
+
