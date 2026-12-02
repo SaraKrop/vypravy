@@ -271,6 +271,12 @@ textarea,input[type=date],input[type=text],select{width:100%;font:inherit;font-s
 #map{height:min(64vh,600px);min-height:300px;border-radius:24px;overflow:hidden;background:var(--map);z-index:1}
 .darkmap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
 .pin{width:22px;height:22px;border-radius:50%;background:#2e5c3f;border:3px solid #fff;box-shadow:0 0 0 6px rgba(46,92,63,.18)}
+.pin{display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.pin b{position:absolute;right:-11px;top:-11px;background:#c99a3e;color:#fff;border:2px solid #fff;border-radius:10px;min-width:20px;height:20px;font-size:11px;line-height:16px;text-align:center;padding:0 4px;font-family:Nunito,sans-serif;font-weight:900}
+.pin{position:relative}.pin.noc{background:#9b2335;box-shadow:0 0 0 6px rgba(155,35,53,.2)}
+.lmap{height:200px;border-radius:18px;overflow:hidden;margin-top:10px;background:var(--map);border:1.5px solid var(--line);z-index:1;position:relative}
+.lmrow{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:8px}
+.lmrow .muted{font-size:13px;line-height:1.35}.lmrow .btn{flex:none}
 .homepin{width:34px;height:30px;border-radius:10px;background:#c99a3e;border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;position:relative}
 .homepin svg{width:18px;height:18px}
 .homepin b{position:absolute;right:-10px;top:-10px;background:#1f4230;color:#fff;border:2px solid #fff;border-radius:10px;min-width:20px;height:20px;font-size:11px;line-height:16px;text-align:center;padding:0 4px;font-family:Nunito,sans-serif}
@@ -573,9 +579,9 @@ nav button.pill svg{animation:pill .32s var(--spring)}
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=21"></script>
-<script src="ideas.js?v=21"></script>
+<script src="scenes.js?v=22"></script>
+<script src="ideas.js?v=22"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>

@@ -126,6 +126,12 @@ function wpick(arr){const t=arr.reduce((s,x)=>s+weight(x),0);let r=Math.random()
 function allIdeas(){return [...BUILTIN,...D.packs,...D.custom]}
 let IDX={};function reindex(){IDX={};allIdeas().forEach(x=>IDX[x.id]=x)}
 const byId=id=>IDX[String(id)];
+/* poloha zápisu: vlastní (e.loc), jinak z nápadu (venkovní s polohou); {none:1} = bez bodíku */
+const eLoc=e=>{const l=e.loc;if(l&&l.none)return null;if(l&&l.lat!=null)return l;const x=e.idea;return x.o&&x.lat?{lat:x.lat,lon:x.lon,place:x.place}:null};
+const ePlace=e=>(e.loc&&e.loc.place)||e.idea.place||'';
+/* jednorázové doplnění poloh starších zápisů (Sářino přání 2. 12. 2026) */
+const LOCFIX=[[/^Chata jen pro nás$/,{lat:48.63932,lon:14.22933,place:'Lipno nad Vltavou'}],[/pun[čc]/i,{lat:48.9746,lon:14.4744,place:'náměstí Přemysla Otakara II., Buďky'}]];
+function fixLocs(){let ch=0;D.entries.forEach(e=>{if(e.loc)return;const f=LOCFIX.find(([re,l])=>re.test(e.idea.n||'')&&(!e.idea.lat||Math.abs(e.idea.lat-l.lat)<.05));if(f){e.loc={...f[1]};e.mt=now();ch++}});if(ch)setTimeout(save,0);return ch}
 const snap=x=>({n:x.n,sc:x.sc,c:x.c,o:x.o?1:0,lat:x.lat||null,lon:x.lon||null,kmv:x.kmv||0,yum:x.yum?1:0,place:x.place||'',q:x.q||'',tags:x.tags||[]});
 const doneSet=()=>new Set(D.entries.map(e=>String(e.id)));
 const isActive=id=>D.active.some(a=>String(a.id)===String(id));
@@ -212,7 +218,7 @@ function vDenik(){
  const list=[...D.entries].sort((a,b)=>b.date.localeCompare(a.date));
  return `<h2>Náš deník</h2><div class="split"><div class="cal"><div class="calh"><button data-a="prev" aria-label="Předchozí měsíc">‹</button><span>${MONTHS[m]} ${y}</span><button data-a="next" aria-label="Další měsíc">›</button></div><div class="grid7">${g}</div>${D.entries.some(e=>e.idea&&e.idea.c==='n')?'<div class="callg"><span><i></i>Výprava</span><span><i class="n"></i>Na noc</span></div><p class="note">Ťukněte na barevný den a otevře se zápis.</p>':'<p class="note">Ťukněte na zelený den a otevře se zápis.</p>'}</div><div>${list.length?entryList(list):'<div class="empty"><b>Deník je zatím prázdný</b>První splněná výprava se objeví tady.</div>'}</div></div>`}
 
-function vMapa(){return `<h2>Kde všude jsme byli</h2><div id="map"></div><div class="mappop" id="pop"><p class="muted">Ťukněte na bodík. Zlatý domeček v Písku schovává všechna rande doma.</p></div>`}
+function vMapa(){return `<h2>Kde všude jsme byli</h2><div id="map"></div><div class="mappop" id="pop"><p class="muted">Ťukněte na bodík a otevře se vzpomínka. Zlatý domeček schovává rande doma a výpravy bez místa.</p></div>`}
 let MAP=null;
 function drawMap(){
  const el=document.getElementById('map');if(!el)return;
@@ -222,12 +228,12 @@ function drawMap(){
  const dark=document.documentElement.dataset.theme==='night';
  el.classList.toggle('darkmap',dark);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(MAP);
- const pop=document.getElementById('pop');const show=arr=>{pop.innerHTML=entryList(arr)};
- const groups={};D.entries.filter(e=>e.idea.o&&e.idea.lat).forEach(e=>{const k=e.idea.lat.toFixed(3)+','+e.idea.lon.toFixed(3);(groups[k]=groups[k]||[]).push(e)});
+ const open=(arr,title)=>{if(arr.length===1)return entryDetail(arr[0].uid);layer(`<div class="small"><h2>${esc(title)}</h2><p class="muted" style="margin-top:-4px">${arr.length} ${arr.length<5?'vzpomínky':'vzpomínek'}</p>${entryList(arr.slice().sort((a,b)=>b.date.localeCompare(a.date)))}<div class="center" style="margin-top:16px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`)};
+ const groups={};const homeE=[];D.entries.forEach(e=>{const l=eLoc(e);if(!l){homeE.push(e);return}const k=(+l.lat).toFixed(3)+','+(+l.lon).toFixed(3);(groups[k]=groups[k]||[]).push(e)});
  const pts=[HOME];
- Object.values(groups).forEach(arr=>{const p=[arr[0].idea.lat,arr[0].idea.lon];pts.push(p);L.marker(p,{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(MAP).on('click',()=>show(arr))});
- const homeE=D.entries.filter(e=>!e.idea.o);
- L.marker(HOME,{icon:L.divIcon({className:'',html:`<div class="homepin">${ic('home')}<b>${homeE.length}</b></div>`,iconSize:[34,30],iconAnchor:[17,15]}),zIndexOffset:1000}).addTo(MAP).on('click',()=>{pop.innerHTML=`<h3 style="margin-top:0">Rande doma (${homeE.length})</h3>${homeE.length?entryList(homeE):'<p class="muted">Zatím žádné.</p>'}`});
+ Object.values(groups).forEach(arr=>{const l=eLoc(arr[0]);const p=[+l.lat,+l.lon];pts.push(p);const noc=arr.every(e=>e.idea.c==='n');
+  L.marker(p,{icon:L.divIcon({className:'',html:`<div class="pin${noc?' noc':''}">${arr.length>1?`<b>${arr.length}</b>`:''}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(MAP).on('click',()=>open(arr,ePlace(arr[0])||arr[0].idea.n))});
+ L.marker(HOME,{icon:L.divIcon({className:'',html:`<div class="homepin">${ic('home')}<b>${homeE.length}</b></div>`,iconSize:[34,30],iconAnchor:[17,15]}),zIndexOffset:1000}).addTo(MAP).on('click',()=>{if(!homeE.length)return toast('Zatím žádné rande doma');open(homeE,'Doma a bez místa')});
  if(pts.length>1)MAP.fitBounds(pts,{padding:[40,40],maxZoom:11});
  setTimeout(()=>MAP&&MAP.invalidateSize(),100);
 }
@@ -281,7 +287,7 @@ function layer(h,onclose,onLeft){
  document.getElementById('sh').onclick=e=>{if(e.target.id==='sh')closeL()};fillPhotos(l);document.body.style.overflow='hidden';
  /* zavření tažením dolů; s onLeft i švih zprava doleva (jiný nápad) */
  const pan=document.getElementById('pan');let y0=null,x0=0,dy=0,dx=0,ax=null;
- pan.addEventListener('touchstart',e=>{ax=null;dx=0;dy=0;if(!e.target.closest('input,textarea,select,.scenes,.wdisc')&&e.touches.length===1){y0=e.touches[0].clientY;x0=e.touches[0].clientX}else y0=null},{passive:true});
+ pan.addEventListener('touchstart',e=>{ax=null;dx=0;dy=0;if(!e.target.closest('input,textarea,select,.scenes,.wdisc,.lmap')&&e.touches.length===1){y0=e.touches[0].clientY;x0=e.touches[0].clientX}else y0=null},{passive:true});
  pan.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;dx=e.touches[0].clientX-x0;
   if(!ax){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;ax=onLeft&&Math.abs(dx)>Math.abs(dy)*1.2?'x':(pan.scrollTop<=0?'y':'n')}
   if(ax==='x'){e.preventDefault();pan.style.transition='none';const v=dx<0?dx:dx/4;pan.style.transform=`translateX(${v}px) rotate(${v/40}deg)`;pan.style.opacity=1-Math.min(Math.abs(v)/500,.4)}
@@ -333,6 +339,8 @@ function entryForm(opts){
  <div class="ct"><label class="fl" for="dt">Datum</label><input type="date" id="dt" value="${ex?ex.date:today()}">
  <label class="fl">Hodnocení</label><div class="stars" id="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" class="${n<=st?'on':''}" aria-label="${n} z 5">★</button>`).join('')}</div>
  ${x.q?`<label class="check"><input type="checkbox" id="qd" ${!ex||ex.quest?'checked':''}><span>Side quest splněn<br><span class="muted" style="font-weight:600">${esc(x.q)}</span></span></label>`:''}
+ <label class="fl" for="pl">Kde to bylo</label><input type="text" id="pl" value="${esc(ex?ePlace(ex):(x.place||''))}" placeholder="Třeba Lipno, chata u lesa">
+ <div class="lmap" id="lmap"></div><div class="lmrow"><span class="muted" id="lmh"></span><button type="button" class="btn ghost sm" id="lmx">Bez místa</button></div>
  <label class="fl">Fotky</label><div class="photos" id="phs"></div>
  <label class="fl" for="nt">Poznámka</label><textarea id="nt" rows="3" placeholder="Na co chcete vzpomínat?">${esc(ex?ex.note:'')}</textarea>
  <div class="center" style="margin-top:20px"><button class="btn g" id="save">${ex?'Uložit změny':'Uložit výpravu'}</button></div></div>`);
@@ -341,13 +349,24 @@ function entryForm(opts){
   document.getElementById('pf').onchange=async ev=>{const fs=[...ev.target.files];if(!fs.length)return;toast(fs.some(isHeif)?'Ukládám fotky (HEIF převádím, chvilku to trvá)…':'Ukládám fotky…');for(const f of fs){try{const b=await compress(f);const id='ph_'+uid();await DB.put('photos',id,b);photos.push(id);added.push(id)}catch(err){toast(err.message)}}drawP()};
   box.querySelectorAll('[data-rmp]').forEach(b=>b.onclick=()=>{photos.splice(+b.dataset.rmp,1);drawP()})};
  drawP();
+ /* poloha: předvyplněná z nápadu, ťuknutím do mapy se přesune */
+ let loc=ex?eLoc(ex):(x.o&&x.lat?{lat:x.lat,lon:x.lon}:null);loc=loc?{lat:+loc.lat,lon:+loc.lon}:null;
+ const lmh=document.getElementById('lmh'),lmx=document.getElementById('lmx'),lel=document.getElementById('lmap');let LM=null,MK=null;
+ const lmTxt=()=>{lmh.textContent=loc?'Bodík je na mapě. Ťuknutím ho přesunete.':(window.L?'Ťukněte do mapy, kam bodík patří. Bez bodíku se zápis schová do domečku.':'Mapa potřebuje internet. Místo můžete napsat a bodík doplnit později.');lmx.hidden=!loc};
+ const pin=()=>{if(!LM)return;if(MK){MK.remove();MK=null}if(loc)MK=L.marker([loc.lat,loc.lon],{draggable:true,icon:L.divIcon({className:'',html:`<div class="pin${x.c==='n'?' noc':''}"></div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(LM).on('dragend',ev=>{const g=ev.target.getLatLng();loc={lat:+g.lat.toFixed(5),lon:+g.lng.toFixed(5)}})};
+ if(window.L){LM=L.map(lel,{zoomControl:false,attributionControl:true}).setView(loc?[loc.lat,loc.lon]:HOME,loc?12:8);lel.classList.toggle('darkmap',document.documentElement.dataset.theme==='night');
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(LM);
+  LM.on('click',ev=>{loc={lat:+ev.latlng.lat.toFixed(5),lon:+ev.latlng.lng.toFixed(5)};pin();lmTxt()});pin();setTimeout(()=>LM&&LM.invalidateSize(),350)}
+ else lel.hidden=true;
+ lmx.onclick=()=>{loc=null;pin();lmTxt()};lmTxt();
  const sb=document.getElementById('stars');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s<=st))};
  document.getElementById('save').onclick=async()=>{
   const qd=document.getElementById('qd');const q=qd?qd.checked:false;const date=document.getElementById('dt').value||today();const note=document.getElementById('nt').value.trim();
+  const plc=document.getElementById('pl').value.trim();const L2=loc?{lat:loc.lat,lon:loc.lon,place:plc}:{none:1,place:plc};
   closeHook=null;
-  if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:st,note,quest:q,photos,mt:now()});await save();closeL();render();toast('Zápis upraven');return}
+  if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:st,note,quest:q,photos,loc:L2,mt:now()});await save();closeL();render();toast('Zápis upraven');return}
   const before=progress();
-  const id=String(opts.id);D.entries.push({uid:uid(),id,date,stars:st,note,quest:q,photos,idea:x,mt:now()});D.active.filter(k=>String(k.id)===id).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==id);D.tried=D.tried.filter(k=>k!==id);await save();
+  const id=String(opts.id);D.entries.push({uid:uid(),id,date,stars:st,note,quest:q,photos,idea:x,loc:L2,mt:now()});D.active.filter(k=>String(k.id)===id).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==id);D.tried=D.tried.filter(k=>k!==id);await save();
   closeL();S.tab='denik';S.cat=null;S.lib=false;S.pair=[];S.month=[pd(date).getFullYear(),pd(date).getMonth()];render();toTop();
   const pts=(PTS[x.c]||0)+(q?5:0);const after=progress();const nb=after.badges.filter(b=>!before.badges.includes(b));
   if(nb.length||after.li>before.li)celebrate(pts,nb,after.li>before.li?LVL[after.li][1]:null);else toast(`+${pts} bodů, výprava je v deníku`)};
@@ -477,7 +496,7 @@ async function entryDetail(u){
  ${e.note?`<p style="font-size:18px;font-weight:700;margin:8px 0 0;white-space:pre-wrap">„${esc(e.note)}“</p>`:'<p class="muted">Bez poznámky.</p>'}
  ${x.q?`<div class="quest">${ic('star')}<div><b>Side quest ${e.quest?'splněn':'nesplněn'}</b>${esc(x.q)}</div></div>`:''}
  <h3>Fotky</h3>${e.photos.length?`<div class="photos">${e.photos.map(p=>`<button class="ph" data-view="${p}"><img alt="" data-ph="${p}"></button>`).join('')}</div>`:'<p class="muted">Žádné fotky.</p>'}
- ${x.place?`<p style="margin-top:16px"><a class="maplink" href="${mapsUrl(x)}" target="_blank" rel="noopener">${esc(x.place)} · v mapách</a></p>`:''}
+ ${(()=>{const l=eLoc(e),pl=ePlace(e);if(!pl&&!l)return '';const u={n:x.n,place:pl,lat:l?l.lat:null,lon:l?l.lon:null};return `<p style="margin-top:16px"><a class="maplink" href="${mapsUrl(u)}" target="_blank" rel="noopener">${esc(pl||'Místo na mapě')} · v mapách</a></p>`})()}
  <div class="eacts"><button class="btn ghost" data-editentry="${e.uid}">${ic('edit')} Upravit</button><button class="btn warn" data-delentry="${e.uid}">${ic('trash')} Smazat</button></div></div>`)}
 
 function dayList(day){const arr=D.entries.filter(e=>e.date===day);if(arr.length===1)return entryDetail(arr[0].uid);layer(`<div class="small"><h2>${fd(day)}</h2>${entryList(arr)}<div class="center" style="margin-top:16px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`)}
@@ -722,7 +741,7 @@ let DT={t:0,x:0,y:0},DS=null;
 document.addEventListener('touchstart',e=>{DS=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
 document.addEventListener('touchend',e=>{
  if(e.defaultPrevented||!DS||e.touches.length)return;const t=e.changedTouches[0];if(Math.hypot(t.clientX-DS.x,t.clientY-DS.y)>10){DT.t=0;return}
- const el=e.target;if(el.closest('input,textarea,select,[contenteditable],#map,.wdisc')){DT.t=0;return}
+ const el=e.target;if(el.closest('input,textarea,select,[contenteditable],#map,.lmap,.wdisc')){DT.t=0;return}
  const n=Date.now();if(n-DT.t<380&&Math.hypot(t.clientX-DT.x,t.clientY-DT.y)<40){if(e.cancelable)e.preventDefault();const c=el.closest('button,a,label,[data-tab],[data-a],[role=button]');if(c)c.click();DT.t=0;return}
  DT={t:n,x:t.clientX,y:t.clientY}},{passive:false});
 addEventListener('resize',applyLayout);addEventListener('orientationchange',()=>setTimeout(applyLayout,200));
@@ -735,12 +754,12 @@ const HLOGO='<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M
 const toTop=()=>{const sc=document.getElementById('scroller');if(sc)sc.scrollTop=0};
 const TABS=[['vypravy','Výpravy','compass'],['denik','Deník','book'],['mapa','Mapa','map'],['uspechy','Úspěchy','star'],['nast','Nastavení','gear']];
 function render(){
- PREF=prefs();
+ fixLocs();PREF=prefs();
  const v=S.tab==='vypravy'?(S.lib?vLib():S.cat?vCat():vHome()):{denik:vDenik,mapa:vMapa,uspechy:vUspechy,nast:vNast}[S.tab]();
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
  document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
- const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' ov':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.23</span></footer>`;
+ const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' ov':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 1.24</span></footer>`;
  const bump=D.active.length>(S.lastBadge??D.active.length);S.lastBadge=D.active.length;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on'+(an==='t'?' pill':''):''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge${bump?' bump':''}" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
