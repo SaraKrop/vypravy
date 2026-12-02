@@ -94,8 +94,7 @@ svg.sc{display:block;width:100%;height:100%}
 .filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px 4px}
 .pair{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .card{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:26px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .25s,opacity .25s;cursor:pointer}
-.card.cin{animation:cin .28s cubic-bezier(.2,.8,.3,1)}
-@keyframes cin{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+
 .card .top{height:150px;position:relative}
 .card .env{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--gd);display:flex;align-items:center;justify-content:center}
 .card .env svg{width:20px;height:20px}
@@ -514,15 +513,69 @@ html.noc .whint::before{color:var(--noc)}
 :root{--badge:#c8553d;--badgeInk:#fff}
 :root[data-theme=night]{--badge:#e0b056;--badgeInk:#16201a}
 html.rail .nbadge{top:4px;left:calc(50% + 6px)}
+
+/* ---------- animace (1.23): krátké, jemné, vypnuté při „omezit pohyb“ ---------- */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.25,.5,1)}
+/* přechody obrazovek: dovnitř zprava, zpět zleva, záložky jemně zespodu */
+.app.vin-f{animation:vinF .3s var(--ease)}
+.app.vin-b{animation:vinB .3s var(--ease)}
+.app.vin-t{animation:vinT .26s var(--ease)}
+@keyframes vinF{from{opacity:0;transform:translateX(28px)}}
+@keyframes vinB{from{opacity:0;transform:translateX(-28px)}}
+@keyframes vinT{from{opacity:0;transform:translateY(10px)}}
+/* rozdání karet a dlaždic postupně */
+.app.deal .card,.app.deal .tile{animation:deal .38s var(--ease) backwards}
+.app.deal .card:nth-child(2),.app.deal .tile:nth-child(2){animation-delay:.06s}
+.app.deal .tile:nth-child(3){animation-delay:.1s}.app.deal .tile:nth-child(4){animation-delay:.14s}
+.app.deal .tile:nth-child(5){animation-delay:.18s}.app.deal .tile:nth-child(n+6){animation-delay:.22s}
+@keyframes deal{from{opacity:0;transform:translateY(16px) scale(.98)}}
+/* nová karta po smetení přijede z druhé strany a lehce dosedne */
+.card.cin{animation:cinR .46s var(--spring)}
+.card.cin.cinl{animation-name:cinL}
+@keyframes cinR{0%{opacity:0;transform:translateX(70%) rotate(5deg) scale(.94)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes cinL{0%{opacity:0;transform:translateX(-70%) rotate(-5deg) scale(.94)}60%{opacity:1}100%{opacity:1;transform:none}}
+.card.cin .top>svg{animation:cinImg .5s var(--ease)}
+@keyframes cinImg{from{transform:scale(1.08)}}
+/* odezva na dotyk */
+.tile,.btn,.chip,.seg button,.wheelcta,.libbtn,.arow{transition:transform .14s var(--ease),filter .14s}
+.tile:active,.btn:active,.chip:active,.wheelcta:active,.libbtn:active,.arow:active{transform:scale(.97)}
+.card:active:not([style*="translate"]){transform:scale(.985)}
+/* okno: vyjede zdola, při zavření sjede */
+.sheet.open{animation:shBg .26s ease-out}
+.sheet.open .pan{animation:shUp .34s var(--ease)}
+@keyframes shBg{from{background:rgba(0,0,0,0)}}
+@keyframes shUp{from{transform:translateY(40%);opacity:.4}}
+.sheet.closing{animation:shBgOut .22s ease-in forwards}
+.sheet.closing .pan{animation:shDown .22s ease-in forwards}
+.sheet.closing.flung .pan{animation:none}
+@keyframes shBgOut{to{background:rgba(0,0,0,0)}}
+@keyframes shDown{to{transform:translateY(30%);opacity:0}}
+@media(min-width:700px) and (min-height:560px){.sheet.open .pan{animation-name:shPop}.sheet.closing .pan{animation-name:shPopOut}}
+@keyframes shPop{from{transform:translateY(16px) scale(.97);opacity:0}}
+@keyframes shPopOut{to{transform:scale(.97);opacity:0}}
+/* lišta: pilulka aktivní záložky naskočí, odznáček poskočí, když přibude výprava */
+nav button.pill svg{animation:pill .32s var(--spring)}
+@keyframes pill{from{transform:scaleX(.5);opacity:.4}}
+.nbadge.bump{animation:bump .5s var(--spring)}
+@keyframes bump{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+/* upozornění odjede nahoru */
+.toast{animation:tin .24s var(--ease)}
+.toast.out{transition:opacity .2s,transform .2s;opacity:0;transform:translateY(-10px)}
+/* side quest se po startu odemkne: jemně naskočí a hvězda se zatočí */
+.quest.unlock{animation:qUn .6s var(--spring) .15s backwards}
+.quest.unlock svg{animation:qStar .8s var(--ease) .25s backwards}
+@keyframes qUn{from{opacity:0;transform:scale(.94)}}
+@keyframes qStar{from{transform:rotate(-140deg) scale(.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.app.vin-f,.app.vin-b,.app.vin-t,.app.deal .card,.app.deal .tile,.card.cin,.card.cin .top>svg,.sheet.open,.sheet.open .pan,nav button.pill svg,.nbadge.bump,.quest.unlock,.quest.unlock svg{animation:none}.tile:active,.btn:active,.card:active{transform:none}}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=20"></script>
-<script src="ideas.js?v=20"></script>
+<script src="scenes.js?v=21"></script>
+<script src="ideas.js?v=21"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>
