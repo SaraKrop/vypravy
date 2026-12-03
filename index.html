@@ -578,6 +578,15 @@ nav button.pill svg{animation:pill .32s var(--spring)}
 
 .card .env{width:auto!important;height:28px!important;padding:0 10px 0 7px;gap:4px;border-radius:999px;font-size:12px;font-weight:800}
 .card .env svg{width:16px!important;height:16px!important}.card .env b{font-weight:800}
+/* 2.2: hlavička okna roste s dlouhým názvem a popisem, dlouhá slova a odkazy se zalomí */
+.sheet .hd{display:flex;flex-direction:column;justify-content:flex-end;max-height:none!important}
+.sheet .hd:has(.cap){aspect-ratio:auto!important;min-height:clamp(170px,47vw,300px)!important}
+.sheet .hd>svg.sc{position:absolute;inset:0;width:100%;height:100%}
+.sheet .hd .cap{position:relative}
+.sheet .pan,.card,.tipi,.yearrow,.plhit,.dl,.top li{overflow-wrap:anywhere}
+.maplink{overflow-wrap:anywhere;word-break:break-word}
+/* 2.2: dlouhé podržení na ovládacích prvcích nevyvolá systémové menu ani označení textu (fotky v detailu zápisu jdou dál uložit) */
+button,nav,.tile,.card,.tipi,.yearrow,.gph,.seg,.wdisc,.story{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* ---------- 2.0: tip na dnešek, počasí, příběh roku, galerie, hledání místa, nová verze ---------- */
 .tipc:empty{display:none}
 .tipc{margin:26px 0 28px}

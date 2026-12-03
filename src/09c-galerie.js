@@ -8,3 +8,10 @@ function vGalerie(){
 
 /* prázdný stav s ilustrací a případnou akcí */
 function emptyBox(icon,title,text,btn){return `<div class="empty2"><span class="eico">${ic(icon)}</span><b>${esc(title)}</b><p>${esc(text)}</p>${btn||''}</div>`}
+
+/* prázdná kategorie: buď je všechno splněné, nebo nic neprošlo filtry */
+function emptyCat(){
+ const any=allIdeas().some(x=>x.c===S.cat&&fits(x));
+ if(any&&countCat(S.cat)===0)return emptyBox('star','Tady máte všechno splněno','Všechny nápady z téhle délky jste už zažili. Přidejte si vlastní nápad, nahrajte nový balíček, nebo zkuste jinou délku.',`<div class="center" style="margin:0"><button class="btn g" data-a="custom">${ic('plus')} Vlastní nápad</button><button class="btn ghost" data-a="home">Jiná délka</button></div>`);
+ const filt=S.env!=='all'||S.free;
+ return emptyBox('search','Tady je teď prázdno',filt?'Tomuhle výběru teď nic neodpovídá. Zkuste zrušit filtry.':'Zkuste jinou délku, nebo si v Nastavení nahrajte nový balíček nápadů.',filt?`<button class="btn g" data-a="nofilter">Zobrazit vše</button>`:'')}

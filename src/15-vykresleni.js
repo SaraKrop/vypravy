@@ -79,6 +79,7 @@ document.addEventListener('click',e=>{
   else if(a==='rok'){openStory(+t.dataset.y)}else if(a==='rokzav'){closeStory()}else if(a==='rokdal'){closeStory();closeL();S.anim='t';S.tab='vypravy';S.cat=null;S.lib=false;S.pair=[];render();toTop()}
   else if(a==='tip'){ideaDetail(t.dataset.id,'lib')}else if(a==='tipnext'){tipNext()}
   else if(a==='dview'){S.dview=t.dataset.v;S.anim='cards';render()}
+  else if(a==='nofilter'){S.env='all';S.free=false;S.pair=[];S.anim='cards';render()}
   else if(a==='shuffle'){S.pair=[];S.anim='cards';render()}else if(a==='close')closeL();
   else if(a==='home'){S.cat=null;S.lib=false;S.pair=[];S.anim='b';render();toTop()}
   else if(a==='lib'){S.lib=true;S.anim='f';render();toTop()}

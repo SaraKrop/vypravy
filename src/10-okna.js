@@ -87,7 +87,7 @@ function entryForm(opts){
    if(!js.length){plres.innerHTML='<p class="muted">Nic jsem nenašla. Zkuste jiný název, nebo ťukněte do mapy.</p>';return}
    plres.innerHTML=js.map((g,i)=>{const p=String(g.display_name).split(',').map(t=>t.trim());return `<button type="button" class="plhit" data-i="${i}"><b>${esc(p[0])}</b><span>${esc(p.slice(1,4).join(', '))}</span></button>`}).join('');
    plres.querySelectorAll('.plhit').forEach(b=>b.onclick=()=>{const g=js[+b.dataset.i];const p=String(g.display_name).split(',').map(t=>t.trim());loc={lat:+(+g.lat).toFixed(5),lon:+(+g.lon).toFixed(5)};const nm=p[0]+(p[1]&&!/^(\d|okres|kraj|obvod|Česko|Jihozápad)/i.test(p[1])&&!/kraj$/i.test(p[1])&&p[1]!==p[0]?', '+p[1]:'');plin.value=nm;plres.innerHTML='';if(LM){LM.setView([loc.lat,loc.lon],13);pin()}lmTxt();buzz(8)})}
-  catch(e){plres.innerHTML='<p class="muted">Hledání teď nejde, zkontrolujte internet. Bodík můžete dát ťuknutím do mapy.</p>'}
+  catch(e){plres.innerHTML=`<p class="muted">Hledání teď nejde, zkontrolujte internet. ${LM?'Bodík můžete dát ťuknutím do mapy.':'Místo můžete napsat a bodík doplnit později.'}</p>`}
   finally{setTimeout(()=>{plq.disabled=false},1200)}};
  plq.onclick=findPlace;plin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}});
  const sb=document.getElementById('stars');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s<=st))};
@@ -100,7 +100,7 @@ function entryForm(opts){
   const id=String(opts.id);D.entries.push({uid:uid(),id,date,stars:st,note,quest:q,photos,idea:x,loc:L2,mt:now()});D.active.filter(k=>String(k.id)===id).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==id);D.tried=D.tried.filter(k=>k!==id);await save();
   closeL();S.tab='denik';S.cat=null;S.lib=false;S.pair=[];S.month=[pd(date).getFullYear(),pd(date).getMonth()];render();toTop();
   buzz([15,70,25]);const pts=(PTS[x.c]||0)+(q?5:0);const after=progress();const nb=after.badges.filter(b=>!before.badges.includes(b));
-  if(nb.length||after.li>before.li)celebrate(pts,nb,after.li>before.li?LVL[after.li][1]:null);else toast(`+${pts} bodů, výprava je v deníku`)};
+  if(nb.length||after.li>before.li)celebrate(pts,nb,after.li>before.li?LVL[after.li][1]:null);else toast(`+${pts} ${plural(pts,'bod','body','bodů')}, výprava je v deníku`)};
  /* zavření bez uložení: smazat nově přidané fotky */
  closeHook=()=>{added.filter(p=>!(ex?ex.photos:[]).includes(p)).forEach(p=>DB.del('photos',p).catch(()=>{}))};
 }
@@ -206,7 +206,7 @@ function celebrate(pts,badges,level){
  const bs=badges.map(n=>BADGES.find(b=>b[1]===n));
  layer(`<div class="party">${leaves}</div><div class="small celeb">${level?`<div class="lvlup">Nová úroveň</div><h2>${esc(level)}</h2>`:`<h2>${bs.length>1?'Nové odznaky!':'Nový odznak!'}</h2>`}
  ${bs.length?`<div class="badges" style="justify-content:center">${bs.map(b=>`<div class="badge"><div class="b pop">${ic(b[0])}</div>${b[1]}<small>${b[2]}</small></div>`).join('')}</div>`:''}
- <p class="muted" style="text-align:center">+${pts} bodů za výpravu. Jen tak dál!</p>
+ <p class="muted" style="text-align:center">+${pts} ${plural(pts,'bod','body','bodů')} za výpravu. Jen tak dál!</p>
  <div class="center" style="margin-top:14px"><button class="btn g" data-a="close">Paráda</button><button class="btn ghost" data-a="showach">Úspěchy</button></div></div>`);
 }
 

@@ -11,5 +11,10 @@ async function compress(file){
   r=await loadImg(j)}
  const [img,u]=r;const M=1600,s=Math.min(1,M/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));const c=document.createElement('canvas');c.width=Math.round((img.naturalWidth||img.width)*s);c.height=Math.round((img.naturalHeight||img.height)*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('foto')),'image/jpeg',.82))}
-async function fillPhotos(root){for(const el of root.querySelectorAll('img[data-ph]')){el.src=await photoUrl(el.dataset.ph)}}
+/* fotky se načítají z telefonu; v galerii až když se blíží na obrazovku (stovky fotek nezahltí paměť) */
+let PHIO=null;
+async function fillPhotos(root){
+ const lazy=[],now=[];root.querySelectorAll('img[data-ph]').forEach(el=>{if(el.getAttribute('src'))return;(el.loading==='lazy'&&'IntersectionObserver' in window?lazy:now).push(el)});
+ if(lazy.length){if(!PHIO)PHIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;PHIO.unobserve(e.target);photoUrl(e.target.dataset.ph).then(u=>{if(u)e.target.src=u})}),{rootMargin:'400px 0px'});lazy.forEach(el=>PHIO.observe(el))}
+ for(const el of now){const u=await photoUrl(el.dataset.ph);if(u)el.src=u}}
 

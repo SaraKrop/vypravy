@@ -24,6 +24,6 @@ function fits(x,l=loc()){
  if(x.km==='v Budějovicích')return l==='cb';
  return true;
 }
-const kmLabel=x=>{if(x.km==='doma')return 'Doma';const k=roadKm(x);if(k!=null){return k<5?base().in:`${k<20?k:Math.round(k/5)*5} km${base().od?' '+base().od:''}`}if(x.km==='v Písku'||x.km==='v Budějovicích'){const t=(x.place||'')+' '+x.n+' '+x.d;if(/Budějovic/.test(t)||x.km==='v Budějovicích')return loc()==='cb'?'v Buďkách':'Buďky';if(/Písk|Písec/.test(t))return loc()==='pisek'?'v Písku':'Písek';return base().in}return x.km||''};
+const kmLabel=x=>{if(x.km==='doma')return 'Doma';const k=roadKm(x);if(k!=null){return k<5?base().in:`${k<20?k:Math.round(k/5)*5} km${base().od?' '+base().od:''}`}if(x.km==='v Písku'||x.km==='v Budějovicích'){const t=(x.place||'')+' '+x.n+' '+x.d;if(/Budějovic|Buďk|Buděk/.test(t)||x.km==='v Budějovicích')return loc()==='cb'?'v Buďkách':'Buďky';if(/Písk|Písec|Písek/.test(t))return loc()==='pisek'?'v Písku':'Písek';return base().in}return x.km||''};
 const MONTHS=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
 

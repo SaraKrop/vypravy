@@ -24,3 +24,5 @@
  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest(SEL);if(c){clear();el=c;c.classList.add('press')}});
  document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')clear()});
 })();
+/* klávesnice na iPhonu: pole v okně se po otevření klávesnice posune do viditelné části */
+document.addEventListener('focusin',e=>{const f=e.target;if(!f.matches||!f.matches('input[type=text],input[type=email],input[type=password],input:not([type]),textarea'))return;if(!f.closest('.sheet'))return;setTimeout(()=>{try{f.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},320)});

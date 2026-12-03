@@ -40,7 +40,7 @@ function schedSync(){if(!CLOUD_ON||!CLOUD.s)return;clearTimeout(CLOUD.t);CLOUD.t
 async function cloudSync(manual){
  if(!CLOUD_ON||!CLOUD.s||!CLOUD.s.couple)return;
  if(CLOUD.busy){CLOUD.pend=true;return}
- CLOUD.busy=true;const before=canon([D.entries,D.active,D.custom,D.tried,D.packs.length]);
+ CLOUD.busy=true;const rev0=SAVEREV;const before=canon([D.entries,D.active,D.custom,D.tried,D.packs.length]);
  try{
   const c=CLOUD.s.couple;
   /* 1) stáhnout, co je v cloudu */
@@ -54,6 +54,7 @@ async function cloudSync(manual){
   const need=new Set(m.entries.flatMap(e=>e.photos||[]));
   for(const k of need){if(await DB.get('photos',k))continue;try{await DB.put('photos',k,await (await sb(`/storage/v1/object/authenticated/photos/${c}/${encodeURIComponent(k)}.jpg`)).blob())}catch(e){if(e.offline||e.nologin)throw e}}
   /* 4) uložit sloučený stav do telefonu */
+  if(SAVEREV!==rev0){CLOUD.pend=true;return} /* mezitím jste něco uložili: srovnat znovu, nic nepřepsat */
   const drop=[];for(const e of D.entries)for(const k of e.photos||[])if(!need.has(k))drop.push(k);
   Object.assign(D,{entries:m.entries,active:m.active,tried:m.tried,custom:m.custom,packs:m.packs,gone:m.G});
   await DB.put('kv','state',D);for(const k of drop)await DB.del('photos',k);
