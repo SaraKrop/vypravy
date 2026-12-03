@@ -70,10 +70,11 @@ const PTS={h:10,v:15,p:25,d:35,w:50,n:20},HRS={h:1,v:3,p:4,d:9,w:30,n:3};
 const HOT=['','Romantické','Hravé','Odvážné','Pro experty'];
 const showNoc=()=>D.shownoc!==false&&allIdeas().some(x=>x.c==='n'); /* kategorie Na noc: jen se soukromým balíčkem a se zapnutým přepínačem */
 const EFF=['','Pohoda','Procházka','Výprava'];
+const PRICE=['Zdarma','Levné','Střední cena','Dražší'];
 const DIST=['doma','v Písku','do 20 km','do 60 km','dál'];
 const SEAS={j:'Jaro',l:'Léto',p:'Podzim',z:'Zima'};
 const HOME=[49.3088,14.1475];
-const BASES={pisek:{n:'Písek',ll:[49.3088,14.1475],in:'v Písku',from:'z Písku',around:'kolem Písku',idos:'Písek'},cb:{n:'Buďky',ll:[48.9745,14.4743],in:'v Buďkách',from:'z Buděk',around:'kolem Buděk',idos:'České Budějovice'},cz:{n:'Celé Česko',ll:[49.3088,14.1475],in:'ve městě',from:'z Písku',around:'kdekoliv v Česku',idos:'Písek'}};
+const BASES={pisek:{od:'od Písku',n:'Písek',ll:[49.3088,14.1475],in:'v Písku',from:'z Písku',around:'kolem Písku',idos:'Písek'},cb:{od:'od Buděk',n:'Buďky',ll:[48.9745,14.4743],in:'v Buďkách',from:'z Buděk',around:'kolem Buděk',idos:'České Budějovice'},cz:{n:'Celé Česko',ll:[49.3088,14.1475],in:'ve městě',from:'z Písku',around:'kdekoliv v Česku',idos:'Písek'}};
 const LIMIT={h:8,v:8,p:45,d:110,w:1e9,n:110};
 const air=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;const q=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))};
 const loc=()=>D.loc||'pisek';const base=()=>BASES[loc()];
@@ -85,11 +86,11 @@ function fits(x,l=loc()){
  if(x.lat){return air(BASES[l].ll,[x.lat,x.lon])<=LIMIT[x.c]}
  const t=(x.place||'')+' '+x.n+' '+x.d;
  if(/Písk|Písec|Písek/.test(t))return l==='pisek';
- if(/Budějovic/.test(t))return l==='cb';
+ if(/Budějovic|Buďk|Buděk/.test(t))return l==='cb';
  if(x.km==='v Budějovicích')return l==='cb';
  return true;
 }
-const kmLabel=x=>{if(x.km==='doma')return 'Doma';const k=roadKm(x);if(k!=null){return k<5?base().in:`${k<20?k:Math.round(k/5)*5} km`}if(x.km==='v Písku'||x.km==='v Budějovicích'){const t=(x.place||'')+' '+x.n+' '+x.d;if(/Budějovic/.test(t)||x.km==='v Budějovicích')return loc()==='cb'?'v Buďkách':'Buďky';if(/Písk|Písec/.test(t))return loc()==='pisek'?'v Písku':'Písek';return base().in}return x.km||''};
+const kmLabel=x=>{if(x.km==='doma')return 'Doma';const k=roadKm(x);if(k!=null){return k<5?base().in:`${k<20?k:Math.round(k/5)*5} km${base().od?' '+base().od:''}`}if(x.km==='v Písku'||x.km==='v Budějovicích'){const t=(x.place||'')+' '+x.n+' '+x.d;if(/Budějovic/.test(t)||x.km==='v Budějovicích')return loc()==='cb'?'v Buďkách':'Buďky';if(/Písk|Písec/.test(t))return loc()==='pisek'?'v Písku':'Písek';return base().in}return x.km||''};
 const MONTHS=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
 
 /* ---------- úložiště (IndexedDB) ---------- */
@@ -143,7 +144,7 @@ const doneSet=()=>new Set(D.entries.map(e=>String(e.id)));
 const isActive=id=>D.active.some(a=>String(a.id)===String(id));
 const isTried=id=>D.tried.includes(String(id));
 
-const tagHtml=x=>`${x.c==='n'&&x.hot?`<span class="tag hot h${x.hot}" title="Pikantnost">${'🌶️'.repeat(Math.min(3,x.hot))}${x.hot>3?'🔥':''} ${HOT[x.hot]||''}</span>`:''}${x.p?`<span class="tag">${dots(x.p)} Kč</span>`:'<span class="tag free">Zdarma</span>'}<span class="tag">${dots(x.e||1)} ${EFF[x.e||1]}</span><span class="tag">${esc(kmLabel(x))}</span>${x.s&&x.s.length<3?`<span class="tag season">${x.s.split('').map(k=>SEAS[k]).join(', ')}</span>`:''}${x.own?'<span class="tag own">Náš nápad</span>':''}${isTried(x.id)?'<span class="tag tried">Už jsme to zkoušeli</span>':''}`;
+const tagHtml=x=>`${x.c==='n'&&x.hot?`<span class="tag hot h${x.hot}" title="Pikantnost">${'🌶️'.repeat(Math.min(3,x.hot))}${x.hot>3?'🔥':''} ${HOT[x.hot]||''}</span>`:''}${x.p?`<span class="tag" title="Cena">${PRICE[x.p]||PRICE[3]}</span>`:'<span class="tag free">Zdarma</span>'}<span class="tag" title="Náročnost">${EFF[x.e||1]}</span><span class="tag">${esc(kmLabel(x))}</span>${x.s&&x.s.length<3?`<span class="tag season">${x.s.split('').map(k=>SEAS[k]).join(', ')}</span>`:''}${x.own?'<span class="tag own">Náš nápad</span>':''}${isTried(x.id)?'<span class="tag tried">Už jsme to zkoušeli</span>':''}`;
 
 /* krátké zavibrování (Android; iPhone vibraci z webu nepodporuje) */
 const buzz=(p=12)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(p)}catch(e){}};
@@ -212,8 +213,8 @@ function vCat(){
  if(!S.pair.length)deal();const cards=S.pair.map(byId).filter(Boolean);
  return `<button class="back" data-a="home">‹ Zpět na výběr</button>
 <div class="cathead"><div><h2>${CATS[S.cat][0]}</h2><div class="ctxline"><button class="ctx" data-a="home" aria-label="Změnit místo">${ic(loc()==='cz'?'map':'pin')}${base().around}</button><span>${CATS[S.cat][1]}</span></div></div>
-<div class="filters"><div class="seg">${[['all','Vše'],['out','Venku'],['in','Doma']].map(f=>`<button class="${S.env===f[0]?'on':''}" data-env="${f[0]}">${f[1]}</button>`).join('')}</div><button class="tgl ${S.free?'on':''}" data-a="free"><i></i>Jen zdarma</button></div></div>
-<div class="pair">${cards.length?cards.map((x,i)=>`<div class="card${S.cin===i?(S.cdir>0?' cin cinl':' cin'):''}" data-i="${i}" data-id="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(x.n)}, otevřít detail"><div class="top">${scene(x.sc)}${whyOf(x)?`<span class="why">${ic('heartfill')}Podle hvězdiček</span>`:''}<span class="env" title="${x.o?'Venku':'Doma'}">${ic(x.o?'sun':'home')}</span></div><div class="body"><h4>${esc(x.n)}</h4>${whyOf(x)?`<div class="whyt">${esc(whyOf(x))}</div>`:''}<p>${esc(x.d)}</p><div class="tags">${tagHtml(x)}</div><div class="cfoot"><span class="lock">${ic('lock')} Side quest čeká</span><button class="swapb" data-swap="${i}" aria-label="Ukázat jiný nápad">${ic('refresh')} Jiný</button></div></div></div>`).join(''):`<div class="empty"><b>Tady je teď prázdno</b>Zkuste jiné filtry, nebo si v Nastavení nahrajte nový balíček nápadů.</div>`}</div>
+<div class="filters"><div class="seg">${[['all','Vše'],['out','Venku'],['in','Uvnitř']].map(f=>`<button class="${S.env===f[0]?'on':''}" data-env="${f[0]}">${f[1]}</button>`).join('')}</div><button class="tgl ${S.free?'on':''}" data-a="free"><i></i>Jen zdarma</button></div></div>
+<div class="pair">${cards.length?cards.map((x,i)=>`<div class="card${S.cin===i?(S.cdir>0?' cin cinl':' cin'):''}" data-i="${i}" data-id="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(x.n)}, otevřít detail"><div class="top">${scene(x.sc)}${whyOf(x)?`<span class="why">${ic('heartfill')}Podle hvězdiček</span>`:''}<span class="env">${ic(x.o?'sun':x.km==='doma'?'home':'pin')}<b>${x.o?'Venku':x.km==='doma'?'Doma':'Uvnitř'}</b></span></div><div class="body"><h4>${esc(x.n)}</h4>${whyOf(x)?`<div class="whyt">${esc(whyOf(x))}</div>`:''}<p>${esc(x.d)}</p><div class="tags">${tagHtml(x)}</div><div class="cfoot"><span class="lock">${ic('lock')} Side quest čeká</span><button class="swapb" data-swap="${i}" aria-label="Ukázat jiný nápad">${ic('refresh')} Jiný</button></div></div></div>`).join(''):`<div class="empty"><b>Tady je teď prázdno</b>Zkuste jiné filtry, nebo si v Nastavení nahrajte nový balíček nápadů.</div>`}</div>
 ${cards.length?`<p class="hint">Ťukněte na kartu pro detail · „Jiný“ nebo smetení stranou ji vymění</p>`:''}
 <div class="center"><button class="btn ghost" data-a="shuffle">${ic('shuffle')} Zamíchat</button>${cards.length?`<button class="btn ghost" data-a="wheel">${ic('wheel')} Kolo štěstí</button>`:''}</div>`}
 
@@ -230,7 +231,7 @@ function vDenik(){
  if(dv==='gal')return head+`<div class="gwrap">${vGalerie()}</div>`;
  return `${head}<div class="split"><div class="cal"><div class="calh"><button data-a="prev" aria-label="Předchozí měsíc">‹</button><span>${MONTHS[m]} ${y}</span><button data-a="next" aria-label="Další měsíc">›</button></div><div class="grid7">${g}</div>${D.entries.some(e=>e.idea&&e.idea.c==='n')?'<div class="callg"><span><i></i>Výprava</span><span><i class="n"></i>Na noc</span></div><p class="note">Ťukněte na barevný den a otevře se zápis.</p>':'<p class="note">Ťukněte na zelený den a otevře se zápis.</p>'}</div><div>${list.length?entryList(list):emptyBox('book','Deník je zatím prázdný','První splněná výprava se objeví tady, i s fotkami a hvězdičkami.','<button class="btn g" data-tab="vypravy">'+ic('compass')+' Vybrat výpravu</button>')}</div></div>`}
 
-function vMapa(){return `<h2>Kde všude jsme byli</h2><div id="map"></div><div class="mappop" id="pop"><p class="muted">Ťukněte na bodík a otevře se vzpomínka. Zlatý domeček schovává rande doma a výpravy bez místa.</p></div>`}
+function vMapa(){return `<h2>Kde všude jsme byli</h2><div id="map"></div><div class="mappop" id="pop"><p class="muted">Ťukněte na bodík a otevře se vzpomínka. Číslo u bodíku je počet vzpomínek na jednom místě. Zlatý domeček schovává rande doma a výpravy bez místa.</p></div>`}
 let MAP=null;
 function drawMap(){
  const el=document.getElementById('map');if(!el)return;
@@ -655,7 +656,7 @@ function customForm(editId){
  <div class="row2"><div><label class="fl" for="cc">Délka</label>${sel('cc',Object.entries(CATS).map(([k,c])=>[k,c[0]]),ex?ex.c:'p')}</div><div><label class="fl" for="co">Kde</label>${sel('co',[[1,'Venku'],[0,'Doma / uvnitř']],ex?ex.o:1)}</div></div>
  <div class="row2"><div><label class="fl" for="cp">Cena</label>${sel('cp',[[0,'Zdarma'],[1,'do 200 Kč'],[2,'do 1000 Kč'],[3,'nad 1000 Kč']],ex?ex.p:0)}</div><div><label class="fl" for="ce">Náročnost</label>${sel('ce',[[1,'Pohoda'],[2,'Procházka'],[3,'Výprava']],ex?ex.e:1)}</div></div>
  <label class="fl" for="ca">Kam patří</label>${sel('ca',[['pisek','Písek'],['cb','Buďky'],['cz','Celé Česko (všude)']],ex?(ex.area||areaOf([ex.n,ex.d,ex.place].join(' '))||loc()):loc())}
- <label class="fl" for="ck">Vzdálenost z Písku</label>${sel('ck',DIST.map(d=>[d,d[0].toUpperCase()+d.slice(1)]),ex?ex.km:'v Písku')}
+ <label class="fl" for="ck">Jak daleko</label>${sel('ck',DIST.map(d=>[d,d==='v Budějovicích'?'V Buďkách':d[0].toUpperCase()+d.slice(1)]),ex?ex.km:'v Písku')}
  <label class="fl">Obrázek</label><div class="scenes" id="scs">${window.SCENES.keys.map(k=>`<button type="button" data-sc="${k}" class="${k===scn?'on':''}" aria-label="${k}">${scene(k)}</button>`).join('')}</div>
  <label class="fl" for="cs">Co dělat (každý krok na nový řádek)</label><textarea id="cs" rows="3">${esc(ex?(ex.steps||[]).join('\n'):'')}</textarea>
  <label class="fl" for="cpl">Místo (nepovinné)</label><input type="text" id="cpl" value="${esc(ex?ex.place||'':'')}">

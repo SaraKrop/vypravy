@@ -243,7 +243,7 @@ function customForm(editId){
  <div class="row2"><div><label class="fl" for="cc">Délka</label>${sel('cc',Object.entries(CATS).map(([k,c])=>[k,c[0]]),ex?ex.c:'p')}</div><div><label class="fl" for="co">Kde</label>${sel('co',[[1,'Venku'],[0,'Doma / uvnitř']],ex?ex.o:1)}</div></div>
  <div class="row2"><div><label class="fl" for="cp">Cena</label>${sel('cp',[[0,'Zdarma'],[1,'do 200 Kč'],[2,'do 1000 Kč'],[3,'nad 1000 Kč']],ex?ex.p:0)}</div><div><label class="fl" for="ce">Náročnost</label>${sel('ce',[[1,'Pohoda'],[2,'Procházka'],[3,'Výprava']],ex?ex.e:1)}</div></div>
  <label class="fl" for="ca">Kam patří</label>${sel('ca',[['pisek','Písek'],['cb','Buďky'],['cz','Celé Česko (všude)']],ex?(ex.area||areaOf([ex.n,ex.d,ex.place].join(' '))||loc()):loc())}
- <label class="fl" for="ck">Vzdálenost z Písku</label>${sel('ck',DIST.map(d=>[d,d[0].toUpperCase()+d.slice(1)]),ex?ex.km:'v Písku')}
+ <label class="fl" for="ck">Jak daleko</label>${sel('ck',DIST.map(d=>[d,d==='v Budějovicích'?'V Buďkách':d[0].toUpperCase()+d.slice(1)]),ex?ex.km:'v Písku')}
  <label class="fl">Obrázek</label><div class="scenes" id="scs">${window.SCENES.keys.map(k=>`<button type="button" data-sc="${k}" class="${k===scn?'on':''}" aria-label="${k}">${scene(k)}</button>`).join('')}</div>
  <label class="fl" for="cs">Co dělat (každý krok na nový řádek)</label><textarea id="cs" rows="3">${esc(ex?(ex.steps||[]).join('\n'):'')}</textarea>
  <label class="fl" for="cpl">Místo (nepovinné)</label><input type="text" id="cpl" value="${esc(ex?ex.place||'':'')}">

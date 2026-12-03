@@ -32,7 +32,7 @@ const doneSet=()=>new Set(D.entries.map(e=>String(e.id)));
 const isActive=id=>D.active.some(a=>String(a.id)===String(id));
 const isTried=id=>D.tried.includes(String(id));
 
-const tagHtml=x=>`${x.c==='n'&&x.hot?`<span class="tag hot h${x.hot}" title="Pikantnost">${'🌶️'.repeat(Math.min(3,x.hot))}${x.hot>3?'🔥':''} ${HOT[x.hot]||''}</span>`:''}${x.p?`<span class="tag">${dots(x.p)} Kč</span>`:'<span class="tag free">Zdarma</span>'}<span class="tag">${dots(x.e||1)} ${EFF[x.e||1]}</span><span class="tag">${esc(kmLabel(x))}</span>${x.s&&x.s.length<3?`<span class="tag season">${x.s.split('').map(k=>SEAS[k]).join(', ')}</span>`:''}${x.own?'<span class="tag own">Náš nápad</span>':''}${isTried(x.id)?'<span class="tag tried">Už jsme to zkoušeli</span>':''}`;
+const tagHtml=x=>`${x.c==='n'&&x.hot?`<span class="tag hot h${x.hot}" title="Pikantnost">${'🌶️'.repeat(Math.min(3,x.hot))}${x.hot>3?'🔥':''} ${HOT[x.hot]||''}</span>`:''}${x.p?`<span class="tag" title="Cena">${PRICE[x.p]||PRICE[3]}</span>`:'<span class="tag free">Zdarma</span>'}<span class="tag" title="Náročnost">${EFF[x.e||1]}</span><span class="tag">${esc(kmLabel(x))}</span>${x.s&&x.s.length<3?`<span class="tag season">${x.s.split('').map(k=>SEAS[k]).join(', ')}</span>`:''}${x.own?'<span class="tag own">Náš nápad</span>':''}${isTried(x.id)?'<span class="tag tried">Už jsme to zkoušeli</span>':''}`;
 
 /* krátké zavibrování (Android; iPhone vibraci z webu nepodporuje) */
 const buzz=(p=12)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(p)}catch(e){}};
