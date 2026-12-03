@@ -917,7 +917,7 @@ function render(){
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
  document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
- const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' ov':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.1</span></footer>`;
+ const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' ov':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.2</span></footer>`;
  const bump=D.active.length>(S.lastBadge??D.active.length);S.lastBadge=D.active.length;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on'+(an==='t'?' pill':''):''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge${bump?' bump':''}" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
@@ -1026,4 +1026,14 @@ function seedProto(){
  if(!D.onboarded&&!D.entries.length)onboarding(0);else if(!D.onboarded){D.onboarded=1;save()}
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(watchUpdates).catch(()=>{});
 })();
+})();
+/* odezva na stisk: jen když prst chvilku stojí, ne při posouvání (iOS jinak drží :active i během scrollu) */
+(()=>{const SEL='.tile,.btn,.chip,.wheelcta,.libbtn,.arow,.yearrow,.tipi,.card,.gph';let el=null,t=null,x0=0,y0=0;
+ const clear=()=>{clearTimeout(t);t=null;if(el)el.classList.remove('press');el=null};
+ document.addEventListener('touchstart',e=>{clear();if(e.touches.length!==1)return;const c=e.target.closest(SEL);if(!c)return;el=c;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t=setTimeout(()=>{if(el)el.classList.add('press')},90)},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!el)return;const p=e.touches[0];if(Math.abs(p.clientX-x0)>6||Math.abs(p.clientY-y0)>6)clear()},{passive:true});
+ document.addEventListener('touchend',()=>{if(el&&!el.classList.contains('press')&&t){const c=el;c.classList.add('press');setTimeout(()=>c.classList.remove('press'),120);clearTimeout(t);t=null;el=null}else setTimeout(clear,80)},{passive:true});
+ document.addEventListener('touchcancel',clear,{passive:true});
+ document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest(SEL);if(c){clear();el=c;c.classList.add('press')}});
+ document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')clear()});
 })();

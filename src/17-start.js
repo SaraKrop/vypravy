@@ -14,3 +14,13 @@
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(watchUpdates).catch(()=>{});
 })();
 })();
+/* odezva na stisk: jen když prst chvilku stojí, ne při posouvání (iOS jinak drží :active i během scrollu) */
+(()=>{const SEL='.tile,.btn,.chip,.wheelcta,.libbtn,.arow,.yearrow,.tipi,.card,.gph';let el=null,t=null,x0=0,y0=0;
+ const clear=()=>{clearTimeout(t);t=null;if(el)el.classList.remove('press');el=null};
+ document.addEventListener('touchstart',e=>{clear();if(e.touches.length!==1)return;const c=e.target.closest(SEL);if(!c)return;el=c;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t=setTimeout(()=>{if(el)el.classList.add('press')},90)},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!el)return;const p=e.touches[0];if(Math.abs(p.clientX-x0)>6||Math.abs(p.clientY-y0)>6)clear()},{passive:true});
+ document.addEventListener('touchend',()=>{if(el&&!el.classList.contains('press')&&t){const c=el;c.classList.add('press');setTimeout(()=>c.classList.remove('press'),120);clearTimeout(t);t=null;el=null}else setTimeout(clear,80)},{passive:true});
+ document.addEventListener('touchcancel',clear,{passive:true});
+ document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest(SEL);if(c){clear();el=c;c.classList.add('press')}});
+ document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')clear()});
+})();

@@ -545,8 +545,9 @@ html.rail .nbadge{top:4px;left:calc(50% + 6px)}
 @keyframes cinImg{from{transform:scale(1.08)}}
 /* odezva na dotyk */
 .tile,.btn,.chip,.seg button,.wheelcta,.libbtn,.arow{transition:transform .14s var(--ease),filter .14s}
-.tile:active,.btn:active,.chip:active,.wheelcta:active,.libbtn:active,.arow:active{transform:scale(.97)}
-.card:active:not([style*="translate"]){transform:scale(.985)}
+.tile.press,.btn.press,.chip.press,.wheelcta.press,.libbtn.press,.arow.press,.yearrow.press,.tipi.press{transform:scale(.97)}
+.card.press:not([style*="translate"]){transform:scale(.985)}
+.card .top{contain:paint}
 /* okno: vyjede zdola, při zavření sjede */
 .sheet.open{animation:shBg .26s ease-out}
 .sheet.open .pan{animation:shUp .34s var(--ease)}
@@ -573,7 +574,7 @@ nav button.pill svg{animation:pill .32s var(--spring)}
 .quest.unlock svg{animation:qStar .8s var(--ease) .25s backwards}
 @keyframes qUn{from{opacity:0;transform:scale(.94)}}
 @keyframes qStar{from{transform:rotate(-140deg) scale(.4);opacity:0}}
-@media(prefers-reduced-motion:reduce){.app.vin-f,.app.vin-b,.app.vin-t,.app.deal .card,.app.deal .tile,.card.cin,.card.cin .top>svg,.sheet.open,.sheet.open .pan,nav button.pill svg,.nbadge.bump,.quest.unlock,.quest.unlock svg{animation:none}.tile:active,.btn:active,.card:active{transform:none}}
+@media(prefers-reduced-motion:reduce){.app.vin-f,.app.vin-b,.app.vin-t,.app.deal .card,.app.deal .tile,.card.cin,.card.cin .top>svg,.sheet.open,.sheet.open .pan,nav button.pill svg,.nbadge.bump,.quest.unlock,.quest.unlock svg{animation:none}.tile.press,.btn.press,.card.press{transform:none}}
 
 .card .env{width:auto!important;height:28px!important;padding:0 10px 0 7px;gap:4px;border-radius:999px;font-size:12px;font-weight:800}
 .card .env svg{width:16px!important;height:16px!important}.card .env b{font-weight:800}
@@ -617,7 +618,7 @@ nav button.pill svg{animation:pill .32s var(--spring)}
 @media(min-width:1100px){.gal{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .gph{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--soft)}
 .gph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s var(--ease)}
-.gph:active img{transform:scale(1.04)}
+.gph.press img{transform:scale(1.04)}
 .gph span{position:absolute;left:0;right:0;bottom:0;padding:16px 7px 5px;font-size:11.5px;font-weight:800;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .gph.noc{box-shadow:inset 0 0 0 2px #9b2335}
 .empty2{background:var(--soft);border-radius:24px;padding:26px 20px;text-align:center;color:var(--mut)}
@@ -704,9 +705,9 @@ html.rail .upd{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=25"></script>
-<script src="ideas.js?v=25"></script>
+<script src="scenes.js?v=26"></script>
+<script src="ideas.js?v=26"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=25"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>
