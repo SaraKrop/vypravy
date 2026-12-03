@@ -36,13 +36,13 @@ function tipInner(){
  const t=S.tip,x=t&&t.id?byId(t.id):null,w=t&&t.w;
  if(!x)return '';
  const f=w?wxInfo(w.now.c):null;
- return `<div class="tiph"><span class="tipl">${ic('sparkle')}Dnes by se hodilo</span>${w?`<span class="wxchip">${ic(f.i)}${deg(w.now.t)}<em>${base().n}</em></span>`:''}</div>
- <button class="tipi" data-a="tip" data-id="${esc(x.id)}"><div class="th">${scene(x.sc)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${esc(tipWhy(w))}</span></div><span class="arr">›</span></button>
- <button class="tipn" data-a="tipnext">${ic('refresh')} Jiný tip</button>`}
+ return `<div class="sech"><h3>${ic('sparkle')}Dnes by se hodilo</h3>${w?`<span class="wxchip">${ic(f.i)}${deg(w.now.t)}<em>${base().n}</em></span>`:''}</div>
+ <div class="tipbox"><button class="tipi" data-a="tip" data-id="${esc(x.id)}"><div class="th">${scene(x.sc)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${esc(tipWhy(w))}</span></div><span class="arr">›</span></button>
+ <button class="tipn" data-a="tipnext">${ic('refresh')} Jiný tip</button></div>`}
 async function tipLoad(){
  const key=today()+'|'+loc()+'|'+new Date().getHours();const el=document.getElementById('tipc');if(!el)return;
  if(S.tip&&S.tip.key===key&&S.tip.id&&byId(S.tip.id)&&!doneSet().has(S.tip.id)&&!isActive(S.tip.id)){if(!el.innerHTML.trim())el.innerHTML=tipInner();return}
  const ll=base().ll;S.tip={key,id:(tipPick(null)||{}).id,w:null};el.innerHTML=tipInner();
  const w=await weather(ll[0],ll[1]);if(!w||!S.tip||S.tip.key!==key)return;
  const id=(tipPick(w)||{}).id||S.tip.id;S.tip={key,id,w};const e2=document.getElementById('tipc');if(e2)e2.innerHTML=tipInner()}
-function tipNext(){if(!S.tip)return;const n=tipPick(S.tip.w,S.tip.id);if(!n)return toast('Další tip pro dnešek už nemám');S.tip.id=n.id;const el=document.getElementById('tipc');if(el){el.innerHTML=tipInner();const b=el.querySelector('.tipi');if(b&&!RM())b.classList.add('cin')}}
+function tipNext(){if(!S.tip)return;const n=tipPick(S.tip.w,S.tip.id);if(!n)return toast('Další tip pro dnešek už nemám');S.tip.id=n.id;const el=document.getElementById('tipc');if(el){el.innerHTML=tipInner();const b=el.querySelector('.tipbox');if(b&&!RM())b.classList.add('cin')}}

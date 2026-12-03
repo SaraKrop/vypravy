@@ -1,7 +1,10 @@
 /* ---------- Váš rok jako příběh (rekapitulace ve stylu „Wrapped“) ---------- */
 /* Rok, který nabídnout: v lednu a únoru ještě loňský, jinak letošní (když v něm je aspoň jedna výprava). */
 function storyYear(){const n=new Date(),y=n.getFullYear();const has=yy=>D.entries.some(e=>e.date.startsWith(yy+'-'));if(n.getMonth()<2&&has(y-1))return y-1;return has(y)?y:null}
-function storyCta(){const y=storyYear();if(!y)return '';const n=D.entries.filter(e=>e.date.startsWith(y+'-')).length;
+/* velká barevná karta jen v sezóně ohlédnutí (prosinec až únor), jinak jen malý řádek v Úspěších */
+const storySeason=()=>{const m=new Date().getMonth();return m===11||m<2};
+function storyCta(where){const y=storyYear();if(!y)return '';const big=storySeason()&&where==='denik';if(where==='denik'&&!big)return '';const n=D.entries.filter(e=>e.date.startsWith(y+'-')).length;
+ if(!big)return `<button class="yearrow" data-a="rok" data-y="${y}"><span class="ysp">${ic('sparkle')}</span><span><b>Váš rok ${y}</b><small>${n} ${plural(n,'výprava','výpravy','výprav')} jako příběh</small></span><span class="arr">›</span></button>`;
  return `<button class="yearcta" data-a="rok" data-y="${y}"><span class="ysp">${ic('sparkle')}</span><span><b>Váš rok ${y}</b><small>${n} ${plural(n,'výprava','výpravy','výprav')} jako příběh, ťukněte a listujte</small></span><span class="arr">›</span></button>`}
 
 function storySlides(y){

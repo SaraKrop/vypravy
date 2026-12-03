@@ -226,7 +226,7 @@ function vDenik(){
  for(let d=1;d<=days;d++){const k=mk(d);g+=has.has(k)?`<button class="d has${hasN.has(k)?(hasO.has(k)?' both':' noc'):''} ${k===t?'today':''}" data-day="${k}" ${hasN.has(k)?'aria-label="'+d+'. – i výprava Na noc"':''}>${d}</button>`:`<div class="d ${k===t?'today':''}">${d}</div>`}
  const list=[...D.entries].sort((a,b)=>b.date.localeCompare(a.date));
  const dv=S.dview==='gal'?'gal':'cal';
- const head=`<h2>Náš deník</h2>${storyCta()}${D.entries.length?`<div class="seg dseg" role="tablist"><button role="tab" class="${dv==='cal'?'on':''}" aria-selected="${dv==='cal'}" data-a="dview" data-v="cal">${ic('calendar')}Kalendář</button><button role="tab" class="${dv==='gal'?'on':''}" aria-selected="${dv==='gal'}" data-a="dview" data-v="gal">${ic('image')}Galerie</button></div>`:''}`;
+ const head=`<h2>Náš deník</h2>${storyCta('denik')}${D.entries.length?`<div class="seg dseg" role="tablist"><button role="tab" class="${dv==='cal'?'on':''}" aria-selected="${dv==='cal'}" data-a="dview" data-v="cal">${ic('calendar')}Kalendář</button><button role="tab" class="${dv==='gal'?'on':''}" aria-selected="${dv==='gal'}" data-a="dview" data-v="gal">${ic('image')}Galerie</button></div>`:''}`;
  if(dv==='gal')return head+`<div class="gwrap">${vGalerie()}</div>`;
  return `${head}<div class="split"><div class="cal"><div class="calh"><button data-a="prev" aria-label="Předchozí měsíc">‹</button><span>${MONTHS[m]} ${y}</span><button data-a="next" aria-label="Další měsíc">›</button></div><div class="grid7">${g}</div>${D.entries.some(e=>e.idea&&e.idea.c==='n')?'<div class="callg"><span><i></i>Výprava</span><span><i class="n"></i>Na noc</span></div><p class="note">Ťukněte na barevný den a otevře se zápis.</p>':'<p class="note">Ťukněte na zelený den a otevře se zápis.</p>'}</div><div>${list.length?entryList(list):emptyBox('book','Deník je zatím prázdný','První splněná výprava se objeví tady, i s fotkami a hvězdičkami.','<button class="btn g" data-tab="vypravy">'+ic('compass')+' Vybrat výpravu</button>')}</div></div>`}
 
@@ -268,7 +268,7 @@ function vUspechy(){
  let li=0;LVL.forEach((l,i)=>{if(pts>=l[0])li=i});const nx=LVL[li+1];const pct=nx?(pts-LVL[li][0])/(nx[0]-LVL[li][0])*100:100;
  const hrs=e.reduce((s,x)=>s+(HRS[x.idea.c]||0),0),km=e.reduce((s,x)=>s+(x.idea.kmv||0),0),got=BADGES.filter(b=>b[3](e)).length,st=streak(),y=yums(e),q=e.filter(x=>x.quest).length;
  let tr='';for(let i=0;i<26;i++)tr+=spr(i*44+(i*37%20),46,18+(i*53%22),'rgba(0,0,0,.22)');
- return `<h2>Naše úspěchy</h2>${storyCta()}<div class="lvl"><div style="font-weight:800;opacity:.85">Úroveň ${li+1} z ${LVL.length}</div><div class="n">${LVL[li][1]}</div><div class="bar"><i style="width:${pct}%"></i></div><div style="font-size:14px;font-weight:700">${pts} bodů${nx?` · do úrovně ${esc(nx[1])} zbývá ${nx[0]-pts}`:''}</div><svg class="trees" viewBox="0 0 1100 46" preserveAspectRatio="xMidYMax slice">${tr}</svg></div>
+ return `<h2>Naše úspěchy</h2>${storyCta('uspechy')}<div class="lvl"><div style="font-weight:800;opacity:.85">Úroveň ${li+1} z ${LVL.length}</div><div class="n">${LVL[li][1]}</div><div class="bar"><i style="width:${pct}%"></i></div><div style="font-size:14px;font-weight:700">${pts} bodů${nx?` · do úrovně ${esc(nx[1])} zbývá ${nx[0]-pts}`:''}</div><svg class="trees" viewBox="0 0 1100 46" preserveAspectRatio="xMidYMax slice">${tr}</svg></div>
  <div class="stats">${[['compass',e.length,'rande celkem'],['clock',hrs,plural(hrs,'hodina spolu','hodiny spolu','hodin spolu')],['route',km,'km na cestách'],['cup',y,plural(y,'snězená ňaminka','snězené ňaminky','snězených ňaminek')],['target',q,plural(q,'splněný quest','splněné questy','splněných questů')],['flame',st,plural(st,'týden','týdny','týdnů')+' v řadě']].map(s=>`<div class="stat">${ic(s[0])}<div><b>${s[1]}</b><span>${s[2]}</span></div></div>`).join('')}</div>
  ${(()=>{const pr=Object.entries(PREF).filter(([k,v])=>v.n).sort((p,q)=>q[1].avg-p[1].avg||q[1].n-p[1].n).slice(0,6);return pr.length?`<div class="secth" style="margin-top:24px"><b>Co vás baví nejvíc</b><span>podle hvězdiček</span></div><div class="likes">${pr.map(([k,v])=>`<div class="like"><span class="ln">${esc(k[0].toUpperCase()+k.slice(1))}<small>${v.n}× ${v.n===1?'výprava':v.n<5?'výpravy':'výprav'}</small></span><span class="lb"><i style="width:${v.avg/5*100}%"></i></span><b>${v.avg.toFixed(1).replace('.',',')} ★</b></div>`).join('')}</div><p class="note">Typy, které hodnotíte výš, vám aplikace nabízí častěji. Pořád ale přimíchává i něco nového.</p>`:''})()}
  <div class="secth" style="margin-top:24px"><b>Odznaky</b><span>${got} z ${BADGES.length}</span></div><div class="badges">${BADGES.map(b=>`<div class="badge ${b[3](e)?'':'off'}"><div class="b">${ic(b[0])}</div>${b[1]}<small>${b[2]}</small></div>`).join('')}</div>`}
@@ -293,7 +293,10 @@ function vNast(){
 /* ---------- Váš rok jako příběh (rekapitulace ve stylu „Wrapped“) ---------- */
 /* Rok, který nabídnout: v lednu a únoru ještě loňský, jinak letošní (když v něm je aspoň jedna výprava). */
 function storyYear(){const n=new Date(),y=n.getFullYear();const has=yy=>D.entries.some(e=>e.date.startsWith(yy+'-'));if(n.getMonth()<2&&has(y-1))return y-1;return has(y)?y:null}
-function storyCta(){const y=storyYear();if(!y)return '';const n=D.entries.filter(e=>e.date.startsWith(y+'-')).length;
+/* velká barevná karta jen v sezóně ohlédnutí (prosinec až únor), jinak jen malý řádek v Úspěších */
+const storySeason=()=>{const m=new Date().getMonth();return m===11||m<2};
+function storyCta(where){const y=storyYear();if(!y)return '';const big=storySeason()&&where==='denik';if(where==='denik'&&!big)return '';const n=D.entries.filter(e=>e.date.startsWith(y+'-')).length;
+ if(!big)return `<button class="yearrow" data-a="rok" data-y="${y}"><span class="ysp">${ic('sparkle')}</span><span><b>Váš rok ${y}</b><small>${n} ${plural(n,'výprava','výpravy','výprav')} jako příběh</small></span><span class="arr">›</span></button>`;
  return `<button class="yearcta" data-a="rok" data-y="${y}"><span class="ysp">${ic('sparkle')}</span><span><b>Váš rok ${y}</b><small>${n} ${plural(n,'výprava','výpravy','výprav')} jako příběh, ťukněte a listujte</small></span><span class="arr">›</span></button>`}
 
 function storySlides(y){
@@ -355,7 +358,7 @@ function vGalerie(){
  if(!arr.length)return emptyBox('camera','Zatím tu nejsou žádné fotky','Přidejte fotky k zápisu v deníku a objeví se tady, seřazené po měsících.');
  const groups=[];arr.forEach(e=>{const k=e.date.slice(0,7);let g=groups[groups.length-1];if(!g||g.k!==k){g={k,list:[]};groups.push(g)}e.photos.forEach(p=>g.list.push({e,p}))});
  const n=arr.reduce((s,e)=>s+e.photos.length,0);
- return `<p class="note" style="margin:0 0 6px">${n} ${plural(n,'fotka','fotky','fotek')} z ${arr.length} ${plural(arr.length,'výpravy','výprav','výprav')}</p>${groups.map(g=>{const [y,m]=g.k.split('-');return `<h3 class="gm">${MONTHS[+m-1]} ${y}<span>${g.list.length}</span></h3><div class="gal">${g.list.map(({e,p})=>`<button class="gph${e.idea.c==='n'?' noc':''}" data-entry="${e.uid}" aria-label="${esc(e.idea.n)}, ${fd(e.date)}"><img alt="" data-ph="${p}" loading="lazy"><span>${esc(e.idea.n)}</span></button>`).join('')}</div>`}).join('')}`}
+ return `<p class="note" style="margin:0 0 6px">${n} ${plural(n,'fotka','fotky','fotek')} z ${arr.length} ${plural(arr.length,'výpravy','výprav','výprav')}</p>${groups.map(g=>{const [y,m]=g.k.split('-');const mn=MONTHS[+m-1];return `<h3 class="gm"><span>${mn.charAt(0).toUpperCase()+mn.slice(1)} ${y}</span><small>${g.list.length} ${plural(g.list.length,'fotka','fotky','fotek')}</small></h3><div class="gal">${g.list.map(({e,p})=>`<button class="gph${e.idea.c==='n'?' noc':''}" data-entry="${e.uid}" aria-label="${esc(e.idea.n)}, ${fd(e.date)}"><img alt="" data-ph="${p}" loading="lazy"><span>${esc(e.idea.n)}</span></button>`).join('')}</div>`}).join('')}`}
 
 /* prázdný stav s ilustrací a případnou akcí */
 function emptyBox(icon,title,text,btn){return `<div class="empty2"><span class="eico">${ic(icon)}</span><b>${esc(title)}</b><p>${esc(text)}</p>${btn||''}</div>`}
@@ -397,16 +400,16 @@ function tipInner(){
  const t=S.tip,x=t&&t.id?byId(t.id):null,w=t&&t.w;
  if(!x)return '';
  const f=w?wxInfo(w.now.c):null;
- return `<div class="tiph"><span class="tipl">${ic('sparkle')}Dnes by se hodilo</span>${w?`<span class="wxchip">${ic(f.i)}${deg(w.now.t)}<em>${base().n}</em></span>`:''}</div>
- <button class="tipi" data-a="tip" data-id="${esc(x.id)}"><div class="th">${scene(x.sc)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${esc(tipWhy(w))}</span></div><span class="arr">›</span></button>
- <button class="tipn" data-a="tipnext">${ic('refresh')} Jiný tip</button>`}
+ return `<div class="sech"><h3>${ic('sparkle')}Dnes by se hodilo</h3>${w?`<span class="wxchip">${ic(f.i)}${deg(w.now.t)}<em>${base().n}</em></span>`:''}</div>
+ <div class="tipbox"><button class="tipi" data-a="tip" data-id="${esc(x.id)}"><div class="th">${scene(x.sc)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${esc(tipWhy(w))}</span></div><span class="arr">›</span></button>
+ <button class="tipn" data-a="tipnext">${ic('refresh')} Jiný tip</button></div>`}
 async function tipLoad(){
  const key=today()+'|'+loc()+'|'+new Date().getHours();const el=document.getElementById('tipc');if(!el)return;
  if(S.tip&&S.tip.key===key&&S.tip.id&&byId(S.tip.id)&&!doneSet().has(S.tip.id)&&!isActive(S.tip.id)){if(!el.innerHTML.trim())el.innerHTML=tipInner();return}
  const ll=base().ll;S.tip={key,id:(tipPick(null)||{}).id,w:null};el.innerHTML=tipInner();
  const w=await weather(ll[0],ll[1]);if(!w||!S.tip||S.tip.key!==key)return;
  const id=(tipPick(w)||{}).id||S.tip.id;S.tip={key,id,w};const e2=document.getElementById('tipc');if(e2)e2.innerHTML=tipInner()}
-function tipNext(){if(!S.tip)return;const n=tipPick(S.tip.w,S.tip.id);if(!n)return toast('Další tip pro dnešek už nemám');S.tip.id=n.id;const el=document.getElementById('tipc');if(el){el.innerHTML=tipInner();const b=el.querySelector('.tipi');if(b&&!RM())b.classList.add('cin')}}
+function tipNext(){if(!S.tip)return;const n=tipPick(S.tip.w,S.tip.id);if(!n)return toast('Další tip pro dnešek už nemám');S.tip.id=n.id;const el=document.getElementById('tipc');if(el){el.innerHTML=tipInner();const b=el.querySelector('.tipbox');if(b&&!RM())b.classList.add('cin')}}
 /* ---------- okna ---------- */
 let closeHook=null;
 let LNOC=false; /* další okno patří nápadu Na noc → vínové zvýraznění */
@@ -913,7 +916,7 @@ function render(){
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
  document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
- const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' ov':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.0</span></footer>`;
+ const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' ov':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.1</span></footer>`;
  const bump=D.active.length>(S.lastBadge??D.active.length);S.lastBadge=D.active.length;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on'+(an==='t'?' pill':''):''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge${bump?' bump':''}" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);

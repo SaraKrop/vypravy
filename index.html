@@ -577,11 +577,15 @@ nav button.pill svg{animation:pill .32s var(--spring)}
 
 /* ---------- 2.0: tip na dnešek, počasí, příběh roku, galerie, hledání místa, nová verze ---------- */
 .tipc:empty{display:none}
-.tipc{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:14px;margin:0 0 18px;box-shadow:var(--shadow)}
-.tiph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.tipl{display:inline-flex;align-items:center;gap:7px;font-weight:900;font-size:15px;color:var(--g)}
-.tipl svg{width:18px;height:18px;color:var(--gold)}
-.wxchip{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;background:var(--soft);border-radius:999px;padding:5px 11px 5px 8px;white-space:nowrap}
+.tipc{margin:26px 0 28px}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.sech h3{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:900;margin:0;color:var(--ink);letter-spacing:-.01em}
+.sech h3 svg{width:20px;height:20px;color:var(--gold)}
+:root{--tipA:#fdf5e3;--tipB:#f6f2e4;--tipL:#ecdcb4}
+:root[data-theme=night]{--tipA:rgba(201,154,62,.18);--tipB:rgba(201,154,62,.07);--tipL:rgba(201,154,62,.32)}
+.tipbox{background:linear-gradient(135deg,var(--tipA),var(--tipB));border:1.5px solid var(--tipL);border-radius:24px;padding:14px;box-shadow:var(--shadow)}
+.tipbox.cin{animation:cinR .42s var(--spring)}
+.wxchip{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px 11px 4px 8px;white-space:nowrap}
 .wxchip svg{width:18px;height:18px;color:var(--gold)}.wxchip em{font-style:normal;color:var(--mut);font-weight:700}
 .tipi{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:16px}
 .tipi .th{width:76px;height:60px;border-radius:14px;overflow:hidden;flex:none}.tipi .th svg{width:100%;height:100%;display:block}
@@ -589,7 +593,6 @@ nav button.pill svg{animation:pill .32s var(--spring)}
 .tipi>div:nth-child(2){min-width:0;flex:1}.tipi .arr{font-size:24px;color:var(--g);font-weight:900}
 .tipn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-weight:800;font-size:14px;color:var(--g);padding:6px 2px}
 .tipn svg{width:16px;height:16px}
-.tipi.cin{animation:cinR .42s var(--spring)}
 .wxd{display:none}.wxd.on{display:block;animation:vinT .3s var(--ease)}
 .wxrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .wxd1{background:var(--soft);border-radius:16px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -600,9 +603,13 @@ nav button.pill svg{animation:pill .32s var(--spring)}
 .yearcta .ysp svg{width:24px;height:24px}
 .yearcta b{display:block;font-size:18px;font-weight:900}.yearcta small{display:block;font-size:13.5px;font-weight:700;opacity:.9}
 .yearcta .arr{margin-left:auto;font-size:26px;font-weight:900}
+.yearrow{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 16px;padding:12px 14px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);text-align:left;box-shadow:var(--shadow)}
+.yearrow .ysp{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#5b2a6e,#b8475a 55%,#e0a14a)}
+.yearrow .ysp svg{width:20px;height:20px}.yearrow b{display:block;font-size:16px}.yearrow small{display:block;color:var(--mut);font-size:13.5px;font-weight:700}
+.yearrow .arr{margin-left:auto;font-size:22px;font-weight:900;color:var(--g)}
 .dseg{margin:0 0 14px}.dseg button{display:inline-flex;align-items:center;gap:6px}.dseg svg{width:16px;height:16px}
-.gm{display:flex;align-items:baseline;gap:8px;margin:18px 0 8px;font-size:17px;text-transform:none}
-.gm::first-letter{text-transform:uppercase}.gm span{font-size:13px;color:var(--mut);font-weight:800}
+.gm{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:20px 2px 8px;font-size:18px}
+.gm small{font-size:13.5px;color:var(--mut);font-weight:700;white-space:nowrap}
 .gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 @media(min-width:700px){.gal{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(min-width:1100px){.gal{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -688,16 +695,16 @@ html.rail .upd{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .sbtns .btn{width:100%}.sbtns .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
 @media(min-width:900px){.sin{max-width:520px}}
 @media(max-height:720px){.sl .big{font-size:clamp(64px,17vh,110px)}.coll{grid-template-columns:repeat(6,1fr)}.coll.n1,.coll.n2,.coll.n4{grid-template-columns:repeat(4,1fr)}.bars{height:110px}.sl h1{font-size:clamp(40px,11vh,64px)}}
-@media(prefers-reduced-motion:reduce){.story,.sl.on .sin>*,.sl.on .bars i,.sl.on .coll img,.tipi.cin,.wxd.on,.upd{animation:none}.sl{transition:none}}
+@media(prefers-reduced-motion:reduce){.story,.sl.on .sin>*,.sl.on .bars i,.sl.on .coll img,.tipbox.cin,.wxd.on,.upd{animation:none}.sl{transition:none}}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=24"></script>
-<script src="ideas.js?v=24"></script>
+<script src="scenes.js?v=25"></script>
+<script src="ideas.js?v=25"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
