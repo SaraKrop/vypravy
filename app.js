@@ -906,7 +906,8 @@ document.addEventListener('touchend',e=>{
  const el=e.target;if(el.closest('input,textarea,select,[contenteditable],#map,.lmap,.wdisc,.story')){DT.t=0;return}
  const n=Date.now();if(n-DT.t<380&&Math.hypot(t.clientX-DT.x,t.clientY-DT.y)<40){if(e.cancelable)e.preventDefault();const c=el.closest('button,a,label,[data-tab],[data-a],[role=button]');if(c)c.click();DT.t=0;return}
  DT={t:n,x:t.clientX,y:t.clientY}},{passive:false});
-addEventListener('resize',applyLayout);addEventListener('orientationchange',()=>setTimeout(applyLayout,200));
+const relayout=()=>{applyLayout();const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))try{window.scrollTo(0,0)}catch(e){}};
+addEventListener('resize',applyLayout);addEventListener('orientationchange',()=>{setTimeout(relayout,200);setTimeout(relayout,700)});addEventListener('pageshow',relayout);
 function applyTheme(){applyLayout();const t=themeNow(),root=document.documentElement;if(root.dataset.theme!==t){root.dataset.theme=t;const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=t==='night'?'#0b1712':'#2d5f41';if(S.tab==='mapa'&&MAP)drawMap()}return t}
 const greet=()=>{const h=new Date().getHours();return h<4?'Dobrou noc':h<10?'Dobré ráno':h<12?'Dobré dopoledne':h<18?'Dobrý den':h<22?'Dobrý večer':'Dobrou noc'};
 const FOREST=(()=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;let o='';for(let i=0;i<96;i++){const x=i*17+r()*10,h=24+r()*30,w=h*.46;o+=`<path d="M${x.toFixed(1)} ${(56-h).toFixed(1)}L${(x+w).toFixed(1)} 56H${(x-w).toFixed(1)}Z"/>`}return `<svg class="forest" viewBox="0 0 1640 56" preserveAspectRatio="xMinYMax slice" aria-hidden="true" fill="var(--forest)">${o}</svg>`})();
@@ -931,7 +932,7 @@ function render(){
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
  document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
- const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' ov':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.2</span></footer>`;
+ const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' ov':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.3</span></footer>`;
  const bump=D.active.length>(S.lastBadge??D.active.length);S.lastBadge=D.active.length;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on'+(an==='t'?' pill':''):''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge${bump?' bump':''}" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);

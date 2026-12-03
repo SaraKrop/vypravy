@@ -587,6 +587,9 @@ nav button.pill svg{animation:pill .32s var(--spring)}
 .maplink{overflow-wrap:anywhere;word-break:break-word}
 /* 2.2: dlouhé podržení na ovládacích prvcích nevyvolá systémové menu ani označení textu (fotky v detailu zápisu jdou dál uložit) */
 button,nav,.tile,.card,.tipi,.yearrow,.gph,.seg,.wdisc,.story{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* 2.3: rozložené Duo – iOS po rozložení počítá výšku stránky (height:100 %) menší než okno a lišta pak visí nad spodkem.
+   Tělo stránky je proto přišpendlené ke všem čtyřem okrajům okna, takže lišta je vždy dole. */
+body{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;width:auto}
 /* ---------- 2.0: tip na dnešek, počasí, příběh roku, galerie, hledání místa, nová verze ---------- */
 .tipc:empty{display:none}
 .tipc{margin:26px 0 28px}
@@ -714,9 +717,9 @@ html.rail .upd{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=26"></script>
-<script src="ideas.js?v=26"></script>
+<script src="scenes.js?v=27"></script>
+<script src="ideas.js?v=27"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>
