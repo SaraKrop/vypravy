@@ -19,8 +19,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{color-scheme:light;--bg:#eef3ec;--ink:#132019;--mut:#4b5a4f;--line:#cbd8c7;--soft:#e5ede1;--card:#fff;--panel:#e1e9dd;--g:#275a3b;--g2:#2e6b45;--gd:#1d4029;--gold:#c98a1c;--goldT:#8a5c0f;--acc:#2e6b45;--accInk:#fff;--hero:linear-gradient(160deg,#2d5f41 0%,#3f7a52 100%);--heroTop:#2d5f41;--heroInk:#fff;--forest:rgba(12,38,22,.34);--nav:#fff;--chipBg:#e1ecdc;--chipInk:#24533a;--tried:#7a5a17;--tried-bg:#f6ead2;--season:#83521b;--season-bg:#f2e5d0;--map:#e9efe7;--bline:#97ab92;--red:#a3402f;--redLine:#d9a79d;--shadow:0 1px 2px rgba(19,40,26,.07),0 6px 18px rgba(19,40,26,.07);--t-h:#e7f0f4;--t-v:#f8ecdd;--t-p:#e9f2e1;--t-d:#f5eedf;--t-w:#e5e9f5}
-:root[data-theme=night]{color-scheme:dark;--bg:#10201a;--ink:#f1efe6;--mut:#a8b8a8;--line:#28443a;--soft:#22392f;--card:#1b3127;--panel:#172a22;--g:#9cc9a6;--g2:#3f7a55;--gd:#1f4230;--gold:#e0b056;--goldT:#e0b056;--shadow:none;--acc:#d9a441;--accInk:#16201a;--hero:linear-gradient(170deg,#0b1712,#1f4230);--heroTop:#0b1712;--heroInk:#f6f1e2;--forest:rgba(0,0,0,.55);--nav:#0d1a14;--chipBg:#264336;--chipInk:#e9cf8f;--tried:#e5c27a;--tried-bg:#2c2618;--season:#e3b77d;--season-bg:#2c261c;--map:#151d17;--bline:#45685a;--red:#ee9a8c;--redLine:#6a3a33;--t-h:#1d3530;--t-v:#33281c;--t-p:#22392a;--t-d:#2a3327;--t-w:#182638}
+:root{color-scheme:light;--bg:#eef3ec;--ink:#132019;--mut:#4b5a4f;--line:#cbd8c7;--soft:#e5ede1;--card:#fff;--panel:#e1e9dd;--g:#275a3b;--g2:#2e6b45;--gd:#1d4029;--gold:#c98a1c;--goldT:#8a5c0f;--acc:#2e6b45;--accInk:#fff;--hero:linear-gradient(180deg,#2d5f41 0,rgba(45,95,65,0) 45%),linear-gradient(160deg,#2d5f41 0%,#3f7a52 100%);--heroTop:#2d5f41;--heroInk:#fff;--forest:rgba(12,38,22,.34);--nav:#fff;--chipBg:#e1ecdc;--chipInk:#24533a;--tried:#7a5a17;--tried-bg:#f6ead2;--season:#83521b;--season-bg:#f2e5d0;--map:#e9efe7;--bline:#97ab92;--red:#a3402f;--redLine:#d9a79d;--shadow:0 1px 2px rgba(19,40,26,.07),0 6px 18px rgba(19,40,26,.07);--t-h:#e7f0f4;--t-v:#f8ecdd;--t-p:#e9f2e1;--t-d:#f5eedf;--t-w:#e5e9f5}
+:root[data-theme=night]{color-scheme:dark;--bg:#10201a;--ink:#f1efe6;--mut:#a8b8a8;--line:#28443a;--soft:#22392f;--card:#1b3127;--panel:#172a22;--g:#9cc9a6;--g2:#3f7a55;--gd:#1f4230;--gold:#e0b056;--goldT:#e0b056;--shadow:none;--acc:#d9a441;--accInk:#16201a;--hero:linear-gradient(180deg,#0b1712 0,rgba(11,23,18,0) 45%),linear-gradient(170deg,#0b1712,#1f4230);--heroTop:#0b1712;--heroInk:#f6f1e2;--forest:rgba(0,0,0,.55);--nav:#0d1a14;--chipBg:#264336;--chipInk:#e9cf8f;--tried:#e5c27a;--tried-bg:#2c2618;--season:#e3b77d;--season-bg:#2c261c;--map:#151d17;--bline:#45685a;--red:#ee9a8c;--redLine:#6a3a33;--t-h:#1d3530;--t-v:#33281c;--t-p:#22392a;--t-d:#2a3327;--t-w:#182638}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;margin:0;overflow:hidden;background:linear-gradient(to bottom,var(--heroTop) 0,var(--heroTop) 30%,var(--bg) 30%,var(--bg) 70%,var(--nav) 70%) var(--bg)}
 body{height:100%;overflow:hidden;display:flex;flex-direction:column;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,ui-rounded,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
@@ -475,8 +475,8 @@ input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;bo
 .cok{color:var(--g);font-weight:800}.cerr{color:var(--red);font-weight:800}
 
 /* --- Na noc: vínově červená jen na dlaždici (a štítku pikantnosti), zbytek aplikace v původních barvách --- */
-:root{--noc:#9b2335;--nocInk:#8a1f31;--nocSoft:#f8e5e8;--nocTile:linear-gradient(135deg,#5b1428 0%,#8e2a3c 100%);--nocHero:linear-gradient(160deg,#4f1224 0%,#86283a 100%);--nocTop:#4f1224;--nocBtn:#9b2335}
-:root[data-theme=night]{--noc:#ee8e9b;--nocInk:#f3b5bd;--nocSoft:#3a1a22;--nocTile:linear-gradient(135deg,#2e0b16 0%,#5e1a2a 100%);--nocHero:linear-gradient(170deg,#24091a 0%,#5a1a2c 100%);--nocTop:#24091a;--nocBtn:#b8344c}
+:root{--noc:#9b2335;--nocInk:#8a1f31;--nocSoft:#f8e5e8;--nocTile:linear-gradient(135deg,#5b1428 0%,#8e2a3c 100%);--nocHero:linear-gradient(180deg,#4f1224 0,rgba(79,18,36,0) 45%),linear-gradient(160deg,#4f1224 0%,#86283a 100%);--nocTop:#4f1224;--nocBtn:#9b2335}
+:root[data-theme=night]{--noc:#ee8e9b;--nocInk:#f3b5bd;--nocSoft:#3a1a22;--nocTile:linear-gradient(135deg,#2e0b16 0%,#5e1a2a 100%);--nocHero:linear-gradient(180deg,#24091a 0,rgba(36,9,26,0) 45%),linear-gradient(170deg,#24091a 0%,#5a1a2c 100%);--nocTop:#24091a;--nocBtn:#b8344c}
 .tile.t-n{background:var(--nocTile);border-color:transparent;color:#fff;box-shadow:0 6px 20px rgba(91,20,40,.28)}
 .tile.t-n span{color:rgba(255,255,255,.82)}.tile.t-n .arr{color:#ffd0d7}
 .tile.t-n .tcount{background:rgba(255,255,255,.16);color:#ffe3e7}
@@ -590,6 +590,10 @@ button,nav,.tile,.card,.tipi,.yearrow,.gph,.seg,.wdisc,.story{-webkit-touch-call
 /* 2.3: rozložené Duo – iOS po rozložení počítá výšku stránky (height:100 %) menší než okno a lišta pak visí nad spodkem.
    Tělo stránky je proto přišpendlené ke všem čtyřem okrajům okna, takže lišta je vždy dole. */
 body{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;width:auto}
+/* 2.4: iOS na rozloženém Duu kreslí pruh pod lištou (mimo stránku) barvou pozadí body, nahoře barvou html.
+   Body má proto barvu lišty a obsah vlastní pozadí, takže spodní pruh plynule navazuje na lištu. */
+body{background:var(--nav)}
+.scroller{background:var(--bg)}
 /* ---------- 2.0: tip na dnešek, počasí, příběh roku, galerie, hledání místa, nová verze ---------- */
 .tipc:empty{display:none}
 .tipc{margin:26px 0 28px}
@@ -717,9 +721,9 @@ html.rail .upd{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=27"></script>
-<script src="ideas.js?v=27"></script>
+<script src="scenes.js?v=28"></script>
+<script src="ideas.js?v=28"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=27"></script>
+<script src="app.js?v=28"></script>
 </body>
 </html>
