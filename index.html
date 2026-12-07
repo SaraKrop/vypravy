@@ -852,6 +852,54 @@ button.badge{position:relative}
 @keyframes bnew{to{transform:scale(1.08)}}
 .ndot{position:absolute;top:4px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:#d6455d;box-shadow:0 0 0 2px var(--nav)}
 @media(prefers-reduced-motion:reduce){.bnew{animation:none}}
+/* návrh: modernější hlavní stránka */
+.hero.mod{background:var(--heroTop);padding-bottom:18px;border-radius:0 0 28px 28px}
+.hero.mod .hbar .logo{width:30px;height:30px}
+.hero.mod h1{font-size:17px;font-weight:800}
+.hero.mod small{font-weight:600;font-size:12.5px;opacity:.75}
+.hero.mod .mhi{margin:18px 0 10px;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--heroInk)}
+.hero.mod .tipc{margin:0}
+.hero.mod .tipmini{background:rgba(255,255,255,.12);border:0;box-shadow:none;padding:6px 4px 6px 6px;border-radius:16px;color:var(--heroInk)}
+.hero.mod .tipmini .th{width:38px;height:38px;border-radius:10px}
+.hero.mod .tipmini small{color:#f2d27a;font-size:11.5px}
+.hero.mod .tipmini b{color:var(--heroInk);font-size:14.5px;font-weight:700}
+.hero.mod .tipmini .tipn{color:var(--heroInk);width:36px;height:36px}
+.app.mod{padding-top:22px}
+.app.mod h2{font-weight:800}
+.mlab{font-size:13px;font-weight:800;color:var(--mut);margin:0 4px 8px}
+.mstack{display:grid;gap:10px;margin-bottom:28px}
+@media(min-width:720px){.mstack{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}}
+.mcard{position:relative;display:block;width:100%;text-align:left;background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 30px rgba(20,50,30,.10)}
+:root[data-theme=night] .mcard{box-shadow:none;border:1px solid var(--line)}
+.mimg{position:relative;height:150px}.mimg svg{width:100%;height:100%;display:block}
+.mtag,.mnum{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);color:#16301f;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+.mnum{left:auto;right:12px}
+.mtxt{padding:14px 44px 16px 16px}
+.mtxt b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
+.mmeta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--mut)}
+.mmeta span{display:inline-flex;align-items:center;gap:5px}.mmeta svg{width:15px;height:15px;color:var(--gold)}
+.mmeta .mq{color:var(--goldT)}
+.mgo{position:absolute;right:16px;bottom:18px;font-size:24px;font-weight:800;color:var(--g)}
+.mnew{padding:0}
+.mnew h2{font-size:22px;margin:0 4px 14px;letter-spacing:-.02em}
+.mlab2{font-size:13px;font-weight:800;color:var(--mut);margin:0 4px 8px}
+.mloc{margin:0 0 20px!important;gap:8px!important}
+.mloc button{min-height:64px!important;border-radius:18px!important;border:0!important;background:var(--card)!important;box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(20,50,30,.06)!important;font-weight:800}
+:root[data-theme=night] .mloc button{background:var(--soft)!important;box-shadow:none!important}
+.mloc button.on{background:var(--g2)!important;color:#fff!important;box-shadow:0 6px 16px rgba(29,64,41,.25)!important}
+:root[data-theme=night] .mloc button.on{background:var(--acc)!important;color:var(--accInk)!important}
+.mloc button.on svg{color:inherit!important}.mloc button.on::after{display:none}
+.mtiles{gap:10px}
+.mtiles .tile{border-radius:22px;padding-bottom:14px!important;box-shadow:none!important}
+.mtiles .tile b{font-size:18px!important;font-weight:800}
+.mtiles .tile span{font-weight:600}
+.mmore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.mmore button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;background:var(--soft);font-weight:800;font-size:14.5px;color:var(--ink)}
+.mmore svg{width:18px;height:18px;color:var(--g)}
+.locsw.mloc{background:transparent!important;padding:0!important;box-shadow:none!important}
+.mloc button{flex-direction:column!important;gap:3px!important;font-size:14px!important;padding:8px 4px!important}
+.mloc button span{white-space:nowrap}
+.mimg{height:120px}
 </style>
 </head>
 <body>
