@@ -15,15 +15,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
+/* písmo Nunito přímo v aplikaci (OFL, fonts/OFL.txt): žádný cizí server a žádné poskakování textu při pozdním načtení */
+@font-face{font-family:'Nunito App';font-style:normal;font-weight:200 1000;font-display:block;src:url(fonts/nunito-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito App';font-style:normal;font-weight:200 1000;font-display:block;src:url(fonts/nunito-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
 :root{color-scheme:light;--bg:#eef3ec;--ink:#132019;--mut:#4b5a4f;--line:#cbd8c7;--soft:#e5ede1;--card:#fff;--panel:#e1e9dd;--g:#275a3b;--g2:#2e6b45;--gd:#1d4029;--gold:#c98a1c;--goldT:#8a5c0f;--acc:#2e6b45;--accInk:#fff;--hero:linear-gradient(180deg,#2d5f41 0,rgba(45,95,65,0) 45%),linear-gradient(160deg,#2d5f41 0%,#3f7a52 100%);--heroTop:#2d5f41;--heroInk:#fff;--forest:rgba(12,38,22,.34);--nav:#fff;--chipBg:#e1ecdc;--chipInk:#24533a;--tried:#7a5a17;--tried-bg:#f6ead2;--season:#83521b;--season-bg:#f2e5d0;--map:#e9efe7;--bline:#97ab92;--red:#a3402f;--redLine:#d9a79d;--shadow:0 1px 2px rgba(19,40,26,.07),0 6px 18px rgba(19,40,26,.07);--t-h:#e7f0f4;--t-v:#f8ecdd;--t-p:#e9f2e1;--t-d:#f5eedf;--t-w:#e5e9f5}
 :root[data-theme=night]{color-scheme:dark;--bg:#10201a;--ink:#f1efe6;--mut:#a8b8a8;--line:#28443a;--soft:#22392f;--card:#1b3127;--panel:#172a22;--g:#9cc9a6;--g2:#3f7a55;--gd:#1f4230;--gold:#e0b056;--goldT:#e0b056;--shadow:none;--acc:#d9a441;--accInk:#16201a;--hero:linear-gradient(180deg,#0b1712 0,rgba(11,23,18,0) 45%),linear-gradient(170deg,#0b1712,#1f4230);--heroTop:#0b1712;--heroInk:#f6f1e2;--forest:rgba(0,0,0,.55);--nav:#0d1a14;--chipBg:#264336;--chipInk:#e9cf8f;--tried:#e5c27a;--tried-bg:#2c2618;--season:#e3b77d;--season-bg:#2c261c;--map:#151d17;--bline:#45685a;--red:#ee9a8c;--redLine:#6a3a33;--t-h:#1d3530;--t-v:#33281c;--t-p:#22392a;--t-d:#2a3327;--t-w:#182638}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;margin:0;overflow:hidden;background:linear-gradient(to bottom,var(--heroTop) 0,var(--heroTop) 30%,var(--bg) 30%,var(--bg) 70%,var(--nav) 70%) var(--bg)}
-body{height:100%;overflow:hidden;display:flex;flex-direction:column;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,ui-rounded,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{height:100%;overflow:hidden;display:flex;flex-direction:column;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito App',Nunito,ui-rounded,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-align:inherit;padding:0}
 [hidden]{display:none!important}
 .scroller{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
@@ -282,7 +286,7 @@ textarea,input[type=date],input[type=text],select{width:100%;font:inherit;font-s
 .homepin svg{width:18px;height:18px}
 .homepin b{position:absolute;right:-10px;top:-10px;background:#1f4230;color:#fff;border:2px solid #fff;border-radius:10px;min-width:20px;height:20px;font-size:11px;line-height:16px;text-align:center;padding:0 4px;font-family:Nunito,sans-serif}
 .mappop{margin-top:12px}
-.leaflet-container{font-family:Nunito,sans-serif}
+.leaflet-container{font-family:'Nunito App',Nunito,sans-serif}
 .lvl{position:relative;overflow:hidden;background:linear-gradient(130deg,var(--gd),var(--g2));color:#fff;border-radius:24px;padding:20px 20px 48px}
 .lvl .n{font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
 .lvl .bar{height:12px;background:rgba(255,255,255,.22);border-radius:9px;margin:12px 0 6px;overflow:hidden;position:relative}.lvl .bar i{display:block;height:100%;background:var(--gold);border-radius:9px}

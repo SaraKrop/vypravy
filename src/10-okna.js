@@ -125,7 +125,7 @@ function openWheel(src){
  if(p.length<2){toast('Na kolo je tu málo nápadů, zkuste jiné filtry');return}
  const items=[];const left=p.slice();while(items.length<Math.min(8,p.length)&&left.length){const x=wpick(left);items.push(x);left.splice(left.indexOf(x),1)}
  W={rot:0,items,spinning:false,src};
- const short=t=>fitText(t,110,'800 12px Nunito, system-ui, sans-serif');
+ const short=t=>fitText(t,110,'800 12px "Nunito App", Nunito, system-ui, sans-serif');
  layer(`<div class="small wheelwrap"><button class="x xs" data-a="close" aria-label="Zavřít">×</button><h2>Kolo štěstí</h2><p class="muted" style="margin-top:-6px">${src==='cat'?CATS[S.cat][0]:'Všechny délky'} · ${base().around}</p>
  <div class="wheelbox"><div class="wpointer" aria-hidden="true"></div><div class="wdisc" id="wdisc">${wheelSvg(items.map((x,i)=>({label:short(x.n),c:(src==='cat'&&S.cat==='n'?WCN:WC)[i%4]})),300)}</div></div>
  <div id="wres" class="wres" aria-live="polite"></div>

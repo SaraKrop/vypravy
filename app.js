@@ -685,7 +685,7 @@ function openWheel(src){
  if(p.length<2){toast('Na kolo je tu málo nápadů, zkuste jiné filtry');return}
  const items=[];const left=p.slice();while(items.length<Math.min(8,p.length)&&left.length){const x=wpick(left);items.push(x);left.splice(left.indexOf(x),1)}
  W={rot:0,items,spinning:false,src};
- const short=t=>fitText(t,110,'800 12px Nunito, system-ui, sans-serif');
+ const short=t=>fitText(t,110,'800 12px "Nunito App", Nunito, system-ui, sans-serif');
  layer(`<div class="small wheelwrap"><button class="x xs" data-a="close" aria-label="Zavřít">×</button><h2>Kolo štěstí</h2><p class="muted" style="margin-top:-6px">${src==='cat'?CATS[S.cat][0]:'Všechny délky'} · ${base().around}</p>
  <div class="wheelbox"><div class="wpointer" aria-hidden="true"></div><div class="wdisc" id="wdisc">${wheelSvg(items.map((x,i)=>({label:short(x.n),c:(src==='cat'&&S.cat==='n'?WCN:WC)[i%4]})),300)}</div></div>
  <div id="wres" class="wres" aria-live="polite"></div>
@@ -1180,7 +1180,10 @@ async function protoPhotos(){
  if(CLOUD_ON){CLOUD.s=await DB.get('kv','session').catch(()=>null)||null;
   addEventListener('online',()=>cloudSync());setInterval(()=>{if(!document.hidden)cloudSync()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSync()})}
- reindex();await seenLoad();render();
+ reindex();await seenLoad();
+ /* první vykreslení až s písmem (nejdéle 1,5 s), ať karty po chvilce nemění velikost */
+ try{if(document.fonts)await Promise.race([Promise.all(['500','700','800','900'].map(w=>document.fonts.load(w+' 16px "Nunito App"','Aáčř'))),new Promise(r=>setTimeout(r,1500))])}catch(_){}
+ render();
  if(window.PROTO){const pb=document.createElement('div');pb.className='protobadge';pb.textContent='Prototyp · ukázková data';document.body.appendChild(pb)}
  setInterval(applyTheme,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyTheme();if(S.tab==='vypravy'&&!S.cat&&!S.lib)render()}});
  if(CLOUD_ON){if(CLOUD.s)cloudSync();else showGate()}
