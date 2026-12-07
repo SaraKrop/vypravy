@@ -15,4 +15,4 @@ function vHomeM(){
  <div class="mmore"><button data-a="wheelhome">${ic('refresh')}<span>Kolo štěstí</span></button><button data-a="lib">${ic('search')}<span>Všechny nápady</span></button></div>`}
 function heroM(n){
  return `<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'společná výprava','společné výpravy','společných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}</small></div></div>
- <p class="mhi">${greet()}, kam vyrazíme?</p><div id="tipc" class="tipc"></div></div>`}
+ <p class="mhi">${greet()}, kam vyrazíme?</p><div id="tipc" class="tipc"></div></div>${heroDeco()}${FOREST}`}

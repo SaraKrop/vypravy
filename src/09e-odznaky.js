@@ -47,10 +47,10 @@ const BADGE_PROG=[e=>[e.length,1],e=>[e.length,5],e=>[e.length,10],e=>[e.length,
  e=>[cnt(e,x=>x.quest),5],e=>[cnt(e,x=>x.quest),25],e=>[e.reduce((s,x)=>s+x.photos.length,0),20],e=>[e.reduce((s,x)=>s+(x.idea.kmv||0),0),500],e=>[new Set(e.filter(x=>x.idea.lat).map(x=>x.idea.lat.toFixed(2))).size,10],()=>[streak(),4]];
 let MEDAL_N=0;
 function medal(i,on=true,cls=''){
- const k='m'+(++MEDAL_N),art=BADGE_ART[i]?BADGE_ART[i]().replace(/%/g,k):'';
+ const k='m'+(++MEDAL_N),art=!on?`<rect width="100" height="100" class="mq0"/><circle cx="50" cy="50" r="24" class="mq1"/><text x="50" y="63" font-size="38" font-weight="900" text-anchor="middle" class="mq2" font-family="inherit">?</text>`:BADGE_ART[i]?BADGE_ART[i]().replace(/%/g,k):''; /* nezískaný odznak: místo obrázku otazník, podoba se ukáže až po odemčení */
  const dots=Array.from({length:16},(_,j)=>{const a=j*Math.PI/8;return `<circle cx="${(50+44.5*Math.cos(a)).toFixed(1)}" cy="${(50+44.5*Math.sin(a)).toFixed(1)}" r="1.25"/>`}).join('');
  return `<svg class="medal ${on?'':'lock'} ${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dc8a"/><stop offset=".5" stop-color="#d9a441"/><stop offset="1" stop-color="#a8741f"/></linearGradient><clipPath id="c${k}"><circle cx="50" cy="50" r="37"/></clipPath></defs>
- <circle cx="50" cy="50" r="49" class="mr1" fill="url(#g${k})"/><circle cx="50" cy="50" r="41.5" class="mr2"/><g class="mdots">${dots}</g><g class="mart" clip-path="url(#c${k})">${art}</g><circle cx="50" cy="50" r="37" fill="none" class="mr3"/>${on?'<path class="mshine" d="M22 30A34 34 0 0 1 46 15" fill="none"/>':'<g class="mlock"><circle cx="77" cy="77" r="13"/><rect x="71" y="76" width="12" height="9" rx="2"/><path d="M73.5 76v-3a3.5 3.5 0 0 1 7 0v3" fill="none"/></g>'}</svg>`}
+ <circle cx="50" cy="50" r="49" class="mr1" fill="url(#g${k})"/><circle cx="50" cy="50" r="41.5" class="mr2"/><g class="mdots">${dots}</g><g class="mart" clip-path="url(#c${k})">${art}</g><circle cx="50" cy="50" r="37" fill="none" class="mr3"/>${on?'<path class="mshine" d="M22 30A34 34 0 0 1 46 15" fill="none"/>':''}</svg>`}
 const bIdx=n=>BADGES.findIndex(b=>b[1]===n);
 /* kdy jste odznak získali: první zápis, po kterém podmínka platí (u série týdnů se zjistit nedá) */
 function badgeWhen(i){const b=BADGES[i];if(b[1]==='Série')return null;const arr=[...E()].sort((p,q)=>p.date.localeCompare(q.date));const acc=[];for(const x of arr){acc.push(x);if(b[3](acc))return x}return null}
