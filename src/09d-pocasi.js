@@ -36,9 +36,7 @@ function tipInner(){
  const t=S.tip,x=t&&t.id?byId(t.id):null,w=t&&t.w;
  if(!x)return '';
  const f=w?wxInfo(w.now.c):null;
- return `<div class="sech"><h3>${ic('sparkle')}Dnes by se hodilo</h3>${w?`<span class="wxchip">${ic(f.i)}${deg(w.now.t)}<em>${base().n}</em></span>`:''}</div>
- <div class="tipbox"><button class="tipi" data-a="tip" data-id="${esc(x.id)}"><div class="th">${scene(x.sc)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${esc(tipWhy(w))}</span></div><span class="arr">›</span></button>
- <button class="tipn" data-a="tipnext">${ic('refresh')} Jiný tip</button></div>`}
+ return `<div class="tipbox tipmini"><button class="tipi" data-a="tip" data-id="${esc(x.id)}" aria-label="Dnes by se hodilo: ${esc(x.n)}"><div class="th">${scene(x.sc)}</div><div><small>${ic('sparkle')}Dnes by se hodilo${w?` · ${ic(f.i)}${deg(w.now.t)}`:''}</small><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${esc(tipWhy(w))}</span></div></button><button class="tipn" data-a="tipnext" aria-label="Jiný tip">${ic('refresh')}</button></div>`}
 async function tipLoad(){
  const key=today()+'|'+loc()+'|'+new Date().getHours();const el=document.getElementById('tipc');if(!el)return;
  if(S.tip&&S.tip.key===key&&S.tip.id&&byId(S.tip.id)&&!doneSet().has(S.tip.id)&&!isActive(S.tip.id)){if(!el.innerHTML.trim())el.innerHTML=tipInner();return}

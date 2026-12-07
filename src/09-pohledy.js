@@ -4,7 +4,6 @@ function vHome(){
  return `${m?`<button class="memo" data-memo="${m.entry||''}" data-key="${m.key}">${ic('book')}<div><b>${esc(m.t)}</b><span>${esc(m.b)}</span></div><span class="x2" data-a="memoclose" aria-label="Zavřít">×</span></button>`:''}
 ${act.length?`<section class="now"><div class="active">${act.map(({a,x},ix)=>{const days=Math.max(0,Math.round((pd(today())-pd(a.start))/864e5));const st=a.plan?`<span class="plan">${ic('calendar')}${relDay(a.plan)}${a.time?' v '+a.time:''}</span>`:`<span class="since">Probíhá ${days===0?'od dneška':days===1?'od včera':days+' '+plural(days,'den','dny','dní')}</span>`;return `<button class="mission" data-act="${esc(a.id)}"><div class="th">${scene(x.sc)}<span class="mbadge">${CATS[x.c][0]}</span></div><div class="mbody"><span class="lbl"><i></i>Právě plníte${act.length>1?` · ${ix+1} ze ${act.length}`:''}</span><b>${esc(x.n)}</b>${st}<span class="mq">${ic('star')}Side quest odemčený</span></div><span class="go"><span class="gl">Otevřít</span> ›</span></button>`}).join('')}</div></section>`:''}
 <div id="tipc" class="tipc"></div>
-${nextBadgeCard()}
 <section class="picker"><h2>Nová výprava</h2>
 <div class="step"><span class="num">1</span><b>Odkud vyrážíte</b></div>
 <div class="locsw" role="radiogroup" aria-label="Odkud vyrážíte">${Object.entries(BASES).map(([k,b])=>`<button role="radio" aria-checked="${loc()===k}" class="${loc()===k?'on':''}" data-loc="${k}">${ic(k==='cz'?'map':'pin')}<span>${b.n}</span></button>`).join('')}</div>
@@ -12,10 +11,11 @@ ${loc()==='cz'?'<p class="locnote">Po celém Česku nabízíme jen celodenní a 
 <div class="step"><span class="num">2</span><b>Na jak dlouho</b><span class="ctx">${ic(loc()==='cz'?'map':'pin')}${base().around}</span></div>
 <div class="tiles">${Object.entries(CATS).map(([k,c])=>{const n=countCat(k);const off=k==='n'?!showNoc():loc()==='cz'&&!['d','w'].includes(k);if(off)return '';return `<button class="tile t-${k}" data-cat="${k}"><div class="th">${scene(c[2])}</div><div><b>${c[0]}</b><span>${c[1]}</span><em class="tcount">${n} ${plural(n,'nápad','nápady','nápadů')}</em></div><span class="arr">›</span></button>`}).join('')}</div></section>
 <div class="duo2"><button class="wheelcta" data-a="wheelhome"><span class="wmini">${wheelSvg(['#1f4230','#c99a3e','#2e5c3f','#4a7a52','#1f4230','#c99a3e','#2e5c3f','#4a7a52'].map(c=>({c})),40)}</span><span><b>Nemůžete se rozhodnout?</b><small>Zatočte kolem štěstí</small></span></button>
-<button class="libbtn" data-a="lib"><span class="libart">${['castle','coffee','lookout','tent'].map(k=>`<i>${scene(k)}</i>`).join('')}</span><span><b>Všechny nápady</b><small>${allIdeas().length} nápadů a hledání</small></span></button></div>`}
+<button class="libbtn" data-a="lib"><span class="libart">${['castle','coffee','lookout','tent'].map(k=>`<i>${scene(k)}</i>`).join('')}</span><span><b>Všechny nápady</b><small>${allIdeas().length} nápadů a hledání</small></span></button></div>
+${nextBadgeCard()}`}
 /* hlavní stránka: odznak na dosah */
 function nextBadgeCard(){const nb=nextBadge();if(!nb)return '';const b=BADGES[nb.i];
- return `<button class="nextb" data-badge="${nb.i}">${medal(nb.i,false,'near')}<span class="nbt"><small>Odznak na dosah</small><b>${esc(b[1])}</b><span class="nbp"><span><i style="width:${Math.round(nb.c/nb.t*100)}%"></i></span><em>${nb.c} z ${nb.t}</em></span><span class="nbg">${esc(b[2])}</span></span><span class="arr">›</span></button>`}
+ return `<button class="nextb" data-badge="${nb.i}">${medal(nb.i,false,'near')}<span class="nbt"><small>Odznak na dosah</small><b>${esc(b[1])}</b></span><span class="nbp"><span><i style="width:${Math.round(nb.c/nb.t*100)}%"></i></span><em>${nb.c} z ${nb.t}</em></span></button>`}
 /* hlavička hlavní stránky: drobné úspěchy jako štítky a ozdoba podle ročního období */
 function heroChips(){const n=D.entries.length;if(!n)return '';const st=streak(),p=points(),g=BADGES.filter(b=>b[3](E())).length;
  return `<div class="hchips">${st?`<button data-tab="uspechy">${ic('flame')}${st} ${plural(st,'týden','týdny','týdnů')} v řadě</button>`:''}<button data-tab="uspechy">${ic('star')}${p} ${plural(p,'bod','body','bodů')}</button><button data-tab="uspechy">${ic('crown')}${g} ${plural(g,'odznak','odznaky','odznaků')}</button></div>`}
