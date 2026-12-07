@@ -8,6 +8,7 @@
   addEventListener('online',()=>cloudSync());setInterval(()=>{if(!document.hidden)cloudSync()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSync()})}
  reindex();await seenLoad();render();
+ if(window.PROTO){const pb=document.createElement('div');pb.className='protobadge';pb.textContent='Prototyp · ukázková data';document.body.appendChild(pb)}
  setInterval(applyTheme,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyTheme();if(S.tab==='vypravy'&&!S.cat&&!S.lib)render()}});
  if(CLOUD_ON){if(CLOUD.s)cloudSync();else showGate()}
  if(!D.onboarded&&!D.entries.length)onboarding(0);else if(!D.onboarded){D.onboarded=1;save()}
