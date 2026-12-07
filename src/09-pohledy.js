@@ -16,9 +16,7 @@ ${nextBadgeCard()}`}
 /* hlavní stránka: odznak na dosah */
 function nextBadgeCard(){const nb=nextBadge();if(!nb)return '';const b=BADGES[nb.i];
  return `<button class="nextb" data-badge="${nb.i}">${medal(nb.i,false,'near')}<span class="nbt"><small>Odznak na dosah</small><b>${esc(b[1])}</b></span><span class="nbp"><span><i style="width:${Math.round(nb.c/nb.t*100)}%"></i></span><em>${nb.c} z ${nb.t}</em></span></button>`}
-/* hlavička hlavní stránky: drobné úspěchy jako štítky a ozdoba podle ročního období */
-function heroChips(){const n=D.entries.length;if(!n)return '';const st=streak(),p=points(),g=BADGES.filter(b=>b[3](E())).length;
- return `<div class="hchips">${st?`<button data-tab="uspechy">${ic('flame')}${st} ${plural(st,'týden','týdny','týdnů')} v řadě</button>`:''}<button data-tab="uspechy">${ic('star')}${p} ${plural(p,'bod','body','bodů')}</button><button data-tab="uspechy">${ic('crown')}${g} ${plural(g,'odznak','odznaky','odznaků')}</button></div>`}
+/* hlavička hlavní stránky: ozdoba podle ročního období */
 function heroDeco(){const m=new Date().getMonth()+1;let o='';
  if([12,1,2].includes(m))for(let i=0;i<26;i++)o+=`<i class="fl" style="left:${(i*41)%100}%;animation-delay:-${(i*.73)%9}s;animation-duration:${7+(i%5)*1.6}s;--s:${2+(i%3)}px;opacity:${.45+(i%4)*.14}"></i>`;
  else if([9,10,11].includes(m))for(let i=0;i<10;i++)o+=`<i class="lf" style="left:${(i*37)%100}%;animation-delay:-${(i*1.3)%10}s;animation-duration:${9+(i%4)*2}s;background:${['#e8a33d','#d9480f','#b5361c'][i%3]}"></i>`;
