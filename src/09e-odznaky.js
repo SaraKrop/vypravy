@@ -58,6 +58,7 @@ function badgeWhen(i){const b=BADGES[i];if(b[1]==='Série')return null;const arr
 function nextBadge(){const e=E();let best=null;BADGES.forEach((b,i)=>{if(b[3](e))return;const [c,t]=BADGE_PROG[i](e);if(t<2||c<=0)return;const r=c/t;if(!best||r>best.r||(r===best.r&&t-c<best.t-best.c))best={i,c,t,r}});return best}
 function badgeSheet(i){
  const b=BADGES[i],e=E(),on=b[3](e),[c,t]=BADGE_PROG[i](e),w=on?badgeWhen(i):null;
+ if(on&&markSeen(b[1]))render();
  layer(`<div class="small bsheet"><div class="bbig">${medal(i,on)}</div><h2>${esc(b[1])}</h2><p class="bgoal">${esc(b[2][0].toUpperCase()+b[2].slice(1))}</p>
  ${on?`<p class="bgot">${ic('check')}${w?`Získali jste ${fd(w.date)} za výpravu ${esc(w.idea.n)}`:'Získali jste ho'}</p>`:t>1?`<div class="bprog"><span><i style="width:${Math.min(100,c/t*100)}%"></i></span><b>${Math.min(c,t)} z ${t}</b></div>`:'<p class="bgot off">Zatím nemáte</p>'}
  <div class="center" style="margin-top:16px">${on&&window.PROTO?`<button class="btn ghost" data-a="protoceleb" data-i="${i}">Ukázat gratulaci</button>`:''}<button class="btn g" data-a="close">Zavřít</button></div></div>`)}
@@ -72,3 +73,16 @@ function celebrate(pts,badges,level){
   <div class="center" style="margin-top:14px">${b&&!last?`<button class="btn g" id="cnext">Další odznak ›</button>`:`<button class="btn g" data-a="close">Paráda</button><button class="btn ghost" data-a="showach">Úspěchy</button>`}</div></div>`);
   const n=document.getElementById('cnext');if(n)n.onclick=()=>show(k+1)};
  show(0)}
+/* nově získané odznaky: štítek „Nový“, dokud ho na tomhle telefonu neotevřete (každý telefon zvlášť, nesrovnává se) */
+let SEEN=null;
+const earnedNames=()=>BADGES.filter(b=>b[3](E())).map(b=>b[1]);
+async function seenLoad(){let v=await DB.get('kv','seenB').catch(()=>null);
+ if(!Array.isArray(v)){v=earnedNames();if(window.PROTO)v=v.filter(n=>!['Kulturní duo','Podzim'].includes(n));DB.put('kv','seenB',v).catch(()=>{})}
+ SEEN=new Set(v)}
+const isNewB=n=>!!SEEN&&!SEEN.has(n);
+const anyNewB=()=>!!SEEN&&earnedNames().some(n=>!SEEN.has(n));
+function markSeen(n){if(!SEEN||SEEN.has(n))return false;SEEN.add(n);DB.put('kv','seenB',[...SEEN]).catch(()=>{});return true}
+/* mřížka odznaků v Úspěších: nejdřív získané (nové úplně první), pod nimi ty, které vás čekají */
+function badgeGrid(){const e=E(),cell=(b,i,on)=>`<button class="badge ${on?'':'off'}" data-badge="${i}">${on&&isNewB(b[1])?'<em class="bnew">Nový</em>':''}${medal(i,on)}<span class="bn">${b[1]}</span><small>${b[2]}</small></button>`;
+ const all=BADGES.map((b,i)=>({b,i,on:b[3](e)})),got=all.filter(o=>o.on).sort((p,q)=>isNewB(q.b[1])-isNewB(p.b[1])),rest=all.filter(o=>!o.on);
+ return `${got.length?`<h4 class="bsub">Získané</h4><div class="badges">${got.map(o=>cell(o.b,o.i,true)).join('')}</div>`:''}${rest.length?`<h4 class="bsub">Ještě vás čeká</h4><div class="badges">${rest.map(o=>cell(o.b,o.i,false)).join('')}</div>`:''}`}

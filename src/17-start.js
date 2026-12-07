@@ -7,7 +7,7 @@
  if(CLOUD_ON){CLOUD.s=await DB.get('kv','session').catch(()=>null)||null;
   addEventListener('online',()=>cloudSync());setInterval(()=>{if(!document.hidden)cloudSync()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSync()})}
- reindex();render();
+ reindex();await seenLoad();render();
  setInterval(applyTheme,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyTheme();if(S.tab==='vypravy'&&!S.cat&&!S.lib)render()}});
  if(CLOUD_ON){if(CLOUD.s)cloudSync();else showGate()}
  if(!D.onboarded&&!D.entries.length)onboarding(0);else if(!D.onboarded){D.onboarded=1;save()}

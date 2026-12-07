@@ -844,15 +844,23 @@ button.badge.press{transform:scale(.94)}
 .nextb .nbt b{font-size:15px}
 .nextb .nbp{flex:none;width:96px;margin:0;gap:6px}.nextb .nbp>span{background:var(--soft)}
 .nextb .nbp em{font-size:12.5px}
+
+/* 2.5c: nové odznaky a rozdělení na získané a čekající */
+.bsub{font-style:normal;margin:14px 2px 6px;font-size:14px;font-weight:900;color:var(--mut)}
+button.badge{position:relative}
+.bnew{position:absolute;top:2px;left:50%;margin-left:14px;z-index:1;font-style:normal;font-size:11px;font-weight:900;background:#d6455d;color:#fff;padding:2px 7px;border-radius:999px;box-shadow:0 2px 6px rgba(160,30,50,.3);animation:bnew 1.6s var(--ease) infinite alternate}
+@keyframes bnew{to{transform:scale(1.08)}}
+.ndot{position:absolute;top:4px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:#d6455d;box-shadow:0 0 0 2px var(--nav)}
+@media(prefers-reduced-motion:reduce){.bnew{animation:none}}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=28"></script>
-<script src="ideas.js?v=28"></script>
+<script src="scenes.js?v=29"></script>
+<script src="ideas.js?v=29"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=28"></script>
+<script src="app.js?v=29"></script>
 </body>
 </html>
