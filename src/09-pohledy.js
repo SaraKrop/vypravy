@@ -4,14 +4,25 @@ function vHome(){
  return `${m?`<button class="memo" data-memo="${m.entry||''}" data-key="${m.key}">${ic('book')}<div><b>${esc(m.t)}</b><span>${esc(m.b)}</span></div><span class="x2" data-a="memoclose" aria-label="Zavřít">×</span></button>`:''}
 ${act.length?`<section class="now"><div class="active">${act.map(({a,x},ix)=>{const days=Math.max(0,Math.round((pd(today())-pd(a.start))/864e5));const st=a.plan?`<span class="plan">${ic('calendar')}${relDay(a.plan)}${a.time?' v '+a.time:''}</span>`:`<span class="since">Probíhá ${days===0?'od dneška':days===1?'od včera':days+' '+plural(days,'den','dny','dní')}</span>`;return `<button class="mission" data-act="${esc(a.id)}"><div class="th">${scene(x.sc)}<span class="mbadge">${CATS[x.c][0]}</span></div><div class="mbody"><span class="lbl"><i></i>Právě plníte${act.length>1?` · ${ix+1} ze ${act.length}`:''}</span><b>${esc(x.n)}</b>${st}<span class="mq">${ic('star')}Side quest odemčený</span></div><span class="go"><span class="gl">Otevřít</span> ›</span></button>`}).join('')}</div></section>`:''}
 <div id="tipc" class="tipc"></div>
+${nextBadgeCard()}
 <section class="picker"><h2>Nová výprava</h2>
 <div class="step"><span class="num">1</span><b>Odkud vyrážíte</b></div>
 <div class="locsw" role="radiogroup" aria-label="Odkud vyrážíte">${Object.entries(BASES).map(([k,b])=>`<button role="radio" aria-checked="${loc()===k}" class="${loc()===k?'on':''}" data-loc="${k}">${ic(k==='cz'?'map':'pin')}<span>${b.n}</span></button>`).join('')}</div>
 ${loc()==='cz'?'<p class="locnote">Po celém Česku nabízíme jen celodenní a víkendové výpravy. Na hodinku se přes republiku nejezdí.</p>':''}
 <div class="step"><span class="num">2</span><b>Na jak dlouho</b><span class="ctx">${ic(loc()==='cz'?'map':'pin')}${base().around}</span></div>
 <div class="tiles">${Object.entries(CATS).map(([k,c])=>{const n=countCat(k);const off=k==='n'?!showNoc():loc()==='cz'&&!['d','w'].includes(k);if(off)return '';return `<button class="tile t-${k}" data-cat="${k}"><div class="th">${scene(c[2])}</div><div><b>${c[0]}</b><span>${c[1]}</span><em class="tcount">${n} ${plural(n,'nápad','nápady','nápadů')}</em></div><span class="arr">›</span></button>`}).join('')}</div></section>
-<button class="wheelcta" data-a="wheelhome"><span class="wmini">${wheelSvg(['#1f4230','#c99a3e','#2e5c3f','#4a7a52','#1f4230','#c99a3e','#2e5c3f','#4a7a52'].map(c=>({c})),40)}</span><span><b>Nemůžete se rozhodnout?</b><small>Zatočte kolem štěstí a vybere za vás</small></span><span class="arr">›</span></button>
-<button class="libbtn" data-a="lib">${ic('grid')}<span>Procházet všechny nápady<small>${allIdeas().length} nápadů, hledání podle názvu i místa</small></span><span class="arr">›</span></button>`}
+<div class="duo2"><button class="wheelcta" data-a="wheelhome"><span class="wmini">${wheelSvg(['#1f4230','#c99a3e','#2e5c3f','#4a7a52','#1f4230','#c99a3e','#2e5c3f','#4a7a52'].map(c=>({c})),40)}</span><span><b>Nemůžete se rozhodnout?</b><small>Zatočte kolem štěstí</small></span></button>
+<button class="libbtn" data-a="lib"><span class="libart">${['castle','coffee','lookout','tent'].map(k=>`<i>${scene(k)}</i>`).join('')}</span><span><b>Všechny nápady</b><small>${allIdeas().length} nápadů a hledání</small></span></button></div>`}
+/* hlavní stránka: odznak na dosah */
+function nextBadgeCard(){const nb=nextBadge();if(!nb)return '';const b=BADGES[nb.i];
+ return `<button class="nextb" data-badge="${nb.i}">${medal(nb.i,false,'near')}<span class="nbt"><small>Odznak na dosah</small><b>${esc(b[1])}</b><span class="nbp"><span><i style="width:${Math.round(nb.c/nb.t*100)}%"></i></span><em>${nb.c} z ${nb.t}</em></span><span class="nbg">${esc(b[2])}</span></span><span class="arr">›</span></button>`}
+/* hlavička hlavní stránky: drobné úspěchy jako štítky a ozdoba podle ročního období */
+function heroChips(){const n=D.entries.length;if(!n)return '';const st=streak(),p=points(),g=BADGES.filter(b=>b[3](E())).length;
+ return `<div class="hchips">${st?`<button data-tab="uspechy">${ic('flame')}${st} ${plural(st,'týden','týdny','týdnů')} v řadě</button>`:''}<button data-tab="uspechy">${ic('star')}${p} ${plural(p,'bod','body','bodů')}</button><button data-tab="uspechy">${ic('crown')}${g} ${plural(g,'odznak','odznaky','odznaků')}</button></div>`}
+function heroDeco(){const m=new Date().getMonth()+1;let o='';
+ if([12,1,2].includes(m))for(let i=0;i<26;i++)o+=`<i class="fl" style="left:${(i*41)%100}%;animation-delay:-${(i*.73)%9}s;animation-duration:${7+(i%5)*1.6}s;--s:${2+(i%3)}px;opacity:${.45+(i%4)*.14}"></i>`;
+ else if([9,10,11].includes(m))for(let i=0;i<10;i++)o+=`<i class="lf" style="left:${(i*37)%100}%;animation-delay:-${(i*1.3)%10}s;animation-duration:${9+(i%4)*2}s;background:${['#e8a33d','#d9480f','#b5361c'][i%3]}"></i>`;
+ return o?`<div class="hdeco" aria-hidden="true">${o}</div>`:''}
 
 function vLib(){
  return `<button class="back" data-a="home">‹ Zpět</button><h2>Knihovna nápadů</h2>
@@ -88,7 +99,7 @@ function vUspechy(){
  return `<h2>Naše úspěchy</h2>${storyCta('uspechy')}<div class="lvl"><div style="font-weight:800;opacity:.85">Úroveň ${li+1} z ${LVL.length}</div><div class="n">${LVL[li][1]}</div><div class="bar"><i style="width:${pct}%"></i></div><div style="font-size:14px;font-weight:700">${pts} ${plural(pts,'bod','body','bodů')}${nx?` · do úrovně ${esc(nx[1])} zbývá ${nx[0]-pts}`:''}</div><svg class="trees" viewBox="0 0 1100 46" preserveAspectRatio="xMidYMax slice">${tr}</svg></div>
  <div class="stats">${[['compass',e.length,'rande celkem'],['clock',hrs,plural(hrs,'hodina spolu','hodiny spolu','hodin spolu')],['route',km,'km na cestách'],['cup',y,plural(y,'snězená ňaminka','snězené ňaminky','snězených ňaminek')],['target',q,plural(q,'splněný quest','splněné questy','splněných questů')],['flame',st,plural(st,'týden','týdny','týdnů')+' v řadě']].map(s=>`<div class="stat">${ic(s[0])}<div><b>${s[1]}</b><span>${s[2]}</span></div></div>`).join('')}</div>
  ${(()=>{const pr=Object.entries(PREF).filter(([k,v])=>v.n).sort((p,q)=>q[1].avg-p[1].avg||q[1].n-p[1].n).slice(0,6);return pr.length?`<div class="secth" style="margin-top:24px"><b>Co vás baví nejvíc</b><span>podle hvězdiček</span></div><div class="likes">${pr.map(([k,v])=>`<div class="like"><span class="ln">${esc(k[0].toUpperCase()+k.slice(1))}<small>${v.n}× ${v.n===1?'výprava':v.n<5?'výpravy':'výprav'}</small></span><span class="lb"><i style="width:${v.avg/5*100}%"></i></span><b>${v.avg.toFixed(1).replace('.',',')} ★</b></div>`).join('')}</div><p class="note">Typy, které hodnotíte výš, vám aplikace nabízí častěji. Pořád ale přimíchává i něco nového.</p>`:''})()}
- <div class="secth" style="margin-top:24px"><b>Odznaky</b><span>${got} z ${BADGES.length}</span></div><div class="badges">${BADGES.map(b=>`<div class="badge ${b[3](e)?'':'off'}"><div class="b">${ic(b[0])}</div>${b[1]}<small>${b[2]}</small></div>`).join('')}</div>`}
+ <div class="secth" style="margin-top:24px"><b>Odznaky</b><span>${got} z ${BADGES.length}</span></div><div class="badges">${BADGES.map((b,i)=>`<button class="badge ${b[3](e)?'':'off'}" data-badge="${i}">${medal(i,b[3](e))}<span class="bn">${b[1]}</span><small>${b[2]}</small></button>`).join('')}</div>`}
 
 function vNast(){
  const nb=D.lastBackup?Math.round((pd(today())-pd(D.lastBackup))/864e5):null;

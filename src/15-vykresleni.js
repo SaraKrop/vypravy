@@ -6,8 +6,8 @@ function render(){
  const v=S.tab==='vypravy'?(S.lib?vLib():S.cat?vCat():vHome()):{denik:vDenik,mapa:vMapa,uspechy:vUspechy,nast:vNast}[S.tab]();
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
- document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
- const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' ov':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.4</span></footer>`;
+ document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>${heroChips()}`:''}</div>${homeV?heroDeco():''}${FOREST}`;
+ const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' ov':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.5</span></footer>`;
  const bump=D.active.length>(S.lastBadge??D.active.length);S.lastBadge=D.active.length;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on'+(an==='t'?' pill':''):''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge${bump?' bump':''}" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
@@ -46,7 +46,7 @@ function bindCards(){
  });S.cin=null}
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-me],[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-me],[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan],[data-badge],[data-gv]');if(!t)return;const d=t.dataset;
  if(d.tab){S.anim=S.tab===d.tab?null:'t';S.tab=d.tab;S.cat=null;S.lib=false;S.pair=[];closeL();render();toTop()}
  else if(d.start){closeL();start(d.start)}
  else if(d.swap!==undefined){S.cin=+d.swap;S.cdir=-1;flipRec();swap(+d.swap)}
@@ -59,6 +59,8 @@ document.addEventListener('click',e=>{
  else if(d.wstart){closeL();start(d.wstart)}
  else if(d.wprev){ideaDetail(d.wprev,'lib')}
  else if(d.plan){plannerSheet(d.plan)}
+ else if(d.badge!==undefined)badgeSheet(+d.badge);
+ else if(d.gv!==undefined)openViewer(S.gal||[],+d.gv);
  else if(d.cat){S.cat=d.cat;S.pair=[];S.anim='f';render();toTop()}
  else if(d.env){S.env=d.env;S.pair=[];S.anim='cards';render()}
  else if(d.done)entryForm({id:d.done});
@@ -68,7 +70,7 @@ document.addEventListener('click',e=>{
  else if(d.day)dayList(d.day);
  else if(d.editentry)entryForm({uid:d.editentry});
  else if(d.delentry){const en=D.entries.find(k=>k.uid===d.delentry);confirmBox('Smazat zápis?',`Zápis „${esc(en.idea.n)}“ z ${fd(en.date)} i jeho fotky zmizí. Výprava se vrátí mezi nápady.`,'Smazat',async()=>{for(const p of en.photos)await DB.del('photos',p);gone('e:'+en.uid);D.entries=D.entries.filter(k=>k!==en);await save();render();toast('Zápis smazán')},true)}
- else if(d.view){photoUrl(d.view).then(u=>{const v=document.createElement('div');v.className='viewer';v.innerHTML=`<img alt="" src="${u}">`;v.onclick=()=>v.remove();document.body.appendChild(v)})}
+ else if(d.view){const en=D.entries.find(k=>k.photos.includes(d.view));const l=en?en.photos.map(p=>({p,e:en})):[{p:d.view}];openViewer(l,Math.max(0,l.findIndex(o=>o.p===d.view)),true)}
  else if(d.cedit)customForm(d.cedit);
  else if(d.cdel){const c=D.custom.find(k=>k.id===d.cdel);confirmBox('Smazat nápad?',`„${esc(c.n)}“ zmizí z nabídky. Zápisy v deníku zůstanou.`,'Smazat',()=>{gone('c:'+c.id);D.active.filter(a=>a.id===c.id).forEach(k=>gone('a:'+k.id+':'+k.start));D.custom=D.custom.filter(k=>k!==c);D.active=D.active.filter(a=>a.id!==c.id);save();reindex();render();toast('Nápad smazán')},true)}
 
@@ -81,6 +83,7 @@ document.addEventListener('click',e=>{
   else if(a==='dview'){S.dview=t.dataset.v;S.anim='cards';render()}
   else if(a==='nofilter'){S.env='all';S.free=false;S.pair=[];S.anim='cards';render()}
   else if(a==='shuffle'){S.pair=[];S.anim='cards';render()}else if(a==='close')closeL();
+  else if(a==='protoceleb'){celebrate(25,[BADGES[+t.dataset.i][1]],null)}
   else if(a==='home'){S.cat=null;S.lib=false;S.pair=[];S.anim='b';render();toTop()}
   else if(a==='lib'){S.lib=true;S.anim='f';render();toTop()}
   else if(a==='wheel')openWheel('cat');else if(a==='wheelhome')openWheel('home');

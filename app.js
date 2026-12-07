@@ -194,14 +194,25 @@ function vHome(){
  return `${m?`<button class="memo" data-memo="${m.entry||''}" data-key="${m.key}">${ic('book')}<div><b>${esc(m.t)}</b><span>${esc(m.b)}</span></div><span class="x2" data-a="memoclose" aria-label="Zavřít">×</span></button>`:''}
 ${act.length?`<section class="now"><div class="active">${act.map(({a,x},ix)=>{const days=Math.max(0,Math.round((pd(today())-pd(a.start))/864e5));const st=a.plan?`<span class="plan">${ic('calendar')}${relDay(a.plan)}${a.time?' v '+a.time:''}</span>`:`<span class="since">Probíhá ${days===0?'od dneška':days===1?'od včera':days+' '+plural(days,'den','dny','dní')}</span>`;return `<button class="mission" data-act="${esc(a.id)}"><div class="th">${scene(x.sc)}<span class="mbadge">${CATS[x.c][0]}</span></div><div class="mbody"><span class="lbl"><i></i>Právě plníte${act.length>1?` · ${ix+1} ze ${act.length}`:''}</span><b>${esc(x.n)}</b>${st}<span class="mq">${ic('star')}Side quest odemčený</span></div><span class="go"><span class="gl">Otevřít</span> ›</span></button>`}).join('')}</div></section>`:''}
 <div id="tipc" class="tipc"></div>
+${nextBadgeCard()}
 <section class="picker"><h2>Nová výprava</h2>
 <div class="step"><span class="num">1</span><b>Odkud vyrážíte</b></div>
 <div class="locsw" role="radiogroup" aria-label="Odkud vyrážíte">${Object.entries(BASES).map(([k,b])=>`<button role="radio" aria-checked="${loc()===k}" class="${loc()===k?'on':''}" data-loc="${k}">${ic(k==='cz'?'map':'pin')}<span>${b.n}</span></button>`).join('')}</div>
 ${loc()==='cz'?'<p class="locnote">Po celém Česku nabízíme jen celodenní a víkendové výpravy. Na hodinku se přes republiku nejezdí.</p>':''}
 <div class="step"><span class="num">2</span><b>Na jak dlouho</b><span class="ctx">${ic(loc()==='cz'?'map':'pin')}${base().around}</span></div>
 <div class="tiles">${Object.entries(CATS).map(([k,c])=>{const n=countCat(k);const off=k==='n'?!showNoc():loc()==='cz'&&!['d','w'].includes(k);if(off)return '';return `<button class="tile t-${k}" data-cat="${k}"><div class="th">${scene(c[2])}</div><div><b>${c[0]}</b><span>${c[1]}</span><em class="tcount">${n} ${plural(n,'nápad','nápady','nápadů')}</em></div><span class="arr">›</span></button>`}).join('')}</div></section>
-<button class="wheelcta" data-a="wheelhome"><span class="wmini">${wheelSvg(['#1f4230','#c99a3e','#2e5c3f','#4a7a52','#1f4230','#c99a3e','#2e5c3f','#4a7a52'].map(c=>({c})),40)}</span><span><b>Nemůžete se rozhodnout?</b><small>Zatočte kolem štěstí a vybere za vás</small></span><span class="arr">›</span></button>
-<button class="libbtn" data-a="lib">${ic('grid')}<span>Procházet všechny nápady<small>${allIdeas().length} nápadů, hledání podle názvu i místa</small></span><span class="arr">›</span></button>`}
+<div class="duo2"><button class="wheelcta" data-a="wheelhome"><span class="wmini">${wheelSvg(['#1f4230','#c99a3e','#2e5c3f','#4a7a52','#1f4230','#c99a3e','#2e5c3f','#4a7a52'].map(c=>({c})),40)}</span><span><b>Nemůžete se rozhodnout?</b><small>Zatočte kolem štěstí</small></span></button>
+<button class="libbtn" data-a="lib"><span class="libart">${['castle','coffee','lookout','tent'].map(k=>`<i>${scene(k)}</i>`).join('')}</span><span><b>Všechny nápady</b><small>${allIdeas().length} nápadů a hledání</small></span></button></div>`}
+/* hlavní stránka: odznak na dosah */
+function nextBadgeCard(){const nb=nextBadge();if(!nb)return '';const b=BADGES[nb.i];
+ return `<button class="nextb" data-badge="${nb.i}">${medal(nb.i,false,'near')}<span class="nbt"><small>Odznak na dosah</small><b>${esc(b[1])}</b><span class="nbp"><span><i style="width:${Math.round(nb.c/nb.t*100)}%"></i></span><em>${nb.c} z ${nb.t}</em></span><span class="nbg">${esc(b[2])}</span></span><span class="arr">›</span></button>`}
+/* hlavička hlavní stránky: drobné úspěchy jako štítky a ozdoba podle ročního období */
+function heroChips(){const n=D.entries.length;if(!n)return '';const st=streak(),p=points(),g=BADGES.filter(b=>b[3](E())).length;
+ return `<div class="hchips">${st?`<button data-tab="uspechy">${ic('flame')}${st} ${plural(st,'týden','týdny','týdnů')} v řadě</button>`:''}<button data-tab="uspechy">${ic('star')}${p} ${plural(p,'bod','body','bodů')}</button><button data-tab="uspechy">${ic('crown')}${g} ${plural(g,'odznak','odznaky','odznaků')}</button></div>`}
+function heroDeco(){const m=new Date().getMonth()+1;let o='';
+ if([12,1,2].includes(m))for(let i=0;i<26;i++)o+=`<i class="fl" style="left:${(i*41)%100}%;animation-delay:-${(i*.73)%9}s;animation-duration:${7+(i%5)*1.6}s;--s:${2+(i%3)}px;opacity:${.45+(i%4)*.14}"></i>`;
+ else if([9,10,11].includes(m))for(let i=0;i<10;i++)o+=`<i class="lf" style="left:${(i*37)%100}%;animation-delay:-${(i*1.3)%10}s;animation-duration:${9+(i%4)*2}s;background:${['#e8a33d','#d9480f','#b5361c'][i%3]}"></i>`;
+ return o?`<div class="hdeco" aria-hidden="true">${o}</div>`:''}
 
 function vLib(){
  return `<button class="back" data-a="home">‹ Zpět</button><h2>Knihovna nápadů</h2>
@@ -278,7 +289,7 @@ function vUspechy(){
  return `<h2>Naše úspěchy</h2>${storyCta('uspechy')}<div class="lvl"><div style="font-weight:800;opacity:.85">Úroveň ${li+1} z ${LVL.length}</div><div class="n">${LVL[li][1]}</div><div class="bar"><i style="width:${pct}%"></i></div><div style="font-size:14px;font-weight:700">${pts} ${plural(pts,'bod','body','bodů')}${nx?` · do úrovně ${esc(nx[1])} zbývá ${nx[0]-pts}`:''}</div><svg class="trees" viewBox="0 0 1100 46" preserveAspectRatio="xMidYMax slice">${tr}</svg></div>
  <div class="stats">${[['compass',e.length,'rande celkem'],['clock',hrs,plural(hrs,'hodina spolu','hodiny spolu','hodin spolu')],['route',km,'km na cestách'],['cup',y,plural(y,'snězená ňaminka','snězené ňaminky','snězených ňaminek')],['target',q,plural(q,'splněný quest','splněné questy','splněných questů')],['flame',st,plural(st,'týden','týdny','týdnů')+' v řadě']].map(s=>`<div class="stat">${ic(s[0])}<div><b>${s[1]}</b><span>${s[2]}</span></div></div>`).join('')}</div>
  ${(()=>{const pr=Object.entries(PREF).filter(([k,v])=>v.n).sort((p,q)=>q[1].avg-p[1].avg||q[1].n-p[1].n).slice(0,6);return pr.length?`<div class="secth" style="margin-top:24px"><b>Co vás baví nejvíc</b><span>podle hvězdiček</span></div><div class="likes">${pr.map(([k,v])=>`<div class="like"><span class="ln">${esc(k[0].toUpperCase()+k.slice(1))}<small>${v.n}× ${v.n===1?'výprava':v.n<5?'výpravy':'výprav'}</small></span><span class="lb"><i style="width:${v.avg/5*100}%"></i></span><b>${v.avg.toFixed(1).replace('.',',')} ★</b></div>`).join('')}</div><p class="note">Typy, které hodnotíte výš, vám aplikace nabízí častěji. Pořád ale přimíchává i něco nového.</p>`:''})()}
- <div class="secth" style="margin-top:24px"><b>Odznaky</b><span>${got} z ${BADGES.length}</span></div><div class="badges">${BADGES.map(b=>`<div class="badge ${b[3](e)?'':'off'}"><div class="b">${ic(b[0])}</div>${b[1]}<small>${b[2]}</small></div>`).join('')}</div>`}
+ <div class="secth" style="margin-top:24px"><b>Odznaky</b><span>${got} z ${BADGES.length}</span></div><div class="badges">${BADGES.map((b,i)=>`<button class="badge ${b[3](e)?'':'off'}" data-badge="${i}">${medal(i,b[3](e))}<span class="bn">${b[1]}</span><small>${b[2]}</small></button>`).join('')}</div>`}
 
 function vNast(){
  const nb=D.lastBackup?Math.round((pd(today())-pd(D.lastBackup))/864e5):null;
@@ -359,13 +370,13 @@ function storyGo(i){
 function storyPause(p){const s=STORY;if(!s)return;s.paused=p;s.el.classList.toggle('paused',p);if(p){s.held=true;clearTimeout(s.t);s.left=Math.max(500,s.left-(Date.now()-s.start))}else if(s.i<s.n-1){s.start=Date.now();s.t=setTimeout(()=>storyGo(s.i+1),s.left)}}
 function closeStory(now){const s=STORY;if(!s)return;clearTimeout(s.t);STORY=null;document.body.style.overflow='';if(now||RM()){s.el.remove();return}s.el.classList.add('out');setTimeout(()=>s.el.remove(),260)}
 function countUp(el,to){if(RM()||to<=1){el.textContent=to;return}const t0=performance.now(),d=Math.min(1200,300+to*40);const f=t=>{const k=Math.min(1,(t-t0)/d);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-/* ---------- galerie vzpomínek: všechny fotky po měsících, ťuknutí otevře zápis ---------- */
+/* ---------- galerie vzpomínek: všechny fotky po měsících; ťuknutí na fotku ji otevře, na název otevře zápis ---------- */
 function vGalerie(){
  const arr=[...D.entries].filter(e=>e.photos&&e.photos.length).sort((a,b)=>b.date.localeCompare(a.date)||String(b.mt).localeCompare(String(a.mt)));
  if(!arr.length)return emptyBox('camera','Zatím tu nejsou žádné fotky','Přidejte fotky k zápisu v deníku a objeví se tady, seřazené po měsících.');
  const groups=[];arr.forEach(e=>{const k=e.date.slice(0,7);let g=groups[groups.length-1];if(!g||g.k!==k){g={k,list:[]};groups.push(g)}e.photos.forEach(p=>g.list.push({e,p}))});
- const n=arr.reduce((s,e)=>s+e.photos.length,0);
- return `<p class="note" style="margin:0 0 6px">${n} ${plural(n,'fotka','fotky','fotek')} z ${arr.length} ${plural(arr.length,'výpravy','výprav','výprav')}</p>${groups.map(g=>{const [y,m]=g.k.split('-');const mn=MONTHS[+m-1];return `<h3 class="gm"><span>${mn.charAt(0).toUpperCase()+mn.slice(1)} ${y}</span><small>${g.list.length} ${plural(g.list.length,'fotka','fotky','fotek')}</small></h3><div class="gal">${g.list.map(({e,p})=>`<button class="gph${e.idea.c==='n'?' noc':''}" data-entry="${e.uid}" aria-label="${esc(e.idea.n)}, ${fd(e.date)}"><img alt="" data-ph="${p}" loading="lazy"><span>${esc(e.idea.n)}</span></button>`).join('')}</div>`}).join('')}`}
+ const n=arr.reduce((s,e)=>s+e.photos.length,0);S.gal=[];
+ return `<p class="note" style="margin:0 0 6px">${n} ${plural(n,'fotka','fotky','fotek')} z ${arr.length} ${plural(arr.length,'výpravy','výprav','výprav')}</p>${groups.map(g=>{const [y,m]=g.k.split('-');const mn=MONTHS[+m-1];return `<h3 class="gm"><span>${mn.charAt(0).toUpperCase()+mn.slice(1)} ${y}</span><small>${g.list.length} ${plural(g.list.length,'fotka','fotky','fotek')}</small></h3><div class="gal">${g.list.map(({e,p})=>{const k=S.gal.push({p,e})-1;return `<div class="gph${e.idea.c==='n'?' noc':''}"><button class="gimg" data-gv="${k}" aria-label="Fotka: ${esc(e.idea.n)}, ${fd(e.date)}"><img alt="" data-ph="${p}" loading="lazy"></button><button class="gcap" data-entry="${e.uid}" aria-label="Zápis: ${esc(e.idea.n)}">${esc(e.idea.n)}</button></div>`}).join('')}</div>`}).join('')}`}
 
 /* prázdný stav s ilustrací a případnou akcí */
 function emptyBox(icon,title,text,btn){return `<div class="empty2"><span class="eico">${ic(icon)}</span><b>${esc(title)}</b><p>${esc(text)}</p>${btn||''}</div>`}
@@ -376,6 +387,32 @@ function emptyCat(){
  if(any&&countCat(S.cat)===0)return emptyBox('star','Tady máte všechno splněno','Všechny nápady z téhle délky jste už zažili. Přidejte si vlastní nápad, nahrajte nový balíček, nebo zkuste jinou délku.',`<div class="center" style="margin:0"><button class="btn g" data-a="custom">${ic('plus')} Vlastní nápad</button><button class="btn ghost" data-a="home">Jiná délka</button></div>`);
  const filt=S.env!=='all'||S.free;
  return emptyBox('search','Tady je teď prázdno',filt?'Tomuhle výběru teď nic neodpovídá. Zkuste zrušit filtry.':'Zkuste jinou délku, nebo si v Nastavení nahrajte nový balíček nápadů.',filt?`<button class="btn g" data-a="nofilter">Zobrazit vše</button>`:'')}
+
+/* prohlížeč fotek přes celou obrazovku: švih do stran listuje, dole název výpravy s odkazem na zápis */
+function openViewer(list,start,inEntry){
+ if(!list.length)return;document.querySelectorAll('.pv').forEach(n=>n.remove());
+ const v=document.createElement('div');v.className='pv';v.setAttribute('role','dialog');v.setAttribute('aria-label','Prohlížení fotek');
+ v.innerHTML=`<div class="pvtop"><span class="pvn"></span><button class="pvx" aria-label="Zavřít">×</button></div><div class="pvs">${list.map(o=>`<div class="pvi"><img alt="" data-ph="${o.p}"></div>`).join('')}</div>
+ ${list.length>1?'<button class="pva l" aria-label="Předchozí fotka">‹</button><button class="pva r" aria-label="Další fotka">›</button>':''}<div class="pvcap"></div>`;
+ document.body.appendChild(v);requestAnimationFrame(()=>v.classList.add('on'));
+ const sc=v.querySelector('.pvs'),cap=v.querySelector('.pvcap'),num=v.querySelector('.pvn');let cur=-1;
+ const upd=()=>{const i=Math.max(0,Math.min(list.length-1,Math.round(sc.scrollLeft/sc.clientWidth)));if(i===cur)return;cur=i;const o=list[i],e=o.e;
+  num.textContent=list.length>1?`${i+1} / ${list.length}`:'';
+  cap.innerHTML=e?`<div><b>${esc(e.idea.n)}</b><span>${fd(e.date)}</span></div>${inEntry?'':`<button class="pvgo" data-pvgo="${e.uid}">Otevřít zápis ›</button>`}`:'';
+  [i-1,i,i+1].forEach(j=>{const im=sc.children[j]&&sc.children[j].querySelector('img');if(im&&!im.getAttribute('src'))photoUrl(im.dataset.ph).then(u=>{if(u)im.src=u})})};
+ const go=d=>sc.scrollTo({left:(cur+d)*sc.clientWidth,behavior:RM()?'auto':'smooth'});
+ const close=()=>{document.removeEventListener('keydown',key);v.classList.remove('on');setTimeout(()=>v.remove(),RM()?0:220)};
+ const key=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)};
+ document.addEventListener('keydown',key);
+ sc.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});
+ v.querySelector('.pvx').onclick=close;
+ v.querySelectorAll('.pva').forEach(b=>b.onclick=()=>go(b.classList.contains('r')?1:-1));
+ cap.onclick=e=>{const b=e.target.closest('[data-pvgo]');if(b){close();entryDetail(b.dataset.pvgo)}};
+ /* tažení dolů zavře */
+ let y0=null;sc.addEventListener('touchstart',e=>{y0=e.touches.length===1?e.touches[0].clientY:null},{passive:true});
+ sc.addEventListener('touchend',e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>110)close();y0=null},{passive:true});
+ sc.scrollLeft=start*sc.clientWidth;requestAnimationFrame(()=>{sc.scrollLeft=start*sc.clientWidth;upd()});
+}
 /* ---------- počasí (Open-Meteo, bez registrace; posílá se jen poloha) a tip na dnešek ---------- */
 const WXC=[[[0],'jasno','sun'],[[1,2],'polojasno','sunc'],[[3],'zataženo','cloud'],[[45,48],'mlha','cloud'],[[51,53,55,56,57,61,63,65,66,67,80,81,82],'déšť','rain'],[[71,73,75,77,85,86],'sníh','snow'],[[95,96,99],'bouřky','rain']];
 const wxInfo=c=>{const r=WXC.find(w=>w[0].includes(c));return r?{t:r[1],i:r[2]}:{t:'',i:'cloud'}};
@@ -424,6 +461,80 @@ async function tipLoad(){
  const w=await weather(ll[0],ll[1]);if(!w||!S.tip||S.tip.key!==key)return;
  const id=(tipPick(w)||{}).id||S.tip.id;S.tip={key,id,w};const e2=document.getElementById('tipc');if(e2)e2.innerHTML=tipInner()}
 function tipNext(){if(!S.tip)return;const n=tipPick(S.tip.w,S.tip.id);if(!n)return toast('Další tip pro dnešek už nemám');S.tip.id=n.id;const el=document.getElementById('tipc');if(el){el.innerHTML=tipInner();const b=el.querySelector('.tipbox');if(b&&!RM())b.classList.add('cin')}}
+/* ---------- odznaky: medaile se stejným zeleno-zlatým rámečkem, uvnitř vlastní obrázek ---------- */
+const HEART=(cx,cy,s,c)=>`<path d="M${cx} ${cy+s*.9}C${cx-s*1.7} ${cy-s*.15} ${cx-s*.7} ${cy-s*1.35} ${cx} ${cy-s*.42}C${cx+s*.7} ${cy-s*1.35} ${cx+s*1.7} ${cy-s*.15} ${cx} ${cy+s*.9}Z" fill="${c}"/>`;
+const STAR5=(cx,cy,r,c,ri=r*.45)=>{let p='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,R=i%2?ri:r;p+=(i?'L':'M')+(cx+R*Math.cos(a)).toFixed(1)+' '+(cy+R*Math.sin(a)).toFixed(1)}return `<path d="${p}Z" fill="${c}"/>`};
+const NUM=(t,x,y,s,c='#fff')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="900" fill="${c}" text-anchor="middle" font-family="inherit">${t}</text>`;
+const TWINK=(n,sd)=>{let o='',s=sd;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<n;i++)o+=`<circle cx="${(15+r()*70).toFixed(1)}" cy="${(14+r()*40).toFixed(1)}" r="${(r()*1.1+.5).toFixed(1)}" fill="#fff" opacity="${(.5+r()*.5).toFixed(2)}"/>`;return o};
+const PINE=(x,y,h,c)=>`<path d="M${x} ${y-h}L${x+h*.32} ${y-h*.45}H${x+h*.16}L${x+h*.4} ${y}H${x-h*.4}L${x-h*.16} ${y-h*.45}H${x-h*.32}Z" fill="${c}"/>`;
+const LEAF=(x,y,r,c)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 -9C7 -5 7 5 0 9C-7 5 -7 -5 0 -9Z" fill="${c}"/><path d="M0 -8V9" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/></g>`;
+const TULIP=(x,c)=>`<path d="M${x} 86V60" stroke="#3f7d3a" stroke-width="3"/><path d="M${x} 74q-8-2-10-10q8 1 10 8" fill="#4f9a48"/><path d="M${x-7} 50q0 12 7 12t7-12l-3.5 4-3.5-6-3.5 6Z" fill="${c}"/>`;
+const BADGE_ART=[
+/* První výprava */ ()=>`<rect width="100" height="100" fill="#8cc4d4"/><path d="M0 74Q30 62 55 70T100 66V100H0Z" fill="#5f9a62"/><circle cx="50" cy="48" r="21" fill="#fbf3dc" stroke="#8a5c0f" stroke-width="3"/><path d="M50 31V35M50 61V65M33 48H37M63 48H67" stroke="#8a5c0f" stroke-width="2.4" stroke-linecap="round"/><path d="M50 32L56 48H44Z" fill="#c0392b"/><path d="M50 64L56 48H44Z" fill="#2f3b45"/><circle cx="50" cy="48" r="3" fill="#e9b949"/>`,
+/* Pětka */ ()=>`<rect width="100" height="100" fill="#f6c2ca"/>${HEART(30,40,8,'#fff')}${HEART(72,70,6,'#fff')}${HEART(50,54,23,'#d6455d')}${NUM(5,50,64,28)}`,
+/* Desítka */ ()=>`<rect width="100" height="100" fill="#6d4fa0"/>${TWINK(7,3)}<path d="M28 64L30 38L40 51L50 31L60 51L70 38L72 64Z" fill="#f2c94c"/><rect x="27" y="62" width="46" height="9" rx="2" fill="#d19a1d"/><circle cx="50" cy="31" r="3" fill="#e74c3c"/><circle cx="30" cy="38" r="2.6" fill="#7fd1b9"/><circle cx="70" cy="38" r="2.6" fill="#7fd1b9"/>${NUM(10,50,86,15)}`,
+/* Pětadvacítka */ ()=>`<rect width="100" height="100" fill="#1d3557"/>${TWINK(12,7)}${STAR5(50,52,27,'#f2c94c')}${NUM(25,50,59,15,'#1d3557')}`,
+/* Padesátka */ ()=>`<rect width="100" height="100" fill="#a9d6ea"/><path d="M8 84L40 36L55 56L66 44L96 84Z" fill="#5d7a6a"/><path d="M40 36L48 48L43 46L37 52L33 47Z" fill="#fff"/><path d="M66 44L73 54L67 52L62 56Z" fill="#fff"/><path d="M40 36V18" stroke="#3b2a1a" stroke-width="2"/><path d="M40 18H56L52 23L56 28H40Z" fill="#d6455d"/>${NUM(50,47,26.5,8)}<rect y="82" width="100" height="18" fill="#6f9a5f"/>`,
+/* Stovka */ ()=>`<rect width="100" height="100" fill="#3b221c"/>${TWINK(6,11)}<path d="M50 34C60 46 66 52 62 64C60 72 40 72 38 64C34 52 44 48 50 34Z" fill="#f08a24"/><path d="M50 48C56 56 58 60 55 66C53 70 47 70 45 66C42 60 46 56 50 48Z" fill="#ffd166"/><path d="M30 78L70 68M30 68L70 78" stroke="#8a5a34" stroke-width="7" stroke-linecap="round"/>${NUM(100,50,28,13,'#ffd166')}`,
+/* Kuchtíci */ ()=>`<rect width="100" height="100" fill="#f4c86e"/><path d="M40 36q-4-6 0-12M50 34q-4-6 0-12M60 36q-4-6 0-12" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="28" y="44" width="44" height="28" rx="8" fill="#2f4858"/><rect x="25" y="41" width="50" height="7" rx="3" fill="#3f5f73"/><rect x="45" y="36" width="10" height="6" rx="2" fill="#3f5f73"/><path d="M20 52h8M72 52h8" stroke="#2f4858" stroke-width="5" stroke-linecap="round"/><path d="M36 84q4-8 8 0q4-8 8 0q4-8 8 0" fill="#e5552d"/>`,
+/* Ňaminkáři */ ()=>`<rect width="100" height="100" fill="#f9cfd9"/><path d="M33 58H67L62 84H38Z" fill="#c98a5a"/><path d="M40 58L42 84M50 58V84M60 58L58 84" stroke="#a96d42" stroke-width="2"/><path d="M30 60C28 48 38 42 44 44C46 34 58 34 60 43C68 40 74 50 70 60Z" fill="#fff4e6"/><path d="M36 52q14 6 28 0" stroke="#f3b6c4" stroke-width="3" fill="none"/><circle cx="52" cy="34" r="6" fill="#d62839"/><path d="M52 28q2-6 8-8" stroke="#3f7d3a" stroke-width="2" fill="none"/>`,
+/* Slepí gurmáni */ ()=>`<rect width="100" height="100" fill="#8f6cb9"/><circle cx="46" cy="52" r="22" fill="#fde3c8"/><path d="M23 46H69V56H23Z" fill="#2b2238"/><path d="M69 50l10-5M69 53l10 4" stroke="#2b2238" stroke-width="4" stroke-linecap="round"/><path d="M38 64q8 7 16 0" stroke="#7a3b2e" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="74" cy="72" rx="6" ry="8" fill="#e6e6ef"/><path d="M74 80V94" stroke="#e6e6ef" stroke-width="4" stroke-linecap="round"/>`,
+/* Na zdraví */ ()=>`<rect width="100" height="100" fill="#2f6f73"/><g transform="rotate(-14 36 58)"><rect x="22" y="44" width="26" height="34" rx="4" fill="#f2b634"/><path d="M48 52h6a6 6 0 0 1 0 14h-6" stroke="#f9e2a6" stroke-width="4" fill="none"/><path d="M20 46q4-10 10-6q4-8 10-2q6-6 10 4v4H20Z" fill="#fff"/></g><g transform="rotate(14 64 58)"><rect x="52" y="44" width="26" height="34" rx="4" fill="#f2b634"/><path d="M52 52h-6a6 6 0 0 0 0 14h6" stroke="#f9e2a6" stroke-width="4" fill="none"/><path d="M50 46q4-10 10-6q4-8 10-2q6-6 10 4v4H50Z" fill="#fff"/></g><path d="M50 28v6M42 30l3 5M58 30l-3 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`,
+/* Kavárníci */ ()=>`<rect width="100" height="100" fill="#ead9c1"/><path d="M42 34q-4-6 0-12M54 34q-4-6 0-12" stroke="#a07a55" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="78" rx="30" ry="6" fill="#fff"/><path d="M28 44H72L66 74H34Z" fill="#fff"/><path d="M72 50h4a8 8 0 0 1 0 16h-6" stroke="#fff" stroke-width="5" fill="none"/><ellipse cx="50" cy="45" rx="21" ry="5" fill="#7a4a2a"/>${HEART(50,45,3.4,'#f3e3cc')}`,
+/* Sommeliéři */ ()=>`<rect width="100" height="100" fill="#7b2338"/><path d="M34 28H58Q60 54 46 56Q32 54 34 28Z" fill="rgba(255,255,255,.22)" stroke="#fff" stroke-width="2.4"/><path d="M35 40H57Q56 53 46 54Q36 53 35 40Z" fill="#c2185b"/><path d="M46 56V78M36 80H56" stroke="#fff" stroke-width="3" stroke-linecap="round"/>${[[68,52],[76,52],[72,59],[64,59],[80,59],[68,66],[76,66],[72,73]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.6" fill="#9b5de5"/>`).join('')}<path d="M72 48q2-8 8-8" stroke="#6ab04c" stroke-width="2.4" fill="none"/>`,
+/* Rytíři */ ()=>`<rect width="100" height="100" fill="#bfe1ec"/><path d="M0 80Q50 62 100 80V100H0Z" fill="#6aa063"/><path d="M30 76V46h8v-6h5v6h4v-6h6v6h4v-6h5v6h8v30Z" fill="#8c96a0"/><rect x="24" y="38" width="12" height="38" fill="#a5afb8"/><rect x="64" y="38" width="12" height="38" fill="#a5afb8"/><path d="M24 38h3v-4h3v4h3v-4h3v4" fill="#a5afb8"/><path d="M22 38L30 26L38 38Z" fill="#c0392b"/><path d="M62 38L70 26L78 38Z" fill="#c0392b"/><path d="M45 76V64a5 5 0 0 1 10 0V76Z" fill="#4a3426"/><path d="M70 26V16l8 3-8 3" fill="#f2c94c" stroke="#5a4636" stroke-width="1.2"/>`,
+/* Výhledáři */ ()=>`<defs><linearGradient id="vh%" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6a65b"/><stop offset="1" stop-color="#fbe0a3"/></linearGradient></defs><rect width="100" height="100" fill="url(#vh%)"/><circle cx="72" cy="44" r="10" fill="#fff3c4"/><path d="M0 78Q35 58 70 70T100 68V100H0Z" fill="#35603f"/><path d="M38 72L44 30H50L56 72" stroke="#6b4a2b" stroke-width="3" fill="none"/><path d="M40 60H54M42 46H52" stroke="#6b4a2b" stroke-width="2.4"/><path d="M38 30H56L47 20Z" fill="#a8483b"/>`,
+/* Lesní duše */ ()=>`<rect width="100" height="100" fill="#d6ebc9"/><circle cx="72" cy="30" r="8" fill="#fff6cf"/>${PINE(30,82,44,'#3c7a4a')}${PINE(54,84,56,'#1f5133')}${PINE(76,82,40,'#4f9a5c')}<rect y="80" width="100" height="20" fill="#7a5a3a"/><path d="M0 80h100" stroke="#5f9a52" stroke-width="5"/>`,
+/* Doma je doma */ ()=>`<rect width="100" height="100" fill="#2c3e66"/>${TWINK(6,5)}<path d="M66 28q-4-6 2-10q-4-6 2-10" stroke="rgba(255,255,255,.5)" stroke-width="3" fill="none"/><rect x="62" y="30" width="8" height="14" fill="#7a3b2e"/><rect x="28" y="50" width="44" height="34" fill="#f3e7d0"/><path d="M22 52L50 28L78 52Z" fill="#c0563f"/><rect x="34" y="58" width="13" height="12" rx="2" fill="#ffd166"/><path d="M40.5 58v12M34 64h13" stroke="#c99a3e" stroke-width="1.6"/><rect x="54" y="62" width="11" height="22" rx="2" fill="#7a4a2a"/>${HEART(40.5,63,2.4,'#e76f51')}`,
+/* Pod hvězdami */ ()=>`<rect width="100" height="100" fill="#13213d"/>${TWINK(16,13)}<path d="M74 22a10 10 0 1 0 6 18a8 8 0 1 1-6-18Z" fill="#ffe8a3"/><path d="M0 82Q50 72 100 82V100H0Z" fill="#1f3b2c"/><path d="M26 82L50 44L74 82Z" fill="#e9893a"/><path d="M50 44L58 82H42Z" fill="#7a3b16"/><path d="M50 44V38" stroke="#e9893a" stroke-width="2"/>`,
+/* Kulturní duo */ ()=>`<rect width="100" height="100" fill="#3a1520"/><path d="M0 0H30Q24 50 30 100H0Z" fill="#a82c35"/><path d="M100 0H70Q76 50 70 100H100Z" fill="#a82c35"/><path d="M8 0Q4 50 8 100M18 0Q14 50 18 100M92 0Q96 50 92 100M82 0Q86 50 82 100" stroke="#7d1d26" stroke-width="3"/><path d="M34 0L50 70L66 0Z" fill="rgba(255,236,170,.16)"/><g transform="rotate(-12 42 54)"><path d="M30 42h22v10a11 11 0 0 1-22 0Z" fill="#f2c94c"/><circle cx="36" cy="48" r="2.2" fill="#3a1520"/><circle cx="46" cy="48" r="2.2" fill="#3a1520"/><path d="M36 55q5 5 10 0" stroke="#3a1520" stroke-width="2" fill="none"/></g><g transform="rotate(12 60 60)"><path d="M49 48h22v10a11 11 0 0 1-22 0Z" fill="#e8e3d6"/><circle cx="55" cy="54" r="2.2" fill="#3a1520"/><circle cx="65" cy="54" r="2.2" fill="#3a1520"/><path d="M55 63q5-5 10 0" stroke="#3a1520" stroke-width="2" fill="none"/></g>`,
+/* Šlapky */ ()=>`<rect width="100" height="100" fill="#bfe4c2"/><path d="M0 80h100" stroke="#8cc18f" stroke-width="20"/><circle cx="30" cy="66" r="14" fill="none" stroke="#24333d" stroke-width="4"/><circle cx="70" cy="66" r="14" fill="none" stroke="#24333d" stroke-width="4"/><path d="M30 66L42 46H64L70 66M42 46L52 66H30M52 66L64 46M40 40H48M62 46L60 38H68" stroke="#e76f51" stroke-width="3.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="52" cy="66" r="3" fill="#24333d"/>`,
+/* Rybáři */ ()=>`<rect width="100" height="100" fill="#cfe8f2"/><rect y="56" width="100" height="44" fill="#4f95bd"/><path d="M14 70h18M58 80h24M30 90h20" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/><path d="M14 56V30M20 56V36M84 56V32M90 56V40" stroke="#6b8f3a" stroke-width="3"/><g transform="rotate(-28 52 42)"><path d="M34 42C42 30 60 30 66 42C60 54 42 54 34 42Z" fill="#f08a24"/><path d="M66 42L76 34V50Z" fill="#f08a24"/><circle cx="42" cy="40" r="2" fill="#1d2b33"/></g><path d="M38 62q12-8 24 0" stroke="#fff" stroke-width="2.4" fill="none"/>`,
+/* Jaro */ ()=>`<rect width="100" height="100" fill="#e2f3d3"/><circle cx="76" cy="26" r="7" fill="#ffe28a"/>${TULIP(30,'#e63946')}${TULIP(50,'#f48fb1')}${TULIP(70,'#ffb703')}<rect y="84" width="100" height="16" fill="#7cb66b"/><path d="M60 30q4-4 8 0q-4 4-8 0M66 22q4-4 8 0q-4 4-8 0" fill="#fff" opacity=".9"/>`,
+/* Léto */ ()=>`<rect width="100" height="100" fill="#ffe08a"/><circle cx="50" cy="44" r="15" fill="#f6a01a"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M${(50+20*Math.cos(a)).toFixed(1)} ${(44+20*Math.sin(a)).toFixed(1)}L${(50+27*Math.cos(a)).toFixed(1)} ${(44+27*Math.sin(a)).toFixed(1)}" stroke="#f6a01a" stroke-width="3.4" stroke-linecap="round"/>`}).join('')}<path d="M0 74q12-6 25 0t25 0t25 0t25 0V100H0Z" fill="#3a86c8"/><path d="M0 84q12-6 25 0t25 0t25 0t25 0V100H0Z" fill="#2a6aa6"/>`,
+/* Podzim */ ()=>`<rect width="100" height="100" fill="#f6c58f"/>${LEAF(32,34,-30,'#d9480f')}${LEAF(62,28,40,'#e8a33d')}${LEAF(48,56,10,'#b5361c')}${LEAF(74,60,-50,'#d9480f')}${LEAF(26,68,60,'#8a5a2b')}<path d="M0 86Q50 76 100 86V100H0Z" fill="#a0522d"/>`,
+/* Zima */ ()=>`<rect width="100" height="100" fill="#d4e8f6"/><path d="M0 80Q30 68 60 78T100 74V100H0Z" fill="#fff"/><g stroke="#4a8fc4" stroke-width="3.4" stroke-linecap="round">${[0,60,120].map(r=>`<g transform="rotate(${r} 50 44)"><path d="M50 22V66M50 30l-6-6M50 30l6-6M50 58l-6 6M50 58l6 6"/></g>`).join('')}</g><circle cx="20" cy="26" r="2" fill="#fff"/><circle cx="82" cy="32" r="2.4" fill="#fff"/><circle cx="74" cy="62" r="1.8" fill="#fff"/>`,
+/* Questaři */ ()=>`<rect width="100" height="100" fill="#6c8f6a"/><path d="M22 26L44 32L60 24L80 30V76L60 70L44 78L22 72Z" fill="#f2e2b6"/><path d="M44 32V78M60 24V70" stroke="#d6c08a" stroke-width="1.6"/><path d="M28 64q10-12 22-6t20-18" stroke="#a8483b" stroke-width="2.4" stroke-dasharray="3 4" fill="none"/><path d="M66 34l8 8M74 34l-8 8" stroke="#c0392b" stroke-width="3.4" stroke-linecap="round"/><circle cx="28" cy="64" r="3" fill="#2e5c3f"/>`,
+/* Legendy questů */ ()=>`<rect width="100" height="100" fill="#2e5c3f"/>${TWINK(8,17)}<path d="M34 28H66V44A16 16 0 0 1 34 44Z" fill="#f2c94c"/><path d="M34 32H24a10 10 0 0 0 12 16M66 32H76a10 10 0 0 1-12 16" stroke="#f2c94c" stroke-width="4" fill="none"/><rect x="46" y="58" width="8" height="10" fill="#d19a1d"/><rect x="36" y="68" width="28" height="9" rx="2" fill="#d19a1d"/>${STAR5(50,40,7,'#fff8dc')}`,
+/* Fotografové */ ()=>`<rect width="100" height="100" fill="#a3c9de"/><path d="M50 14v8M28 20l5 6M72 20l-5 6" stroke="#ffd166" stroke-width="3.4" stroke-linecap="round"/><rect x="22" y="38" width="56" height="38" rx="7" fill="#2b3a44"/><rect x="38" y="31" width="20" height="9" rx="2" fill="#2b3a44"/><circle cx="50" cy="57" r="13" fill="#566b78"/><circle cx="50" cy="57" r="8" fill="#1a252c"/><circle cx="47" cy="54" r="2.6" fill="#cfe6f2"/><rect x="66" y="43" width="7" height="5" rx="1.5" fill="#ffd166"/>`,
+/* Cestovatelé */ ()=>`<rect width="100" height="100" fill="#bfe1f0"/><path d="M0 52Q30 44 60 50T100 48V100H0Z" fill="#7fb36e"/><path d="M46 52H54L84 100H16Z" fill="#6c7378"/><path d="M50 56v6M50 68v8M50 84v12" stroke="#fff" stroke-width="2.6"/><g transform="translate(50 84)"><rect x="-14" y="-8" width="28" height="10" rx="3" fill="#d6455d"/><path d="M-9 -8l4-6h10l4 6Z" fill="#b8344c"/><circle cx="-8" cy="3" r="3" fill="#24333d"/><circle cx="8" cy="3" r="3" fill="#24333d"/></g><circle cx="76" cy="26" r="7" fill="#fff6cf"/>`,
+/* Kouty jihu */ ()=>`<rect width="100" height="100" fill="#bcdcab"/><path d="M18 30q10-8 20 0t4 16q-14 6-24-4t0-12Z" fill="#6fb0d6"/><path d="M56 56q12-6 22 4t-4 18q-14 2-20-8t2-14Z" fill="#6fb0d6"/><path d="M24 78q8-4 14 2t-2 8q-10 0-12-10Z" fill="#6fb0d6"/><path d="M10 60q30-10 50-34" stroke="#e9d9a8" stroke-width="3" fill="none"/>${[[44,46],[70,36],[34,70]].map(([x,y])=>`<path d="M${x} ${y}c-7-8-8-12-8-15a8 8 0 0 1 16 0c0 3-1 7-8 15Z" fill="#d6455d"/><circle cx="${x}" cy="${y-15}" r="3" fill="#fff"/>`).join('')}`,
+/* Série */ ()=>`<rect width="100" height="100" fill="#f7dcab"/><rect x="24" y="26" width="52" height="52" rx="6" fill="#fff"/><path d="M24 32a6 6 0 0 1 6-6h40a6 6 0 0 1 6 6v8H24Z" fill="#d6455d"/><path d="M36 22v8M64 22v8" stroke="#5a4636" stroke-width="3" stroke-linecap="round"/>${[[37,52],[56,52],[37,68],[56,68]].map(([x,y])=>`<path d="M${x-5} ${y}l4 4l8-9" stroke="#2e7d4f" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}`
+];
+/* rozpracovanost odznaku: [kolik máte, kolik je potřeba] */
+const cnt=(e,f)=>e.filter(f).length,tagN=(e,t)=>cnt(e,x=>(x.idea.tags||[]).includes(t));
+const BADGE_PROG=[e=>[e.length,1],e=>[e.length,5],e=>[e.length,10],e=>[e.length,25],e=>[e.length,50],e=>[e.length,100],
+ e=>[Math.min(1,tagN(e,'vareni')),1],e=>[yums(e),10],e=>[Math.min(1,tagN(e,'degustace')),1],e=>[Math.min(1,tagN(e,'pivo')),1],e=>[tagN(e,'kava'),3],e=>[Math.min(1,tagN(e,'vino')),1],
+ e=>[Math.min(1,cnt(e,x=>['castle','chateau'].includes(sc(x)))),1],e=>[cnt(e,x=>sc(x)==='lookout'),3],e=>[cnt(e,x=>x.idea.o),5],e=>[cnt(e,x=>!x.idea.o),5],e=>[Math.min(1,cnt(e,x=>['tent','night'].includes(sc(x)))),1],e=>[Math.min(1,tagN(e,'kultura')),1],
+ e=>[Math.min(1,cnt(e,x=>sc(x)==='bike')),1],e=>[Math.min(1,tagN(e,'vylov')),1],e=>[inM(e,[3,4,5])?1:0,1],e=>[inM(e,[6,7,8])?1:0,1],e=>[inM(e,[9,10,11])?1:0,1],e=>[inM(e,[12,1,2])?1:0,1],
+ e=>[cnt(e,x=>x.quest),5],e=>[cnt(e,x=>x.quest),25],e=>[e.reduce((s,x)=>s+x.photos.length,0),20],e=>[e.reduce((s,x)=>s+(x.idea.kmv||0),0),500],e=>[new Set(e.filter(x=>x.idea.lat).map(x=>x.idea.lat.toFixed(2))).size,10],()=>[streak(),4]];
+let MEDAL_N=0;
+function medal(i,on=true,cls=''){
+ const k='m'+(++MEDAL_N),art=BADGE_ART[i]?BADGE_ART[i]().replace(/%/g,k):'';
+ const dots=Array.from({length:16},(_,j)=>{const a=j*Math.PI/8;return `<circle cx="${(50+44.5*Math.cos(a)).toFixed(1)}" cy="${(50+44.5*Math.sin(a)).toFixed(1)}" r="1.25"/>`}).join('');
+ return `<svg class="medal ${on?'':'lock'} ${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dc8a"/><stop offset=".5" stop-color="#d9a441"/><stop offset="1" stop-color="#a8741f"/></linearGradient><clipPath id="c${k}"><circle cx="50" cy="50" r="37"/></clipPath></defs>
+ <circle cx="50" cy="50" r="49" class="mr1" fill="url(#g${k})"/><circle cx="50" cy="50" r="41.5" class="mr2"/><g class="mdots">${dots}</g><g class="mart" clip-path="url(#c${k})">${art}</g><circle cx="50" cy="50" r="37" fill="none" class="mr3"/>${on?'<path class="mshine" d="M22 30A34 34 0 0 1 46 15" fill="none"/>':'<g class="mlock"><circle cx="77" cy="77" r="13"/><rect x="71" y="76" width="12" height="9" rx="2"/><path d="M73.5 76v-3a3.5 3.5 0 0 1 7 0v3" fill="none"/></g>'}</svg>`}
+const bIdx=n=>BADGES.findIndex(b=>b[1]===n);
+/* kdy jste odznak získali: první zápis, po kterém podmínka platí (u série týdnů se zjistit nedá) */
+function badgeWhen(i){const b=BADGES[i];if(b[1]==='Série')return null;const arr=[...E()].sort((p,q)=>p.date.localeCompare(q.date));const acc=[];for(const x of arr){acc.push(x);if(b[3](acc))return x}return null}
+/* odznak nejblíž k zisku (pro hlavní stránku) */
+function nextBadge(){const e=E();let best=null;BADGES.forEach((b,i)=>{if(b[3](e))return;const [c,t]=BADGE_PROG[i](e);if(t<2||c<=0)return;const r=c/t;if(!best||r>best.r||(r===best.r&&t-c<best.t-best.c))best={i,c,t,r}});return best}
+function badgeSheet(i){
+ const b=BADGES[i],e=E(),on=b[3](e),[c,t]=BADGE_PROG[i](e),w=on?badgeWhen(i):null;
+ layer(`<div class="small bsheet"><div class="bbig">${medal(i,on)}</div><h2>${esc(b[1])}</h2><p class="bgoal">${esc(b[2][0].toUpperCase()+b[2].slice(1))}</p>
+ ${on?`<p class="bgot">${ic('check')}${w?`Získali jste ${fd(w.date)} za výpravu ${esc(w.idea.n)}`:'Získali jste ho'}</p>`:t>1?`<div class="bprog"><span><i style="width:${Math.min(100,c/t*100)}%"></i></span><b>${Math.min(c,t)} z ${t}</b></div>`:'<p class="bgot off">Zatím nemáte</p>'}
+ <div class="center" style="margin-top:16px">${on&&window.PROTO?`<button class="btn ghost" data-a="protoceleb" data-i="${i}">Ukázat gratulaci</button>`:''}<button class="btn g" data-a="close">Zavřít</button></div></div>`)}
+/* gratulace: nový odznak velký uprostřed; víc odznaků se ukazuje postupně */
+function celebrate(pts,badges,level){
+ const leaves=Array.from({length:30},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*.16}s;animation-duration:${2.4+(i%5)*.35}s;background:${['#2e5c3f','#e0b056','#4a7a52','#d6455d','#f2c94c'][i%5]}"></i>`).join('');
+ const q=badges.map(bIdx).filter(i=>i>=0);
+ const show=k=>{const i=q[k],b=BADGES[i],last=k===q.length-1;
+  layer(`<div class="party">${leaves}</div><div class="small celeb">${level&&k===0?`<div class="lvlup">Nová úroveň</div><h2 class="lvln">${esc(level)}</h2>`:''}
+  ${b?`<div class="ckick">${q.length>1?`Nový odznak · ${k+1} z ${q.length}`:'Nový odznak!'}</div><div class="cmed"><span class="rays"></span>${medal(i,true,'pop')}</div><h2>${esc(b[1])}</h2><p class="bgoal">${esc(b[2][0].toUpperCase()+b[2].slice(1))}</p>`:''}
+  ${k===0?`<p class="muted" style="text-align:center">+${pts} ${plural(pts,'bod','body','bodů')} za výpravu. Jen tak dál!</p>`:''}
+  <div class="center" style="margin-top:14px">${b&&!last?`<button class="btn g" id="cnext">Další odznak ›</button>`:`<button class="btn g" data-a="close">Paráda</button><button class="btn ghost" data-a="showach">Úspěchy</button>`}</div></div>`);
+  const n=document.getElementById('cnext');if(n)n.onclick=()=>show(k+1)};
+ show(0)}
 /* ---------- okna ---------- */
 let closeHook=null;
 let LNOC=false; /* další okno patří nápadu Na noc → vínové zvýraznění */
@@ -627,14 +738,7 @@ function plannerSheet(id){
 /* oslavy */
 function points(){return E().reduce((s,x)=>s+(PTS[x.idea.c]||0)+(x.quest?5:0),0)}
 function progress(){const p=points();let li=0;LVL.forEach((l,i)=>{if(p>=l[0])li=i});return {li,badges:BADGES.filter(b=>b[3](E())).map(b=>b[1])}}
-function celebrate(pts,badges,level){
- const leaves=Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*.18}s;animation-duration:${2.4+(i%5)*.35}s;background:${['#2e5c3f','#c99a3e','#4a7a52','#a8483b'][i%4]}"></i>`).join('');
- const bs=badges.map(n=>BADGES.find(b=>b[1]===n));
- layer(`<div class="party">${leaves}</div><div class="small celeb">${level?`<div class="lvlup">Nová úroveň</div><h2>${esc(level)}</h2>`:`<h2>${bs.length>1?'Nové odznaky!':'Nový odznak!'}</h2>`}
- ${bs.length?`<div class="badges" style="justify-content:center">${bs.map(b=>`<div class="badge"><div class="b pop">${ic(b[0])}</div>${b[1]}<small>${b[2]}</small></div>`).join('')}</div>`:''}
- <p class="muted" style="text-align:center">+${pts} ${plural(pts,'bod','body','bodů')} za výpravu. Jen tak dál!</p>
- <div class="center" style="margin-top:14px"><button class="btn g" data-a="close">Paráda</button><button class="btn ghost" data-a="showach">Úspěchy</button></div></div>`);
-}
+/* celebrate() je v 09e-odznaky.js */
 
 /* úvodní průvodce */
 const ONB=[['compass','Vyberte délku','Hodinka, večer doma, půl dne, celý den nebo víkend. Aplikace vám ukáže dva nápady a vy si spolu vyberete. Když se nelíbí, dejte „Jiný“.','picnic'],
@@ -931,8 +1035,8 @@ function render(){
  const v=S.tab==='vypravy'?(S.lib?vLib():S.cat?vCat():vHome()):{denik:vDenik,mapa:vMapa,uspechy:vUspechy,nast:vNast}[S.tab]();
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
- document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${FOREST}`;
- const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' ov':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.4</span></footer>`;
+ document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small></div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>${heroChips()}`:''}</div>${homeV?heroDeco():''}${FOREST}`;
+ const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' ov':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.5</span></footer>`;
  const bump=D.active.length>(S.lastBadge??D.active.length);S.lastBadge=D.active.length;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on'+(an==='t'?' pill':''):''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge${bump?' bump':''}" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
@@ -971,7 +1075,7 @@ function bindCards(){
  });S.cin=null}
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-me],[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-me],[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan],[data-badge],[data-gv]');if(!t)return;const d=t.dataset;
  if(d.tab){S.anim=S.tab===d.tab?null:'t';S.tab=d.tab;S.cat=null;S.lib=false;S.pair=[];closeL();render();toTop()}
  else if(d.start){closeL();start(d.start)}
  else if(d.swap!==undefined){S.cin=+d.swap;S.cdir=-1;flipRec();swap(+d.swap)}
@@ -984,6 +1088,8 @@ document.addEventListener('click',e=>{
  else if(d.wstart){closeL();start(d.wstart)}
  else if(d.wprev){ideaDetail(d.wprev,'lib')}
  else if(d.plan){plannerSheet(d.plan)}
+ else if(d.badge!==undefined)badgeSheet(+d.badge);
+ else if(d.gv!==undefined)openViewer(S.gal||[],+d.gv);
  else if(d.cat){S.cat=d.cat;S.pair=[];S.anim='f';render();toTop()}
  else if(d.env){S.env=d.env;S.pair=[];S.anim='cards';render()}
  else if(d.done)entryForm({id:d.done});
@@ -993,7 +1099,7 @@ document.addEventListener('click',e=>{
  else if(d.day)dayList(d.day);
  else if(d.editentry)entryForm({uid:d.editentry});
  else if(d.delentry){const en=D.entries.find(k=>k.uid===d.delentry);confirmBox('Smazat zápis?',`Zápis „${esc(en.idea.n)}“ z ${fd(en.date)} i jeho fotky zmizí. Výprava se vrátí mezi nápady.`,'Smazat',async()=>{for(const p of en.photos)await DB.del('photos',p);gone('e:'+en.uid);D.entries=D.entries.filter(k=>k!==en);await save();render();toast('Zápis smazán')},true)}
- else if(d.view){photoUrl(d.view).then(u=>{const v=document.createElement('div');v.className='viewer';v.innerHTML=`<img alt="" src="${u}">`;v.onclick=()=>v.remove();document.body.appendChild(v)})}
+ else if(d.view){const en=D.entries.find(k=>k.photos.includes(d.view));const l=en?en.photos.map(p=>({p,e:en})):[{p:d.view}];openViewer(l,Math.max(0,l.findIndex(o=>o.p===d.view)),true)}
  else if(d.cedit)customForm(d.cedit);
  else if(d.cdel){const c=D.custom.find(k=>k.id===d.cdel);confirmBox('Smazat nápad?',`„${esc(c.n)}“ zmizí z nabídky. Zápisy v deníku zůstanou.`,'Smazat',()=>{gone('c:'+c.id);D.active.filter(a=>a.id===c.id).forEach(k=>gone('a:'+k.id+':'+k.start));D.custom=D.custom.filter(k=>k!==c);D.active=D.active.filter(a=>a.id!==c.id);save();reindex();render();toast('Nápad smazán')},true)}
 
@@ -1006,6 +1112,7 @@ document.addEventListener('click',e=>{
   else if(a==='dview'){S.dview=t.dataset.v;S.anim='cards';render()}
   else if(a==='nofilter'){S.env='all';S.free=false;S.pair=[];S.anim='cards';render()}
   else if(a==='shuffle'){S.pair=[];S.anim='cards';render()}else if(a==='close')closeL();
+  else if(a==='protoceleb'){celebrate(25,[BADGES[+t.dataset.i][1]],null)}
   else if(a==='home'){S.cat=null;S.lib=false;S.pair=[];S.anim='b';render();toTop()}
   else if(a==='lib'){S.lib=true;S.anim='f';render();toTop()}
   else if(a==='wheel')openWheel('cat');else if(a==='wheelhome')openWheel('home');
@@ -1027,10 +1134,22 @@ function seedProto(){
  D.onboarded=1;
 }
 
+/* ukázkové fotky prototypu: vykreslené ilustrace místo skutečných fotek */
+async function protoPhotos(){
+ const plan=[[0,3],[1,2],[3,1],[5,2],[6,4],[7,1]];let k=0;
+ for(const [ix,n] of plan){const e=D.entries[ix];if(!e)continue;
+  for(let j=0;j<n;j++){const tall=(k++)%3===1,w=tall?600:800,h=tall?800:600;
+   const svg=scene(e.idea.sc).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `);
+   const img=new Image();await new Promise(r=>{img.onload=r;img.onerror=r;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(img,0,0,w,h);
+   g.fillStyle=['rgba(255,190,120,.10)','rgba(120,170,255,.08)','rgba(0,0,0,0)','rgba(255,120,160,.08)'][(ix+j)%4];g.fillRect(0,0,w,h);
+   const rg=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=rg;g.fillRect(0,0,w,h);
+   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));const id='pp'+ix+'_'+j;await DB.put('photos',id,b);e.photos.push(id)}}
+}
 /* ---------- start ---------- */
 (async()=>{
  if(window.PROTO){const M={kv:new Map(),photos:new Map()};Object.assign(DB,{open:async()=>{},get:async(st,k)=>M[st].get(k),put:async(st,k,v)=>{M[st].set(k,v)},del:async(st,k)=>{M[st].delete(k)},keys:async st=>[...M[st].keys()],clear:async st=>{M[st].clear()}})}
- try{await DB.open();const s=await DB.get('kv','state');if(s)D={...blank(),...s};else if(window.PROTO)seedProto();else await save()}
+ try{await DB.open();const s=await DB.get('kv','state');if(s)D={...blank(),...s};else if(window.PROTO){seedProto();setTimeout(()=>protoPhotos().then(()=>{if(S.tab==='denik')render()}).catch(()=>{}),300)}else await save()}
  catch(err){document.getElementById('app').innerHTML=`<div class="empty" style="margin-top:40px"><b>Úložiště není dostupné</b>${esc(err.message)}. Zkuste aplikaci otevřít mimo anonymní režim.</div>`;return}
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
  if(CLOUD_ON){CLOUD.s=await DB.get('kv','session').catch(()=>null)||null;
@@ -1040,7 +1159,7 @@ function seedProto(){
  setInterval(applyTheme,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyTheme();if(S.tab==='vypravy'&&!S.cat&&!S.lib)render()}});
  if(CLOUD_ON){if(CLOUD.s)cloudSync();else showGate()}
  if(!D.onboarded&&!D.entries.length)onboarding(0);else if(!D.onboarded){D.onboarded=1;save()}
- if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(watchUpdates).catch(()=>{});
+ if(!window.PROTO&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(watchUpdates).catch(()=>{});
 })();
 })();
 /* odezva na stisk: jen když prst chvilku stojí, ne při posouvání (iOS jinak drží :active i během scrollu) */

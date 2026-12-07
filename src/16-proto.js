@@ -9,3 +9,15 @@ function seedProto(){
  D.onboarded=1;
 }
 
+/* ukázkové fotky prototypu: vykreslené ilustrace místo skutečných fotek */
+async function protoPhotos(){
+ const plan=[[0,3],[1,2],[3,1],[5,2],[6,4],[7,1]];let k=0;
+ for(const [ix,n] of plan){const e=D.entries[ix];if(!e)continue;
+  for(let j=0;j<n;j++){const tall=(k++)%3===1,w=tall?600:800,h=tall?800:600;
+   const svg=scene(e.idea.sc).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `);
+   const img=new Image();await new Promise(r=>{img.onload=r;img.onerror=r;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(img,0,0,w,h);
+   g.fillStyle=['rgba(255,190,120,.10)','rgba(120,170,255,.08)','rgba(0,0,0,0)','rgba(255,120,160,.08)'][(ix+j)%4];g.fillRect(0,0,w,h);
+   const rg=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=rg;g.fillRect(0,0,w,h);
+   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));const id='pp'+ix+'_'+j;await DB.put('photos',id,b);e.photos.push(id)}}
+}

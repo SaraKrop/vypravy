@@ -201,14 +201,7 @@ function plannerSheet(id){
 /* oslavy */
 function points(){return E().reduce((s,x)=>s+(PTS[x.idea.c]||0)+(x.quest?5:0),0)}
 function progress(){const p=points();let li=0;LVL.forEach((l,i)=>{if(p>=l[0])li=i});return {li,badges:BADGES.filter(b=>b[3](E())).map(b=>b[1])}}
-function celebrate(pts,badges,level){
- const leaves=Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*.18}s;animation-duration:${2.4+(i%5)*.35}s;background:${['#2e5c3f','#c99a3e','#4a7a52','#a8483b'][i%4]}"></i>`).join('');
- const bs=badges.map(n=>BADGES.find(b=>b[1]===n));
- layer(`<div class="party">${leaves}</div><div class="small celeb">${level?`<div class="lvlup">Nová úroveň</div><h2>${esc(level)}</h2>`:`<h2>${bs.length>1?'Nové odznaky!':'Nový odznak!'}</h2>`}
- ${bs.length?`<div class="badges" style="justify-content:center">${bs.map(b=>`<div class="badge"><div class="b pop">${ic(b[0])}</div>${b[1]}<small>${b[2]}</small></div>`).join('')}</div>`:''}
- <p class="muted" style="text-align:center">+${pts} ${plural(pts,'bod','body','bodů')} za výpravu. Jen tak dál!</p>
- <div class="center" style="margin-top:14px"><button class="btn g" data-a="close">Paráda</button><button class="btn ghost" data-a="showach">Úspěchy</button></div></div>`);
-}
+/* celebrate() je v 09e-odznaky.js */
 
 /* úvodní průvodce */
 const ONB=[['compass','Vyberte délku','Hodinka, večer doma, půl dne, celý den nebo víkend. Aplikace vám ukáže dva nápady a vy si spolu vyberete. Když se nelíbí, dejte „Jiný“.','picnic'],
