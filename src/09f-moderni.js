@@ -12,7 +12,7 @@ function vHomeM(){
  ${loc()==='cz'?'<p class="locnote">Po celém Česku nabízíme jen celodenní a víkendové výpravy. Na hodinku se přes republiku nejezdí.</p>':''}
  <div class="mlab2">Na jak dlouho</div>
  <div class="tiles mtiles">${Object.entries(CATS).map(([k,c])=>{const n=countCat(k);const off=k==='n'?!showNoc():loc()==='cz'&&!['d','w'].includes(k);if(off)return '';return `<button class="tile t-${k}" data-cat="${k}"><div class="th">${scene(c[2])}</div><div><b>${c[0]}</b><span>${c[1]} · ${n}</span></div></button>`}).join('')}</div></section>
- <div class="mmore"><button data-a="wheelhome">${ic('refresh')}<span>Kolo štěstí</span></button><button data-a="lib">${ic('search')}<span>Všechny nápady</span></button></div>`}
+ <div class="mmore"><button data-a="wheelhome">${ic('refresh')}<span>Kolo štěstí</span></button><button data-a="lib">${ic('search')}<span>Všechny nápady</span></button></div>${window.PROTO?`<div class="protoseason"><span>Jen v prototypu – roční období v hlavičce:</span>${[['j','Jaro'],['l','Léto'],['p','Podzim'],['z','Zima']].map(([k,l])=>`<button data-a="season" data-s="${k}" class="${heroSeason()===k?'on':''}">${l}</button>`).join('')}</div>`:''}`}
 function heroM(n){
  return `<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'společná výprava','společné výpravy','společných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}</small></div></div>
- <p class="mhi">${greet()}, kam vyrazíme?</p><div id="tipc" class="tipc"></div></div>${heroDeco()}${FOREST}`}
+ <p class="mhi">${greet()}, kam vyrazíme?</p><div id="tipc" class="tipc"></div></div>${FOREST}${heroDeco()}`}

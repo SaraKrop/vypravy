@@ -910,6 +910,27 @@ button.badge{position:relative}
 .medal .mq0{fill:#d9e2d8}.medal .mq1{fill:#c7d3c6}.medal .mq2{fill:#7f9283}
 :root[data-theme=night] .medal .mq0{fill:#2a3f34}:root[data-theme=night] .medal .mq1{fill:#33493d}:root[data-theme=night] .medal .mq2{fill:#7d9584}
 .medal.lock .mart{filter:none!important;opacity:1!important}
+
+/* roční období v hlavičce */
+.hero.mod .hdeco{z-index:1}.hero.mod .hin{z-index:2}
+.hdeco .fw{position:absolute;bottom:-2px;width:calc(var(--h)*.5);height:var(--h);transform-origin:50% 100%;animation:fgrow 1.2s var(--spring) both,fsway 3.4s ease-in-out infinite alternate}
+.hdeco .fw svg{width:100%;height:100%;display:block}
+@keyframes fgrow{from{transform:scaleY(0)}}
+@keyframes fsway{from{rotate:-6deg}to{rotate:6deg}}
+.hdeco .pt{position:absolute;top:-8px;width:7px;height:5px;border-radius:60% 0 60% 0;opacity:.85;animation:hleaf linear infinite}
+.hdeco .fz{position:absolute;left:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8);opacity:.75;animation:hwind linear infinite}
+@keyframes hwind{0%{transform:translate(0,0)}25%{transform:translate(28vw,-14px)}50%{transform:translate(56vw,8px)}75%{transform:translate(84vw,-10px)}100%{transform:translate(calc(100vw + 30px),4px)}}
+.hdeco .wd{position:absolute;left:-40%;width:34%;height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:hgust linear infinite}
+@keyframes hgust{from{transform:translateX(0)}to{transform:translateX(420%)}}
+.hdeco .ss{position:absolute;width:70px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);transform:rotate(-28deg);opacity:0;animation:hshoot 8s ease-in infinite}
+@keyframes hshoot{0%,82%{opacity:0;translate:0 0}86%{opacity:1}100%{opacity:0;translate:140px 74px}}
+.protoseason{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:22px;padding:10px 12px;border:1.5px dashed var(--line);border-radius:16px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.protoseason span{flex-basis:100%}
+.protoseason button{padding:7px 12px;border-radius:999px;background:var(--soft);font-weight:800;font-size:13px;color:var(--ink)}
+.protoseason button.on{background:var(--g2);color:#fff}
+@media(prefers-reduced-motion:reduce){.hdeco .fw{animation:none}}
+
+@media(min-width:640px){.mcard{display:flex;align-items:stretch}.mcard .mimg{width:44%;max-width:300px;height:auto;min-height:138px;flex:none}.mcard .mtxt{align-self:center;padding:16px 48px 16px 18px}.mcard .mgo{top:50%;bottom:auto;transform:translateY(-50%)}}
 </style>
 </head>
 <body>
