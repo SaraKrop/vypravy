@@ -959,15 +959,21 @@ button.badge{position:relative}
 .hero.mod.sub .mtitle{margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--heroInk)}
 .hero.mod.sub+.app,.hero.mod.sub~#app{padding-top:18px}
 .hero.mod.sub .forest{height:30px!important}
+
+/* 2.5.2: splněný / nesplněný side quest v zápisu */
+.quest.qok{border-left-color:#2e8b57}.quest.qok svg{color:#2e8b57}
+.quest.qno{border-left-color:var(--line)}.quest.qno svg{color:var(--mut)}.quest.qno b{color:var(--mut)}
+:root[data-theme=night] .quest.qok svg,:root[data-theme=night] .quest.qok{border-left-color:#5cc08a;color:inherit}:root[data-theme=night] .quest.qok svg{color:#5cc08a}
+.sheet.noc .quest.qok svg{color:#2e8b57}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=30"></script>
-<script src="ideas.js?v=30"></script>
+<script src="scenes.js?v=31"></script>
+<script src="ideas.js?v=31"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=30"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>

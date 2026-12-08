@@ -60,6 +60,7 @@ function entryForm(opts){
  <div class="ct"><label class="fl" for="dt">Datum</label><input type="date" id="dt" value="${ex?ex.date:today()}">
  <label class="fl">Hodnocení</label><div class="stars" id="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" class="${n<=st?'on':''}" aria-label="${n} z 5">★</button>`).join('')}</div>
  ${x.q?`<label class="check"><input type="checkbox" id="qd" ${!ex||ex.quest?'checked':''}><span>Side quest splněn<br><span class="muted" style="font-weight:600">${esc(x.q)}</span></span></label>`:''}
+ <label class="check"><input type="checkbox" id="yd" ${(ex?eYum(ex):x.yum)?'checked':''}><span>Ňaminka byla<br><span class="muted" style="font-weight:600">Dobré jídlo, kafe nebo zákusek</span></span></label>
  <label class="fl" for="pl">Kde to bylo</label><div class="plrow"><input type="text" id="pl" value="${esc(ex?ePlace(ex):(x.place||''))}" placeholder="Třeba Lipno, chata u lesa" enterkeyhint="search"><button type="button" class="btn ghost sm" id="plq">${ic('search')}Najít</button></div><div class="plres" id="plres"></div>
  <div class="lmap" id="lmap"></div><div class="lmrow"><span class="muted" id="lmh"></span><button type="button" class="btn ghost sm" id="lmx">Bez místa</button></div>
  <label class="fl">Fotky</label><div class="photos" id="phs"></div>
@@ -92,12 +93,12 @@ function entryForm(opts){
  plq.onclick=findPlace;plin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}});
  const sb=document.getElementById('stars');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s<=st))};
  document.getElementById('save').onclick=async()=>{
-  const qd=document.getElementById('qd');const q=qd?qd.checked:false;const date=document.getElementById('dt').value||today();const note=document.getElementById('nt').value.trim();
+  const qd=document.getElementById('qd');const q=qd?qd.checked:false;const yum=document.getElementById('yd').checked?1:0;const date=document.getElementById('dt').value||today();const note=document.getElementById('nt').value.trim();
   const plc=document.getElementById('pl').value.trim();const L2=loc?{lat:loc.lat,lon:loc.lon,place:plc}:{none:1,place:plc};
   closeHook=null;
-  if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:st,note,quest:q,photos,loc:L2,mt:now()});await save();closeL();render();toast('Zápis upraven');return}
+  if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:st,note,quest:q,yum,photos,loc:L2,mt:now()});await save();closeL();render();toast('Zápis upraven');return}
   const before=progress();
-  const id=String(opts.id);D.entries.push({uid:uid(),id,date,stars:st,note,quest:q,photos,idea:x,loc:L2,mt:now()});D.active.filter(k=>String(k.id)===id).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==id);D.tried=D.tried.filter(k=>k!==id);await save();
+  const id=String(opts.id);D.entries.push({uid:uid(),id,date,stars:st,note,quest:q,yum,photos,idea:x,loc:L2,mt:now()});D.active.filter(k=>String(k.id)===id).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==id);D.tried=D.tried.filter(k=>k!==id);await save();
   closeL();S.tab='denik';S.cat=null;S.lib=false;S.pair=[];S.month=[pd(date).getFullYear(),pd(date).getMonth()];render();toTop();
   buzz([15,70,25]);const pts=(PTS[x.c]||0)+(q?5:0);const after=progress();const nb=after.badges.filter(b=>!before.badges.includes(b));
   if(nb.length||after.li>before.li)celebrate(pts,nb,after.li>before.li?LVL[after.li][1]:null);else toast(`+${pts} ${plural(pts,'bod','body','bodů')}, výprava je v deníku`)};
@@ -218,7 +219,7 @@ async function entryDetail(u){
  layer(`<div class="hd">${scene(x.sc)}<div class="cap"><h2>${esc(x.n)}</h2><div>${fd(e.date)} · ${CATS[x.c]?CATS[x.c][0]:''}</div></div><button class="x" data-a="close" aria-label="Zavřít">×</button></div>
  <div class="ct"><div style="font-size:30px;letter-spacing:2px;margin-top:10px"><span class="gold">${'★'.repeat(e.stars||0)}</span><span style="color:var(--line)">${'★'.repeat(5-(e.stars||0))}</span></div>
  ${e.note?`<p style="font-size:18px;font-weight:700;margin:8px 0 0;white-space:pre-wrap">„${esc(e.note)}“</p>`:'<p class="muted">Bez poznámky.</p>'}
- ${x.q?`<div class="quest">${ic('star')}<div><b>Side quest ${e.quest?'splněn':'nesplněn'}</b>${esc(x.q)}</div></div>`:''}
+ ${x.q?`<div class="quest ${e.quest?'qok':'qno'}">${ic(e.quest?'check':'xmark')}<div><b>Side quest ${e.quest?'splněn':'nesplněn'}</b>${esc(x.q)}</div></div>`:''}
  <h3>Fotky</h3>${e.photos.length?`<div class="photos">${e.photos.map(p=>`<button class="ph" data-view="${p}"><img alt="" data-ph="${p}"></button>`).join('')}</div>`:'<p class="muted">Žádné fotky.</p>'}
  ${(()=>{const l=eLoc(e),pl=ePlace(e);if(!pl&&!l)return '';const u={n:x.n,place:pl,lat:l?l.lat:null,lon:l?l.lon:null};return `<p style="margin-top:16px"><a class="maplink" href="${mapsUrl(u)}" target="_blank" rel="noopener">${esc(pl||'Místo na mapě')} · v mapách</a></p>`})()}
  <div class="eacts"><button class="btn ghost" data-editentry="${e.uid}">${ic('edit')} Upravit</button><button class="btn warn" data-delentry="${e.uid}">${ic('trash')} Smazat</button></div></div>`)}

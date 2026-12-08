@@ -38,7 +38,7 @@ function vCat(){
 ${cards.length?`<p class="hint">Ťukněte na kartu pro detail · „Jiný“ nebo smetení stranou ji vymění</p>`:''}
 ${cards.length?`<div class="center"><button class="btn ghost" data-a="shuffle">${ic('shuffle')} Zamíchat</button><button class="btn ghost" data-a="wheel">${ic('wheel')} Kolo štěstí</button></div>`:''}`}
 
-const entryList=arr=>arr.map(e=>`<button class="entry" data-entry="${e.uid}"><div class="th">${scene(e.idea.sc)}</div><div><b>${esc(e.idea.n)}</b><span>${fd(e.date)}${e.quest?' · quest splněn':''}${e.photos.length?` · ${e.photos.length} ${plural(e.photos.length,'fotka','fotky','fotek')}`:''}</span></div><span class="st">${'★'.repeat(e.stars||0)}</span></button>`).join('');
+const entryList=arr=>arr.map(e=>`<button class="entry" data-entry="${e.uid}"><div class="th">${scene(e.idea.sc)}</div><div><b>${esc(e.idea.n)}</b><span>${fd(e.date)}${e.idea.q?(e.quest?' · quest splněn':' · quest nesplněn'):''}${e.photos.length?` · ${e.photos.length} ${plural(e.photos.length,'fotka','fotky','fotek')}`:''}</span></div><span class="st">${'★'.repeat(e.stars||0)}</span></button>`).join('');
 function vDenik(){
  if(!S.month){const n=new Date();S.month=[n.getFullYear(),n.getMonth()]}
  const [y,m]=S.month,first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),off=(first.getDay()+6)%7;
@@ -73,7 +73,9 @@ function drawMap(){
 
 /* úspěchy */
 const E=()=>D.entries;const sc=x=>x.idea.sc;
-const yums=e=>e.filter(x=>x.idea.yum).length;
+/* ňaminka: u zápisu se dá zaškrtnout („Ňaminka byla“); starší zápisy bez volby berou hodnotu z nápadu */
+const eYum=x=>x.yum!==undefined?!!x.yum:!!x.idea.yum;
+const yums=e=>e.filter(eYum).length;
 const inM=(e,a)=>e.some(x=>a.includes(+x.date.slice(5,7)));
 const hasTag=(e,t)=>e.some(x=>(x.idea.tags||[]).includes(t));
 function streak(){const base=pd('2024-01-01');const wk=d=>Math.floor(Math.round((pd(d)-base)/864e5)/7); /* přes dny, ať letní čas neposune pondělí do minulého týdne */const set=new Set(E().map(e=>wk(e.date)));let w=wk(today());if(!set.has(w))w--;let n=0;while(set.has(w)){n++;w--}return n}
