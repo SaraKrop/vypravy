@@ -3,8 +3,8 @@ function vHomeM(){
  const act=D.active.map(a=>({a,x:byId(a.id)||a.idea})).filter(o=>o.x).sort((p,q)=>(p.a.plan||'9999').localeCompare(q.a.plan||'9999'));
  const card=({a,x},ix)=>{const days=Math.max(0,Math.round((pd(today())-pd(a.start))/864e5));
   const when=a.plan?`${relDay(a.plan)}${a.time?' v '+a.time:''}`:`Probíhá ${days===0?'od dneška':days===1?'od včera':days+' '+plural(days,'den','dny','dní')}`;
-  return `<button class="mcard" data-act="${esc(a.id)}"><div class="mimg">${sceneOf(x)}<span class="mtag">${CATS[x.c][0]}</span>${act.length>1?`<span class="mnum">${ix+1}/${act.length}</span>`:''}</div>
-  <div class="mtxt"><b>${esc(x.n)}</b><div class="mmeta"><span>${ic(a.plan?'calendar':'clock')}${when}</span>${x.q?`<span class="mq">${ic('star')}Side quest</span>`:''}</div></div><span class="mgo">›</span></button>`};
+  return `<button class="mcard" data-act="${esc(a.id)}"><div class="mimg c-${x.c}">${sceneCard(x)}</div>
+  <div class="mtxt"><small class="mcat">${CATS[x.c][0]}${act.length>1?` · ${ix+1} z ${act.length}`:''}</small><b>${esc(x.n)}</b><div class="mmeta"><span>${ic(a.plan?'calendar':'clock')}${when}</span>${x.q?`<span class="mq">${ic('star')}Side quest</span>`:''}</div></div><span class="mgo">›</span></button>`};
  return `${act.length?`<div class="mlab">Právě plníte</div><div class="mstack">${act.map(card).join('')}</div>`:''}
  <section class="mnew"><h2>Nová výprava</h2>
  <div class="mlab2">Odkud vyrážíte</div>

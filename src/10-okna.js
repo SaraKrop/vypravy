@@ -44,7 +44,7 @@ function ideaDetail(id,from){
 }
 
 function start(id){
- if(D.active.length>=3){layer(`<div class="small"><h2>Máte rozběhnuté 3 výpravy</h2><p class="muted">Najednou můžou být rozpracované nejvýš tři. Než začnete novou, nějakou dokončete nebo vzdejte.</p>${D.active.map(a=>{const x=byId(a.id)||a.idea;return `<div class="arow" style="margin-top:8px"><div class="th">${sceneOf(x)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]}</span></div><button class="btn warn sm" style="margin-left:auto" data-giveup="${esc(a.id)}">Vzdát</button></div>`}).join('')}<div class="center" style="margin-top:18px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`);return}
+ if(D.active.length>=3){layer(`<div class="small"><h2>Máte rozběhnuté 3 výpravy</h2><p class="muted">Najednou můžou být rozpracované nejvýš tři. Než začnete novou, nějakou dokončete nebo vzdejte.</p>${D.active.map(a=>{const x=byId(a.id)||a.idea;return `<div class="arow" style="margin-top:8px"><div class="th">${sceneSq(x)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]}</span></div><button class="btn warn sm" style="margin-left:auto" data-giveup="${esc(a.id)}">Vzdát</button></div>`}).join('')}<div class="center" style="margin-top:18px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`);return}
  const x=byId(id);D.active.push({id:String(id),start:today(),plan:'',mt:now(),idea:{...snap(x),d:x.d}});save();S.pair=S.pair.filter(k=>k!==String(id));render();S.qpop=1;ideaDetail(id);S.qpop=0;buzz([12,60,18]);toast('Výprava začala, side quest je odemčený')}
 
 function giveUp(id){const a=D.active.find(k=>String(k.id)===String(id));const x=byId(id)||(a&&a.idea);
@@ -155,7 +155,7 @@ function spinFree(v){
   const s2=at();if(s2!==seg){seg=s2;if(navigator.vibrate)try{navigator.vibrate(4)}catch(_){}}
   if(Math.abs(v)>.006)requestAnimationFrame(step);else done()};
  const done=()=>{W.spinning=false;const x=W.items[at()];hint.textContent='Chcete jiný? Roztočte kolo znovu';
-  document.getElementById('wres').innerHTML=`<div class="arow"><div class="th">${sceneOf(x)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${esc(kmLabel(x))}</span></div></div>`;
+  document.getElementById('wres').innerHTML=`<div class="arow"><div class="th">${sceneSq(x)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${esc(kmLabel(x))}</span></div></div>`;
   document.getElementById('wbtns').innerHTML=`<button class="btn g" data-wstart="${esc(x.id)}">${ic('compass')} Jdeme do toho</button><button class="btn ghost" data-wprev="${esc(x.id)}">Detail</button>`};
  requestAnimationFrame(step)}
 
@@ -252,7 +252,7 @@ function customForm(editId){
   const o={id:ex?ex.id:'own_'+uid(),own:1,mt:now(),c:v('cc'),sc:scn,n,d:v('cd'),p:+v('cp'),e:+v('ce'),km:v('ck'),kmv:0,area:v('ca'),o:+v('co'),steps:v('cs').split('\n').map(s=>s.trim()).filter(Boolean),place:v('cpl'),bring:[],q:v('cq'),yum:document.getElementById('cy').checked?1:0,tags:document.getElementById('cy').checked?['jidlo']:[]};
   if(ex)Object.assign(ex,o);else D.custom.push(o);save();reindex();closeL();render();toast(ex?'Nápad upraven':'Nápad přidán mezi ostatní')};
 }
-function customList(){layer(`<div class="small"><h2>Naše vlastní nápady</h2>${D.custom.map(c=>`<div class="arow" style="margin-top:8px"><div class="th">${sceneOf(c)}</div><div><b>${esc(c.n)}</b><span>${CATS[c.c][0]}</span></div><div style="margin-left:auto;display:flex;gap:6px;flex:none"><button class="btn ghost sm ib" data-cedit="${c.id}" aria-label="Upravit">${ic('edit')}</button><button class="btn warn sm ib" data-cdel="${c.id}" aria-label="Smazat">${ic('trash')}</button></div></div>`).join('')}<div class="center" style="margin-top:18px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`)}
+function customList(){layer(`<div class="small"><h2>Naše vlastní nápady</h2>${D.custom.map(c=>`<div class="arow" style="margin-top:8px"><div class="th">${sceneSq(c)}</div><div><b>${esc(c.n)}</b><span>${CATS[c.c][0]}</span></div><div style="margin-left:auto;display:flex;gap:6px;flex:none"><button class="btn ghost sm ib" data-cedit="${c.id}" aria-label="Upravit">${ic('edit')}</button><button class="btn warn sm ib" data-cdel="${c.id}" aria-label="Smazat">${ic('trash')}</button></div></div>`).join('')}<div class="center" style="margin-top:18px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`)}
 
 /* balíčky a záloha */
 const validIdea=x=>x&&x.id&&x.n&&CATS[x.c]&&typeof x.d==='string';

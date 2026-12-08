@@ -996,15 +996,36 @@ svg.sc .ln path{vector-effect:non-scaling-stroke}
 .sheet .hd{background:var(--sbg);justify-content:flex-start!important;aspect-ratio:auto!important;min-height:0!important;height:auto!important;max-height:none!important}
 .sheet .hd>svg.sc{position:relative!important;inset:auto!important;height:clamp(150px,42vw,240px)!important;flex:none}
 .sheet .hd .cap{background:var(--sbg)!important;padding:2px 20px 16px!important}
+
+/* 2.6.1: karta ve výběru – obrázek vyplní celý levý sloupec až dolů, karta nižší (štítky v jednom řádku) */
+@media(min-width:380px) and (max-width:719px){
+ html:not(.narrow) .card{display:block!important;position:relative;padding-left:104px;min-height:150px}
+ html:not(.narrow) .card .top{position:absolute!important;left:0;top:0;bottom:0;width:104px;height:auto!important;min-height:0!important}
+ html:not(.narrow) .card .top svg.sc{position:absolute;inset:0;width:100%;height:100%}
+ html:not(.narrow) .card .tags{flex-wrap:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ html:not(.narrow) .card .tags>*{flex:none}
+}
+
+/* 2.6.1: probíhající výprava stejně jako karta nápadu – obrázek vlevo, text vpravo */
+.mcard{display:block!important;padding-left:112px;min-height:112px}
+.mcard .mimg{position:absolute!important;left:0;top:0;bottom:0;width:112px!important;height:auto!important;max-width:none!important;min-height:0!important;background:var(--sbg)}
+.mcard .mimg svg{position:absolute;inset:0;width:100%;height:100%}
+.mcard .mtxt{padding:14px 40px 14px 16px!important;align-self:auto!important}
+.mcard .mcat{display:block;font-size:12.5px;font-weight:800;color:var(--mut);margin-bottom:2px}
+.mcard .mtxt b{font-size:17px}
+.mcard .mgo{top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;right:14px!important}
+@media(min-width:720px){.mcard{padding-left:150px}.mcard .mimg{width:150px!important}}
+/* malé náhledy: celé pozadí v pastelu */
+.th:has(svg.sc){background:var(--sbg)}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=32"></script>
-<script src="ideas.js?v=32"></script>
+<script src="scenes.js?v=33"></script>
+<script src="ideas.js?v=33"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>
