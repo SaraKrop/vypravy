@@ -965,15 +965,46 @@ button.badge{position:relative}
 .quest.qno{border-left-color:var(--line)}.quest.qno svg{color:var(--mut)}.quest.qno b{color:var(--mut)}
 :root[data-theme=night] .quest.qok svg,:root[data-theme=night] .quest.qok{border-left-color:#5cc08a;color:inherit}:root[data-theme=night] .quest.qok svg{color:#5cc08a}
 .sheet.noc .quest.qok svg{color:#2e8b57}
+/* 2.6: ilustrace ve stylu Linka a sladěná paleta (pastel podle délky výpravy, den i noc) */
+:root{--sbg:#eaf1e6;--sbl:#d2e3cd;--sink:#1d4029;--sacc:#d9a441}
+.c-h,.t-h{--sbg:#e3eef0;--sbl:#c9dfe3}.c-v,.t-v{--sbg:#f4ead6;--sbl:#e9d6ae}.c-p,.t-p{--sbg:#e4efe0;--sbl:#c9e0c3}
+.c-d,.t-d{--sbg:#f3e4dc;--sbl:#e6c9bb}.c-w,.t-w{--sbg:#e7e4f1;--sbl:#d2cce6}.c-n,.t-n{--sbg:#f1e0e3;--sbl:#e3c3ca}
+:root[data-theme=night]{--sbg:#1e3026;--sbl:#2b4535;--sink:#d6e4d1;--sacc:#e0b056}
+:root[data-theme=night] .c-h,:root[data-theme=night] .t-h{--sbg:#1f3236;--sbl:#2c474d}:root[data-theme=night] .c-v,:root[data-theme=night] .t-v{--sbg:#342d20;--sbl:#4a3f29}
+:root[data-theme=night] .c-p,:root[data-theme=night] .t-p{--sbg:#213326;--sbl:#2f4b35}:root[data-theme=night] .c-d,:root[data-theme=night] .t-d{--sbg:#342722;--sbl:#4b362d}
+:root[data-theme=night] .c-w,:root[data-theme=night] .t-w{--sbg:#29283a;--sbl:#3a3850}:root[data-theme=night] .c-n,:root[data-theme=night] .t-n{--sbg:#36222a;--sbl:#4d303a}
+svg.sc .bg{fill:var(--sbg)}svg.sc .bl{fill:var(--sbl)}svg.sc .ac{fill:var(--sacc);opacity:.6}
+svg.sc .ln{fill:none;stroke:var(--sink);stroke-width:1.7px;stroke-linecap:round;stroke-linejoin:round}
+svg.sc .ln path{vector-effect:non-scaling-stroke}
+/* dlaždice délek: jemný pastel, tmavý text */
+.tile{background:var(--sbg)!important;color:var(--ink)!important;filter:none!important;box-shadow:none!important}
+.tile .th::after{display:none!important}
+.tile b{color:var(--ink)!important}.tile span{color:var(--mut)!important}
+.tile .tcount{background:var(--sbl)!important;color:var(--ink)!important}
+:root[data-theme=night] .tile{filter:none!important}
+/* okno nápadu a zápisu: obrázek na pastelu, nadpis tmavě pod ním */
+.sheet .hd .cap{background:linear-gradient(color-mix(in srgb,var(--sbg) 0%,transparent),color-mix(in srgb,var(--sbg) 88%,transparent) 42%,var(--sbg) 75%)!important;color:var(--ink)!important;text-shadow:none!important}
+.sheet .hd h2,.sheet .hd .cap div{color:var(--ink)!important;opacity:1}
+.sheet .hd .cap div{color:var(--mut)!important}
+.sheet .hd .x{background:color-mix(in srgb,var(--sbg) 70%,#fff 30%);color:var(--ink)}
+:root[data-theme=night] .sheet .hd .x{background:rgba(0,0,0,.3);color:#fff}
+
+.card .top[class*="c-"]{background:var(--sbg)}
+.yearcta{background:linear-gradient(120deg,#1d4029 0%,#3f7a52 55%,#c99a3e 100%)!important;box-shadow:0 8px 22px rgba(29,64,41,.25)!important}
+.yearrow .ysp{background:linear-gradient(135deg,#1d4029,#3f7a52 55%,#c99a3e)!important}
+/* okno: obrázek nahoře celý, nadpis pod ním na stejném pastelu */
+.sheet .hd{background:var(--sbg);justify-content:flex-start!important;aspect-ratio:auto!important;min-height:0!important;height:auto!important;max-height:none!important}
+.sheet .hd>svg.sc{position:relative!important;inset:auto!important;height:clamp(150px,42vw,240px)!important;flex:none}
+.sheet .hd .cap{background:var(--sbg)!important;padding:2px 20px 16px!important}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=31"></script>
-<script src="ideas.js?v=31"></script>
+<script src="scenes.js?v=32"></script>
+<script src="ideas.js?v=32"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=31"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@ async function protoPhotos(){
  const plan=[[0,3],[1,2],[3,1],[5,2],[6,4],[7,1]];let k=0;
  for(const [ix,n] of plan){const e=D.entries[ix];if(!e)continue;
   for(let j=0;j<n;j++){const tall=(k++)%3===1,w=tall?600:800,h=tall?800:600;
-   const svg=scene(e.idea.sc).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `);
+   const svg=sceneOf(e.idea).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `).replace('aria-hidden="true">','aria-hidden="true"><style>.bg{fill:#e4efe0}.bl{fill:#c9e0c3}.ln{fill:none;stroke:#1d4029;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ac{fill:#d9a441;opacity:.6}</style>');
    const img=new Image();await new Promise(r=>{img.onload=r;img.onerror=r;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
    const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(img,0,0,w,h);
    g.fillStyle=['rgba(255,190,120,.10)','rgba(120,170,255,.08)','rgba(0,0,0,0)','rgba(255,120,160,.08)'][(ix+j)%4];g.fillRect(0,0,w,h);
