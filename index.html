@@ -937,15 +937,67 @@ button.badge{position:relative}
 @media(min-width:640px){.mcard{display:flex;align-items:stretch}.mcard .mimg{width:44%;max-width:300px;height:auto;min-height:138px;flex:none}.mcard .mtxt{align-self:center;padding:16px 48px 16px 18px}.mcard .mgo{top:50%;bottom:auto;transform:translateY(-50%)}}
 
 .protobadge{position:fixed;z-index:1300;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;background:#d6455d;color:#fff;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+
+/* 2.6: karty v Safari po chvilce nemění výšku – žádná procentní výška obrázku, pevně omezené řádky popisu, animace karet bez zvětšování */
+@media(max-width:719px){
+ .card .top{min-height:0!important;align-self:stretch}
+ .card p{line-height:1.45;max-height:2.9em}
+ .card h4{max-height:2.3em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
+.card p{overflow-wrap:anywhere}
+@keyframes deal{from{opacity:0;transform:translateY(16px)}}
+@keyframes cinR{0%{opacity:0;transform:translateX(70%) rotate(5deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes cinL{0%{opacity:0;transform:translateX(-70%) rotate(-5deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+.card.cin .top>svg{animation:none}
+/* návrh: moderní Deník, Úspěchy a Nastavení (html.m2) */
+.hero.mod.sub{padding-bottom:40px}
+.hero.mod .mtitle{margin:16px 0 0;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--heroInk)}
+html.m2 .app:not(.mod)>h2:first-child{display:none}
+html.m2 .app:not(.mod){padding-top:20px}
+html.m2 .yearrow{border:0;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 22px rgba(20,50,30,.08);border-radius:20px}
+:root[data-theme=night] html.m2 .yearrow,html.m2[data-theme=night] .yearrow{box-shadow:none;background:var(--soft)}
+html.m2 .dseg{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:14px;padding:4px;margin-bottom:16px}
+html.m2 .dseg button{justify-content:center;min-height:42px;border-radius:11px;font-weight:800}
+html.m2 .cal,html.m2 .mgcard,html.m2 .likes,html.m2 .badges{background:var(--card);border:0;border-radius:22px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 22px rgba(20,50,30,.07)}
+html.m2[data-theme=night] .cal,html.m2[data-theme=night] .mgcard,html.m2[data-theme=night] .likes,html.m2[data-theme=night] .badges,html.m2[data-theme=night] .stat{box-shadow:none;background:var(--soft)}
+html.m2 .grid7 .d{border-radius:50%;font-weight:700}
+html.m2 .grid7 .d.today{outline:none;box-shadow:inset 0 0 0 2px var(--gold)}
+html.m2 .split>div:last-child{background:var(--card);border-radius:22px;padding:4px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 22px rgba(20,50,30,.07)}
+html.m2[data-theme=night] .split>div:last-child{box-shadow:none;background:var(--soft)}
+html.m2 .split>div:last-child:has(.empty2){background:none;box-shadow:none;padding:0}
+html.m2 .entry{border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);padding:12px 0}
+html.m2 .entry:last-child{border-bottom:0}
+html.m2 .entry b{font-weight:800}
+html.m2 .lvl{border-radius:24px;box-shadow:0 10px 26px rgba(29,64,41,.22)}
+html.m2 .stats{gap:10px}
+html.m2 .stat{background:var(--card);border:0;border-radius:20px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 22px rgba(20,50,30,.07)}
+html.m2 .stat>svg{width:38px;height:38px;padding:9px;border-radius:12px;background:var(--chipBg);color:var(--chipInk);flex:none}
+html.m2 .stat b{font-weight:800}
+html.m2 .secth b{font-weight:800}
+html.m2 .likes{padding:14px 16px}
+html.m2 .badges{padding:12px 8px}
+html.m2 .bsub{margin:18px 4px 8px;font-size:13px;color:var(--mut)}
+html.m2 .mgrp{margin:0 0 20px}
+html.m2 .mglab{font-size:13px;font-weight:800;color:var(--mut);margin:0 4px 8px}
+html.m2 .mgcard{padding:2px 16px}
+html.m2 .mgcard .setblock{border:0;padding:14px 0}
+html.m2 .mgcard .set{border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);padding:15px 0;font-weight:700}
+html.m2 .mgcard .set:last-child{border-bottom:0}
+html.m2 .mgcard .set svg{color:var(--g)}
+html.m2 .themesw button{border:0;background:var(--soft);font-weight:800}
+html.m2 .themesw button.on{box-shadow:0 0 0 2px var(--acc) inset}
+html.m2 .app>.note{margin:4px 6px}
+
+html.m2 .entry .st{flex:none;white-space:nowrap;margin-left:4px}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=29"></script>
-<script src="ideas.js?v=29"></script>
+<script src="scenes.js?v=30"></script>
+<script src="ideas.js?v=30"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=29"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>
