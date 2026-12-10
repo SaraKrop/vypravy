@@ -1,5 +1,5 @@
 /* ---------- ilustrace nápadů: motiv podle toho, o čem nápad je (aby se obrázky neopakovaly) ---------- */
-const MOTIF=[[/saun/,'sauna'],[/\bvan[aěuo]|koupel|pěna/,'bath'],[/masá[žz]/,'massage'],[/wellness|lázn|termál|vířivk/,'spa'],
+const MOTIF=[[/lesní koupel/,'forest'],[/lyž|sjezdov|bobov|sáňk|sáně|běžk/,'snow'],[/saun/,'sauna'],[/\bvan[aěuo]|koupel|pěna/,'bath'],[/masá[žz]/,'massage'],[/wellness|lázn|termál|vířivk/,'spa'],
  [/kajak|kanoe|kánoi|splouv|raft/,'kayak'],[/lodičk|loďk|lodí|loď\b|šlapadl|parník|přívoz/,'boat'],[/vodopád/,'waterfall'],[/koupal|koupání|koupat|plav|jezer|zatopen/,'swim'],[/rybník|kachn|labut/,'pond'],[/ryb|výlov|udic/,'fish'],
  [/rozhledn|vyhlídk|výhled/,'lookout'],[/hrad|zřícenin/,'castle'],[/zámek|zámk|zámec/,'chateau'],[/jeskyn|štol|podzem/,'cave'],[/skál|skal/,'rocks'],[/šumav|krkonoš|vrchol|hory\b|horách|hor\b/,'mountains'],
  [/vinic|vinař|vinný sklep/,'vineyard'],[/punč|svařák|svařen/,'punch'],[/\bvín|víno|vínem/,'wine'],[/pivo|piva\b|pivem|pivovar|ležák/,'beer'],[/hospod|koktejl|drink|\bbar\b/,'pub'],[/\bčaj/,'tea'],[/káv|kafe|kavár|espresso|cappu|latté/,'cafe'],
@@ -23,5 +23,6 @@ function motifOf(x){if(!x)return 'forest';if(x.own&&x.sc)return x.sc;const k=x.i
 const flipOf=x=>{const s=String((x&&(x.id||x.n))||'');let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return (h&1)===1};
 const sceneOf=x=>scene(motifOf(x),x&&x.c,flipOf(x));
 /* výřezy: karta (celý motiv na šířku sloupce) a malý čtverec (střed motivu) */
-const sceneCard=x=>sceneOf(x).replace('viewBox="0 15 320 150" preserveAspectRatio="xMidYMid slice"','viewBox="70 28 180 136" preserveAspectRatio="xMidYMid meet"');
-const sceneSq=x=>sceneOf(x).replace('viewBox="0 15 320 150"','viewBox="96 38 128 118"');
+const sceneCard=x=>sceneOf(x); /* výřez dělá preserveAspectRatio slice: v úzkém sloupci střed motivu, v široké kartě celá scéna */
+/* malé náhledy bez papírových stínů – lehčí, rychlejší v dlouhých seznamech */
+const sceneSq=x=>sceneOf(x).replace('viewBox="0 15 320 150"','viewBox="96 38 128 118"').replace(/<g class="psh"[^>]*>.*?<\/g>/g,'');

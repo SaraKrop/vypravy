@@ -1018,15 +1018,25 @@ svg.sc .ln path{vector-effect:non-scaling-stroke}
 @media(min-width:720px){.mcard{padding-left:150px}.mcard .mimg{width:150px!important}}
 /* malé náhledy: celé pozadí v pastelu */
 .th:has(svg.sc){background:var(--sbg)}
+/* 2.7: ilustrace Papírový výřez – barvy vrstev podle vzhledu (den/noc) a pastelu délky výpravy */
+:root{--p2:#b9d3b2;--p3:#93b88f;--p4:#6a9a6c;--po:#2e5c3f;--po2:#4f8456;--pdk:#1d4029;--plt:#fbf8f1;--pbr:#a3714a;--pwi:#9b3550;--pwa:#bcd9dd;--pfl:#f6efe0;--pnt:#23402f;--psh:rgba(18,40,26,.16)}
+:root[data-theme=night]{--p2:#2b4532;--p3:#34563d;--p4:#284631;--po:#79a67c;--po2:#5a8a5e;--pdk:#12261a;--plt:#e4ecdf;--pbr:#a87a52;--pwi:#b34b66;--pwa:#2d4c52;--pfl:#26382d;--pnt:#0f2118;--psh:rgba(0,0,0,.38)}
+svg.pp .bg{fill:var(--sbg)}svg.pp .s1{fill:var(--sbl)}svg.pp .s2{fill:var(--p2)}svg.pp .s3{fill:var(--p3)}svg.pp .s4{fill:var(--p4)}
+svg.pp .o{fill:var(--po)}svg.pp .o2{fill:var(--po2)}svg.pp .dk{fill:var(--pdk)}svg.pp .ac{fill:var(--sacc);opacity:1}svg.pp .lt{fill:var(--plt)}
+svg.pp .br{fill:var(--pbr)}svg.pp .wi{fill:var(--pwi)}svg.pp .wa{fill:var(--pwa)}svg.pp .fl{fill:var(--pfl)}svg.pp .nt{fill:var(--pnt)}svg.pp .psh{fill:var(--psh)}
+svg.pp .stl{fill:none;stroke:var(--plt);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+svg.pp .stl.acl{stroke:var(--sacc)}svg.pp .stl.dkl{stroke:var(--pbr)}
+svg.pp .x{display:none}
+:root{--psn:#fbf8f1}:root[data-theme=night]{--psn:#9fb2a6}svg.pp .sn{fill:var(--psn)}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=33"></script>
-<script src="ideas.js?v=33"></script>
+<script src="scenes.js?v=34"></script>
+<script src="ideas.js?v=34"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>

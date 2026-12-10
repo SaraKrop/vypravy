@@ -150,7 +150,7 @@ const tagHtml=x=>`${x.c==='n'&&x.hot?`<span class="tag hot h${x.hot}" title="Pik
 /* krátké zavibrování (Android; iPhone vibraci z webu nepodporuje) */
 const buzz=(p=12)=>{try{if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate(p)}catch(e){}};
 /* ---------- ilustrace nápadů: motiv podle toho, o čem nápad je (aby se obrázky neopakovaly) ---------- */
-const MOTIF=[[/saun/,'sauna'],[/\bvan[aěuo]|koupel|pěna/,'bath'],[/masá[žz]/,'massage'],[/wellness|lázn|termál|vířivk/,'spa'],
+const MOTIF=[[/lesní koupel/,'forest'],[/lyž|sjezdov|bobov|sáňk|sáně|běžk/,'snow'],[/saun/,'sauna'],[/\bvan[aěuo]|koupel|pěna/,'bath'],[/masá[žz]/,'massage'],[/wellness|lázn|termál|vířivk/,'spa'],
  [/kajak|kanoe|kánoi|splouv|raft/,'kayak'],[/lodičk|loďk|lodí|loď\b|šlapadl|parník|přívoz/,'boat'],[/vodopád/,'waterfall'],[/koupal|koupání|koupat|plav|jezer|zatopen/,'swim'],[/rybník|kachn|labut/,'pond'],[/ryb|výlov|udic/,'fish'],
  [/rozhledn|vyhlídk|výhled/,'lookout'],[/hrad|zřícenin/,'castle'],[/zámek|zámk|zámec/,'chateau'],[/jeskyn|štol|podzem/,'cave'],[/skál|skal/,'rocks'],[/šumav|krkonoš|vrchol|hory\b|horách|hor\b/,'mountains'],
  [/vinic|vinař|vinný sklep/,'vineyard'],[/punč|svařák|svařen/,'punch'],[/\bvín|víno|vínem/,'wine'],[/pivo|piva\b|pivem|pivovar|ležák/,'beer'],[/hospod|koktejl|drink|\bbar\b/,'pub'],[/\bčaj/,'tea'],[/káv|kafe|kavár|espresso|cappu|latté/,'cafe'],
@@ -174,8 +174,9 @@ function motifOf(x){if(!x)return 'forest';if(x.own&&x.sc)return x.sc;const k=x.i
 const flipOf=x=>{const s=String((x&&(x.id||x.n))||'');let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return (h&1)===1};
 const sceneOf=x=>scene(motifOf(x),x&&x.c,flipOf(x));
 /* výřezy: karta (celý motiv na šířku sloupce) a malý čtverec (střed motivu) */
-const sceneCard=x=>sceneOf(x).replace('viewBox="0 15 320 150" preserveAspectRatio="xMidYMid slice"','viewBox="70 28 180 136" preserveAspectRatio="xMidYMid meet"');
-const sceneSq=x=>sceneOf(x).replace('viewBox="0 15 320 150"','viewBox="96 38 128 118"');
+const sceneCard=x=>sceneOf(x); /* výřez dělá preserveAspectRatio slice: v úzkém sloupci střed motivu, v široké kartě celá scéna */
+/* malé náhledy bez papírových stínů – lehčí, rychlejší v dlouhých seznamech */
+const sceneSq=x=>sceneOf(x).replace('viewBox="0 15 320 150"','viewBox="96 38 128 118"').replace(/<g class="psh"[^>]*>.*?<\/g>/g,'');
 /* ---------- foto ---------- */
 const urlCache={};
 async function photoUrl(id){if(urlCache[id])return urlCache[id];const b=await DB.get('photos',id);if(!b)return '';return urlCache[id]=URL.createObjectURL(b)}
@@ -1094,7 +1095,7 @@ function render(){
   const ttl=S.tab==='vypravy'?(S.lib?'Knihovna nápadů':CATS[S.cat][0]):{denik:'Náš deník',mapa:'Kde všude jsme byli',uspechy:'Naše úspěchy',nast:'Nastavení'}[S.tab]||'';
   hero.className='hero mod sub';hero.innerHTML=`<div class="hin"><h1 class="mtitle">${esc(ttl)}</h1></div>${FOREST}${heroDeco()}`;
   v=v.replace(/<h2>[^<]*<\/h2>/,'')}
- const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' mod':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.6.1</span></footer>`;
+ const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' mod':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.7</span></footer>`;
  const bump=D.active.length>(S.lastBadge??D.active.length);S.lastBadge=D.active.length;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on'+(an==='t'?' pill':''):''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='uspechy'&&anyNewB()?'<i class="ndot" aria-label="Nový odznak"></i>':''}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge${bump?' bump':''}" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
