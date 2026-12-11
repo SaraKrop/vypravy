@@ -1031,15 +1031,20 @@ svg.pp .x{display:none}
 /* 2.7.1: obrázek v dlaždici délky přes celou šířku (bez bočních pruhů) */
 .tile>.th{padding:0!important;margin:0!important;overflow:hidden}
 .tile>.th>svg.sc{display:block;width:100%!important;height:100%!important}
+/* 2.7.2: dlaždice délek jako jedna plocha – v obrázku jen předměty, bez nebe a kopců */
+.mtiles .tile svg.sc .bg,.mtiles .tile svg.sc .psh,.mtiles .tile svg.sc .s1,.mtiles .tile svg.sc .s2,.mtiles .tile svg.sc .s3,.mtiles .tile svg.sc .s4,.mtiles .tile svg.sc .fl,.mtiles .tile svg.sc .nt{display:none}
+.mtiles .tile .th{background:transparent!important}
+.mtiles .tile .th::after{display:none!important}
+.mtiles .tile{border:0!important}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=35"></script>
-<script src="ideas.js?v=35"></script>
+<script src="scenes.js?v=36"></script>
+<script src="ideas.js?v=36"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=35"></script>
+<script src="app.js?v=36"></script>
 </body>
 </html>
