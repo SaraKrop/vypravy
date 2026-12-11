@@ -1028,15 +1028,18 @@ svg.pp .stl{fill:none;stroke:var(--plt);stroke-width:4.5;stroke-linecap:round;st
 svg.pp .stl.acl{stroke:var(--sacc)}svg.pp .stl.dkl{stroke:var(--pbr)}
 svg.pp .x{display:none}
 :root{--psn:#fbf8f1}:root[data-theme=night]{--psn:#9fb2a6}svg.pp .sn{fill:var(--psn)}
+/* 2.7.1: obrázek v dlaždici délky přes celou šířku (bez bočních pruhů) */
+.tile>.th{padding:0!important;margin:0!important;overflow:hidden}
+.tile>.th>svg.sc{display:block;width:100%!important;height:100%!important}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=34"></script>
-<script src="ideas.js?v=34"></script>
+<script src="scenes.js?v=35"></script>
+<script src="ideas.js?v=35"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=34"></script>
+<script src="app.js?v=35"></script>
 </body>
 </html>
