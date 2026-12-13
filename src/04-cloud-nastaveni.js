@@ -10,7 +10,7 @@ const DB={db:null,
  keys(store){return new Promise((res,rej)=>{const r=this.db.transaction(store).objectStore(store).getAllKeys();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
  clear(store){return this.tx(store,'readwrite',s=>{s.clear()})}};
 
-const blank=()=>({v:1,entries:[],active:[],tried:[],custom:[],packs:[],memoKey:'',loc:'pisek',theme:'auto',lastBackup:'',me:'',navpos:'auto',lastSync:'',gone:{},created:today()});
+const blank=()=>({v:1,entries:[],active:[],tried:[],custom:[],packs:[],rewards:[],memoKey:'',loc:'pisek',theme:'auto',lastBackup:'',me:'',navpos:'auto',lastSync:'',gone:{},created:today()});
 let D=blank();
 let SAVEREV=0; /* počítadlo uložení: synchronizace nesmí přepsat úpravu udělanou během ní */
 const save=()=>(SAVEREV++,DB.put('kv','state',D)).then(()=>{if(typeof schedSync==='function')schedSync()}).catch(e=>toast('Uložení se nepovedlo: '+e.message));

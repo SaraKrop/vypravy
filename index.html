@@ -1036,15 +1036,60 @@ svg.pp .x{display:none}
 .mtiles .tile .th{background:transparent!important}
 .mtiles .tile .th::after{display:none!important}
 .mtiles .tile{border:0!important}
+/* 2.8: body, úrovně, truhla s odměnou */
+.tag.ptsb{background:var(--tried-bg);color:var(--tried);gap:4px}.tag.ptsb svg{width:14px;height:14px}
+.qpts{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--tried-bg);color:var(--tried);font-size:12px;font-weight:900;vertical-align:1px;white-space:nowrap}
+.ptsline{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 0;font-size:15px;font-weight:700;color:var(--mut)}.ptsline svg{width:18px;height:18px;color:var(--gold);flex:none}.ptsline b{color:var(--ink)}
+.lvl .lvhint{font-size:13px;font-weight:700;opacity:.8;margin-top:2px}
+.lvl .lvnext{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:12px;background:rgba(255,255,255,.12);border-radius:14px;padding:8px 12px;font-size:14px;font-weight:800}
+.lvl .lvnext .chest{width:40px;height:31px;flex:none}
+.chest{display:block;width:100%;height:100%;overflow:visible}
+.chest .chb{fill:#9a6338}.chest .chd{fill:#6f4424;opacity:.45}.chest .chg{fill:#d9a441}.chest .chl{fill:#b77b48}.chest .chk{fill:#5c381c}.chest .chsh{fill:rgba(0,0,0,.14)}
+.chest .chrays path{fill:#f4d58a}.chest .chglow{fill:#fbe7a8}
+.chest .chrays,.chest .chglow,.chest .chspark{opacity:0}
+.chest .chlid{transform-box:fill-box;transform-origin:0 100%;transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+.chestw{width:200px;height:155px;margin:6px auto 4px}
+.chestw.shake .chest{animation:chwig 2.6s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes chwig{0%,62%,100%{transform:none}66%{transform:rotate(-4deg)}72%{transform:rotate(4deg)}78%{transform:rotate(-3deg)}84%{transform:rotate(2deg)}90%{transform:none}}
+.chestw.open .chlid{transform:translate(-4px,-30px) rotate(-16deg)}
+.chestw.open .chrays{opacity:.6;transition:opacity .6s .25s;animation:chspin 18s linear infinite;transform-origin:110px 92px}
+.chestw.open .chglow{opacity:.85;transition:opacity .5s .2s;animation:chglow 2.4s ease-in-out .8s infinite;transform-box:fill-box;transform-origin:center}
+.chestw.open .chspark{opacity:1;animation:chspark .7s cubic-bezier(.3,1.6,.5,1) .3s both;transform-box:fill-box;transform-origin:center}
+@keyframes chspin{to{transform:rotate(360deg)}}
+@keyframes chglow{50%{transform:scale(1.12);opacity:.6}}
+@keyframes chspark{from{transform:translateY(24px) scale(.3);opacity:0}to{transform:none;opacity:1}}
+.chsheet{position:relative}.chsheet>.party{z-index:0}.chsheet>*{position:relative}
+.rwl{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.rwc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;cursor:pointer;animation:rwin .45s cubic-bezier(.3,1.3,.5,1) both;transition:border-color .2s,transform .2s,box-shadow .2s}
+.rwc.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,164,65,.22)}
+.rwc.chosen{animation:rwpick .6s ease both}
+@keyframes rwin{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes rwpick{40%{transform:scale(1.04)}100%{transform:scale(1)}}
+.rwi{width:52px;height:52px;flex:none;border-radius:14px;overflow:hidden;display:block;background:var(--t-h)}
+.rwi svg{display:block;width:100%;height:100%}
+.rwi.chi{background:var(--tried-bg);padding:7px 5px}
+.rwt{flex:1;min-width:0}.rwt b{display:block;font-size:16px;line-height:1.25}.rwt small{display:block;color:var(--mut);font-size:13px;font-weight:600;line-height:1.3;margin-top:2px}
+.rwp{flex:none;font-size:13px;font-weight:900;color:var(--tried);background:var(--tried-bg);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.rwrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:0;border-radius:18px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.rwrow.used{opacity:.72}.rwrow.chestrow{cursor:pointer;border:2px dashed var(--gold)}
+.rwrow .chv{font-size:24px;color:var(--mut);flex:none}
+.rwst{flex:none;font:inherit;font-size:12px;font-weight:900;border-radius:999px;padding:6px 10px;border:0;white-space:nowrap}
+.rwst.w{background:var(--acc);color:var(--accInk);cursor:pointer}.rwst.d{background:var(--chipBg);color:var(--chipInk)}
+.rwgot{display:flex;align-items:center;gap:12px;text-align:left;background:var(--tried-bg);border-radius:18px;padding:10px 12px;margin-top:10px}
+.rwgot>svg{width:52px;height:52px;border-radius:12px;flex:none}.rwgot small{display:block;color:var(--tried);font-weight:800;font-size:12px}.rwgot b{display:block}
+.lvc .lvwrap{width:170px;height:170px}.lvemb{position:relative;width:116px;height:116px;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both;filter:drop-shadow(0 4px 8px rgba(60,40,0,.25))}
+.lvc h2.lvn{margin:6px 0 2px;font-size:26px}
+@media (prefers-reduced-motion:reduce){.chestw.shake .chest,.chestw.open .chrays,.chestw.open .chglow,.rwc,.rwc.chosen,.lvemb{animation:none!important}.chest .chlid{transition:none}}
+.chsheet .chestw{width:170px;height:128px;margin-top:0}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=36"></script>
-<script src="ideas.js?v=36"></script>
+<script src="scenes.js?v=37"></script>
+<script src="ideas.js?v=37"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=36"></script>
+<script src="app.js?v=37"></script>
 </body>
 </html>

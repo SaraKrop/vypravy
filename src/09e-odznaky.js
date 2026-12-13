@@ -46,16 +46,17 @@ const BADGE_PROG=[e=>[e.length,1],e=>[e.length,5],e=>[e.length,10],e=>[e.length,
  e=>[Math.min(1,cnt(e,x=>sc(x)==='bike')),1],e=>[Math.min(1,tagN(e,'vylov')),1],e=>[inM(e,[3,4,5])?1:0,1],e=>[inM(e,[6,7,8])?1:0,1],e=>[inM(e,[9,10,11])?1:0,1],e=>[inM(e,[12,1,2])?1:0,1],
  e=>[cnt(e,x=>x.quest),5],e=>[cnt(e,x=>x.quest),25],e=>[e.reduce((s,x)=>s+x.photos.length,0),20],e=>[e.reduce((s,x)=>s+(x.idea.kmv||0),0),500],e=>[new Set(e.filter(x=>x.idea.lat).map(x=>x.idea.lat.toFixed(2))).size,10],()=>[streak(),4]];
 let MEDAL_N=0;
+const TIERC={'':['#f7dc8a','#d9a441','#a8741f'],b:['#f3c9a0','#c47a3f','#7e461d'],s:['#ffffff','#c6cfd6','#7d8992'],g:['#fff3b0','#f0b92a','#b57a12']};
 function medal(i,on=true,cls=''){
  const k='m'+(++MEDAL_N),art=!on?`<rect width="100" height="100" class="mq0"/><circle cx="50" cy="50" r="24" class="mq1"/><text x="50" y="63" font-size="38" font-weight="900" text-anchor="middle" class="mq2" font-family="inherit">?</text>`:BADGE_ART[i]?BADGE_ART[i]().replace(/%/g,k):''; /* nezískaný odznak: místo obrázku otazník, podoba se ukáže až po odemčení */
  const dots=Array.from({length:16},(_,j)=>{const a=j*Math.PI/8;return `<circle cx="${(50+44.5*Math.cos(a)).toFixed(1)}" cy="${(50+44.5*Math.sin(a)).toFixed(1)}" r="1.25"/>`}).join('');
- return `<svg class="medal ${on?'':'lock'} ${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dc8a"/><stop offset=".5" stop-color="#d9a441"/><stop offset="1" stop-color="#a8741f"/></linearGradient><clipPath id="c${k}"><circle cx="50" cy="50" r="37"/></clipPath></defs>
+ return `<svg class="medal ${on?'':'lock'} ${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g${k}" x1="0" y1="0" x2="1" y2="1">${(TIERC[BADGE_TIER[i]]||TIERC[""]).map((c,j)=>`<stop offset="${[0,.5,1][j]}" stop-color="${c}"/>`).join("")}</linearGradient><clipPath id="c${k}"><circle cx="50" cy="50" r="37"/></clipPath></defs>
  <circle cx="50" cy="50" r="49" class="mr1" fill="url(#g${k})"/><circle cx="50" cy="50" r="41.5" class="mr2"/><g class="mdots">${dots}</g><g class="mart" clip-path="url(#c${k})">${art}</g><circle cx="50" cy="50" r="37" fill="none" class="mr3"/>${on?'<path class="mshine" d="M22 30A34 34 0 0 1 46 15" fill="none"/>':''}</svg>`}
 const bIdx=n=>BADGES.findIndex(b=>b[1]===n);
 /* kdy jste odznak získali: první zápis, po kterém podmínka platí (u série týdnů se zjistit nedá) */
-function badgeWhen(i){const b=BADGES[i];if(b[1]==='Série')return null;const arr=[...E()].sort((p,q)=>p.date.localeCompare(q.date));const acc=[];for(const x of arr){acc.push(x);if(b[3](acc))return x}return null}
+function badgeWhen(i){const b=BADGES[i];if(/^(Série|Tvůrci)/.test(b[1]))return null;const arr=[...E()].sort((p,q)=>p.date.localeCompare(q.date));const acc=[];for(const x of arr){acc.push(x);if(b[3](acc))return x}return null}
 /* odznak nejblíž k zisku (pro hlavní stránku) */
-function nextBadge(){const e=E();let best=null;BADGES.forEach((b,i)=>{if(b[3](e))return;const [c,t]=BADGE_PROG[i](e);if(t<2||c<=0)return;const r=c/t;if(!best||r>best.r||(r===best.r&&t-c<best.t-best.c))best={i,c,t,r}});return best}
+function nextBadge(){const e=E();let best=null;BADGES.forEach((b,i)=>{if(!badgeShown(i)||b[3](e))return;const [c,t]=BADGE_PROG[i](e);if(t<2||c<=0)return;const r=c/t;if(!best||r>best.r||(r===best.r&&t-c<best.t-best.c))best={i,c,t,r}});return best}
 function badgeSheet(i){
  const b=BADGES[i],e=E(),on=b[3](e),[c,t]=BADGE_PROG[i](e),w=on?badgeWhen(i):null;
  if(on&&markSeen(b[1]))render();
@@ -75,7 +76,7 @@ function celebrate(pts,badges,level){
  show(0)}
 /* nově získané odznaky: štítek „Nový“, dokud ho na tomhle telefonu neotevřete (každý telefon zvlášť, nesrovnává se) */
 let SEEN=null;
-const earnedNames=()=>BADGES.filter(b=>b[3](E())).map(b=>b[1]);
+const earnedNames=()=>BADGES.filter((b,i)=>badgeShown(i)&&b[3](E())).map(b=>b[1]);
 async function seenLoad(){let v=await DB.get('kv','seenB').catch(()=>null);
  if(!Array.isArray(v)){v=earnedNames();if(window.PROTO)v=v.filter(n=>!['Kulturní duo','Podzim'].includes(n));DB.put('kv','seenB',v).catch(()=>{})}
  SEEN=new Set(v)}
@@ -84,5 +85,5 @@ const anyNewB=()=>!!SEEN&&earnedNames().some(n=>!SEEN.has(n));
 function markSeen(n){if(!SEEN||SEEN.has(n))return false;SEEN.add(n);DB.put('kv','seenB',[...SEEN]).catch(()=>{});return true}
 /* mřížka odznaků v Úspěších: nejdřív získané (nové úplně první), pod nimi ty, které vás čekají */
 function badgeGrid(){const e=E(),cell=(b,i,on)=>`<button class="badge ${on?'':'off'}" data-badge="${i}">${on&&isNewB(b[1])?'<em class="bnew">Nový</em>':''}${medal(i,on)}<span class="bn">${b[1]}</span><small>${b[2]}</small></button>`;
- const all=BADGES.map((b,i)=>({b,i,on:b[3](e)})),got=all.filter(o=>o.on).sort((p,q)=>isNewB(q.b[1])-isNewB(p.b[1])),rest=all.filter(o=>!o.on);
+ const all=BADGES.map((b,i)=>({b,i,on:b[3](e)})).filter(o=>badgeShown(o.i)),got=all.filter(o=>o.on).sort((p,q)=>isNewB(q.b[1])-isNewB(p.b[1])),rest=all.filter(o=>!o.on);
  return `${got.length?`<h4 class="bsub">Získané</h4><div class="badges">${got.map(o=>cell(o.b,o.i,true)).join('')}</div>`:''}${rest.length?`<h4 class="bsub">Ještě vás čeká</h4><div class="badges">${rest.map(o=>cell(o.b,o.i,false)).join('')}</div>`:''}`}

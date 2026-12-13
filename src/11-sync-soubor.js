@@ -31,6 +31,8 @@ function mergePlan(inc){
  const seen=new Set();r.active=r.active.filter(x=>{const k=String(x.id);if(seen.has(k))return false;seen.add(k);return true}).slice(0,3);
  r.tried=[...new Set([...(D.tried||[]),...(inc.tried||[])].map(String))].filter(id=>!done.has(id)&&!r.active.some(x=>String(x.id)===id));
  const pk=byKey(D.packs,x=>x.id);r.packs=[...D.packs];for(const x of inc.packs||[])if(!pk.has(x.id)){r.packs.push(x);r.npk=(r.npk||0)+1}
+ /* odměny z truhel: jedna na úroveň, novější výběr nebo „užito“ vyhrává */
+ {const m=new Map();for(const x of [...(D.rewards||[]),...(inc.rewards||[])]){const o=m.get(x.lv);if(!o||(x.mt||0)>(o.mt||0))m.set(x.lv,x)}r.rewards=[...m.values()]}
  return r}
 async function readSync(file){
  let j;try{j=JSON.parse(await file.text());if(j.app!=='vypravy'||!j.state)throw new Error('Tohle není soubor z Výprav')}catch(err){toast('Soubor nejde načíst: '+err.message);return}
@@ -46,7 +48,7 @@ async function readSync(file){
  confirmBox('Sloučit deníky?',`Soubor ${esc(src)} z ${fd(j.date||today())} přinese:</p><ul class="mlist">${lines.map(l=>`<li>${l}</li>`).join('')}</ul><p class="muted">Nic se nezdvojí. Když jste stejnou věc upravili oba, platí novější úprava.`,'Sloučit',async()=>{
   try{for(const k of ph){if(await DB.get('photos',k))continue;const b=await (await fetch(j.photos[k])).blob();await DB.put('photos',k,b)}
    const keep=new Set(r.entries.flatMap(e=>e.photos||[]));for(const e of D.entries)for(const k of e.photos||[])if(!keep.has(k))await DB.del('photos',k);
-   Object.assign(D,{entries:r.entries,active:r.active,tried:r.tried,custom:r.custom,packs:r.packs,gone:r.G,lastSync:today()});await save();reindex();render();
+   Object.assign(D,{entries:r.entries,active:r.active,tried:r.tried,custom:r.custom,packs:r.packs,rewards:r.rewards,gone:r.G,lastSync:today()});await save();reindex();render();
    const o=other();if(r.mine)layer(`<div class="dlg"><h2>Sloučeno</h2><p class="muted">Máte i věci, které ${o?esc(o.n):'druhý telefon'} ještě nemá. Pošlete ${o?esc(o.to):'mu'} teď svůj soubor, ať máte oba totéž.</p><div class="acts"><button class="btn ghost" data-a="close">Později</button><button class="btn g" data-a="sendsync">Poslat ${o?esc(o.to):''}</button></div></div>`);else toast('Sloučeno, máte oba totéž')}
   catch(err){toast('Sloučení se nepovedlo: '+err.message)}})}
 

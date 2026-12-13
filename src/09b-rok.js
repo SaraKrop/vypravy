@@ -31,7 +31,7 @@ function storySlides(y){
   S2.push({c:'s8',h:`<p class="kick">Uložili jste</p><div class="big" data-count="${phAll}">0</div><p class="lead">${plural(phAll,'fotku','fotky','fotek')} na památku.</p>${pick.length?`<div class="coll n${pick.length}">${pick.map(p=>`<img alt="" data-ph="${p}">`).join('')}</div>`:''}`})}
  const notes=pub.filter(e=>e.note&&e.note.length>=8);
  if(notes.length){const e=notes[Math.floor(Math.random()*notes.length)];S2.push({c:'s9',h:`<p class="kick">Jedna vzpomínka za všechny</p><blockquote class="nq">„${esc(e.note.length>220?e.note.slice(0,217)+'…':e.note)}“<cite>${esc(e.idea.n)} · ${fd(e.date)}</cite></blockquote>`})}
- const pts=E2.reduce((s,e)=>s+(PTS[e.idea.c]||0)+(e.quest?5:0),0);const lv=LVL[progress().li][1];
+ const pts=E2.reduce((s,e)=>s+(PTS[e.idea.c]||0)+(e.quest?QPTS:0),0);const lv=LVL[progress().li][1];
  S2.push({c:'s10',h:`<p class="kick">Letos jste získali</p><div class="big" data-count="${pts}">0</div><p class="lead">${plural(pts,'bod','body','bodů')}. Teď jste ${esc(lv)}.</p>${pub.length?`<p class="lead lsm">První výprava roku: ${esc(pub[0].idea.n)} (${fd(pub[0].date)}).${pub.length>1?` Zatím poslední: ${esc(pub[pub.length-1].idea.n)}.`:''}</p>`:''}`});
  S2.push({c:'s11',h:`<p class="kick">A co dál?</p><h2>Na co se těšíte v roce ${y+1}?</h2><p class="lead">Ať je ještě víc výprav, questů a fotek.</p><div class="sbtns"><button class="btn g" data-a="rokdal">${ic('compass')} Vybrat další výpravu</button><button class="btn ghost" data-a="rokzav">Zavřít</button></div>`});
  return S2}

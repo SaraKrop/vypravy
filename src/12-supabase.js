@@ -40,14 +40,14 @@ function schedSync(){if(!CLOUD_ON||!CLOUD.s)return;clearTimeout(CLOUD.t);CLOUD.t
 async function cloudSync(manual){
  if(!CLOUD_ON||!CLOUD.s||!CLOUD.s.couple)return;
  if(CLOUD.busy){CLOUD.pend=true;return}
- CLOUD.busy=true;const rev0=SAVEREV;const before=canon([D.entries,D.active,D.custom,D.tried,D.packs.length]);
+ CLOUD.busy=true;const rev0=SAVEREV;const before=canon([D.entries,D.active,D.custom,D.tried,D.packs.length,D.rewards||[]]);
  try{
   const c=CLOUD.s.couple;
   /* 1) stáhnout, co je v cloudu */
   const rows=await pageRows(c);const remote=new Map(rows.map(r=>[r.kind+'|'+r.id,r]));
-  const inc={entries:[],active:[],custom:[],tried:[],packs:[],gone:{}};
+  const inc={entries:[],active:[],custom:[],tried:[],packs:[],rewards:[],gone:{}};
   for(const r of rows){if(r.deleted){if(PRE[r.kind])inc.gone[PRE[r.kind]+r.id]=Date.parse(r.updated_at)||now();continue}
-   if(r.kind==='entry')inc.entries.push(r.data);else if(r.kind==='active')inc.active.push(r.data);else if(r.kind==='custom')inc.custom.push(r.data);else if(r.kind==='tried')inc.tried.push(r.id);else if(r.kind==='pack')inc.packs.push(r.data)}
+   if(r.kind==='entry')inc.entries.push(r.data);else if(r.kind==='active')inc.active.push(r.data);else if(r.kind==='custom')inc.custom.push(r.data);else if(r.kind==='tried')inc.tried.push(r.id);else if(r.kind==='pack')inc.packs.push(r.data);else if(r.kind==='reward')inc.rewards.push(r.data)}
   /* 2) sloučit s telefonem (nic se nezdvojí, novější úprava vyhrává, smazání se přenáší) */
   const m=mergePlan(inc);
   /* 3) stáhnout fotky, které v telefonu chybí */
@@ -56,7 +56,7 @@ async function cloudSync(manual){
   /* 4) uložit sloučený stav do telefonu */
   if(SAVEREV!==rev0){CLOUD.pend=true;return} /* mezitím jste něco uložili: srovnat znovu, nic nepřepsat */
   const drop=[];for(const e of D.entries)for(const k of e.photos||[])if(!need.has(k))drop.push(k);
-  Object.assign(D,{entries:m.entries,active:m.active,tried:m.tried,custom:m.custom,packs:m.packs,gone:m.G});
+  Object.assign(D,{entries:m.entries,active:m.active,tried:m.tried,custom:m.custom,packs:m.packs,rewards:m.rewards,gone:m.G});
   await DB.put('kv','state',D);for(const k of drop)await DB.del('photos',k);
   /* 5) nahrát fotky, které v cloudu chybí */
   const listed=await listPhotos(c);
@@ -66,7 +66,7 @@ async function cloudSync(manual){
   const put=(kind,id,data)=>{id=String(id);const r=remote.get(kind+'|'+id);if(!r||r.deleted||canon(r.data)!==canon(data))out.push({couple_id:c,kind,id,data,deleted:false})};
   const del=(kind,id)=>{const r=remote.get(kind+'|'+id);if(!r||!r.deleted)out.push({couple_id:c,kind,id,data:{},deleted:true})};
   D.entries.forEach(e=>put('entry',e.uid,e));D.active.forEach(a=>put('active',a.id+':'+a.start,a));D.custom.forEach(x=>put('custom',x.id,x));
-  D.tried.forEach(id=>put('tried',id,{}));D.packs.forEach(x=>put('pack',x.id,x));
+  D.tried.forEach(id=>put('tried',id,{}));D.packs.forEach(x=>put('pack',x.id,x));(D.rewards||[]).forEach(x=>put('reward','lv'+x.lv,x));
   for(const k of Object.keys(D.gone||{})){const kind=Object.keys(PRE).find(n=>k.startsWith(PRE[n]));if(kind)del(kind,k.slice(PRE[kind].length))}
   for(let i=0;i<out.length;i+=200)await sb('/rest/v1/records?on_conflict=couple_id,kind,id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(out.slice(i,i+200))});
   /* 7) uklidit fotky smazaných zápisů (jen starší než 2 dny, ať se nesmaže nic rozpracovaného) */
@@ -74,10 +74,11 @@ async function cloudSync(manual){
   if(old.length)await sb('/storage/v1/object/photos',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:old})});
   CLOUD.last=Date.now();CLOUD.err='';
   if(CLOUD.first){CLOUD.first=false;toast('Hotovo, deník je společný')}else if(manual)toast('Srovnáno, máte oba totéž');
-  const changed=canon([D.entries,D.active,D.custom,D.tried,D.packs.length])!==before;
+  const changed=canon([D.entries,D.active,D.custom,D.tried,D.packs.length,D.rewards||[]])!==before;
   if(changed)reindex();
   const typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if((changed||S.tab==='nast')&&!typing)render();
+  if(changed)checkCeleb();
  }catch(e){
   CLOUD.err=e.nologin?'Je potřeba se znovu přihlásit':e.offline?'Bez internetu. Zápisy jsou uložené v telefonu a srovnají se samy.':e.status?'Srovnání se teď nepovedlo, zkusím to znovu za chvíli.':(e.message||'Srovnání se teď nepovedlo, zkusím to znovu za chvíli.');
   if(e.nologin)showGate();else if(manual)toast(CLOUD.err);
