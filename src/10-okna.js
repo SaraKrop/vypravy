@@ -156,7 +156,7 @@ function spinFree(v){
   const s2=at();if(s2!==seg){seg=s2;if(navigator.vibrate)try{navigator.vibrate(4)}catch(_){}}
   if(Math.abs(v)>.006)requestAnimationFrame(step);else done()};
  const done=()=>{W.spinning=false;const x=W.items[at()];hint.textContent='Chcete jiný? Roztočte kolo znovu';
-  document.getElementById('wres').innerHTML=`<div class="arow"><div class="th">${sceneSq(x)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${esc(kmLabel(x))}</span></div></div>`;
+  document.getElementById('wres').innerHTML=`<button type="button" class="arow wrow" data-wprev="${esc(x.id)}" aria-label="${esc(x.n)}, otevřít detail"><div class="th">${sceneSq(x)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${esc(kmLabel(x))}</span></div><span class="chv">›</span></button>`;
   document.getElementById('wbtns').innerHTML=`<button class="btn g" data-wstart="${esc(x.id)}">${ic('compass')} Jdeme do toho</button><button class="btn ghost" data-wprev="${esc(x.id)}">Detail</button>`};
  requestAnimationFrame(step)}
 

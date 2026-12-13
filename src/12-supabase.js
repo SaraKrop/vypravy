@@ -47,7 +47,7 @@ async function cloudSync(manual){
   const rows=await pageRows(c);const remote=new Map(rows.map(r=>[r.kind+'|'+r.id,r]));
   const inc={entries:[],active:[],custom:[],tried:[],packs:[],rewards:[],gone:{}};
   for(const r of rows){if(r.deleted){if(PRE[r.kind])inc.gone[PRE[r.kind]+r.id]=Date.parse(r.updated_at)||now();continue}
-   if(r.kind==='entry')inc.entries.push(r.data);else if(r.kind==='active')inc.active.push(r.data);else if(r.kind==='custom')inc.custom.push(r.data);else if(r.kind==='tried')inc.tried.push(r.id);else if(r.kind==='pack')inc.packs.push(r.data);else if(r.kind==='reward')inc.rewards.push(r.data)}
+   if(r.kind==='entry')inc.entries.push(r.data);else if(r.kind==='active')inc.active.push(r.data);else if(r.kind==='custom')inc.custom.push(r.data);else if(r.kind==='tried')inc.tried.push(r.id);else if(r.kind==='pack')inc.packs.push(r.data);else if(r.kind==='setting'&&String(r.id).startsWith('reward-lv'))inc.rewards.push(r.data)}
   /* 2) sloučit s telefonem (nic se nezdvojí, novější úprava vyhrává, smazání se přenáší) */
   const m=mergePlan(inc);
   /* 3) stáhnout fotky, které v telefonu chybí */
@@ -66,7 +66,7 @@ async function cloudSync(manual){
   const put=(kind,id,data)=>{id=String(id);const r=remote.get(kind+'|'+id);if(!r||r.deleted||canon(r.data)!==canon(data))out.push({couple_id:c,kind,id,data,deleted:false})};
   const del=(kind,id)=>{const r=remote.get(kind+'|'+id);if(!r||!r.deleted)out.push({couple_id:c,kind,id,data:{},deleted:true})};
   D.entries.forEach(e=>put('entry',e.uid,e));D.active.forEach(a=>put('active',a.id+':'+a.start,a));D.custom.forEach(x=>put('custom',x.id,x));
-  D.tried.forEach(id=>put('tried',id,{}));D.packs.forEach(x=>put('pack',x.id,x));(D.rewards||[]).forEach(x=>put('reward','lv'+x.lv,x));
+  D.tried.forEach(id=>put('tried',id,{}));D.packs.forEach(x=>put('pack',x.id,x));(D.rewards||[]).forEach(x=>put('setting','reward-lv'+x.lv,x)); /* odměny z truhel: databáze povoluje jen dané druhy záznamů, proto jako 'setting' */
   for(const k of Object.keys(D.gone||{})){const kind=Object.keys(PRE).find(n=>k.startsWith(PRE[n]));if(kind)del(kind,k.slice(PRE[kind].length))}
   for(let i=0;i<out.length;i+=200)await sb('/rest/v1/records?on_conflict=couple_id,kind,id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(out.slice(i,i+200))});
   /* 7) uklidit fotky smazaných zápisů (jen starší než 2 dny, ať se nesmaže nic rozpracovaného) */
@@ -89,7 +89,7 @@ function cloudBlock(){const s=CLOUD.s;if(!s)return '';
  return `<div class="setblock sync"><b>Společný deník</b><p class="note" style="margin:4px 0 12px">Přihlášen${s.name==='Sára'?'a':''} ${esc(s.name||'')} (${esc(s.email||'')}). Deník se sám srovnává s ${s.name==='Sára'?'Fílovým':'Sářiným'} telefonem.<br><span class="${CLOUD.err?'cerr':'cok'}">${CLOUD.err?esc(CLOUD.err):'Srovnáno '+ago(CLOUD.last)}</span></p>
  <div class="syncbtns"><button class="btn ghost" data-a="syncnow">${ic('refresh')}Srovnat teď</button><button class="btn ghost" data-a="pwchange">Změnit heslo</button></div><button class="linkb" data-a="logout">Odhlásit se</button></div>`}
 function showGate(){if(document.getElementById('gate'))return;const g=document.createElement('div');g.id='gate';g.className='gate';
- g.innerHTML=`<form class="gin" autocomplete="on">${HLOGO}<h1>Výpravy Sáry a Fíly</h1><p>Přihlaste se, ať máte deník společný na obou telefonech.</p>
+ g.innerHTML=`<form class="gin" autocomplete="on">${HLOGO}<h1>Výpravy SKR&amp;FKR</h1><p>Přihlaste se, ať máte deník společný na obou telefonech.</p>
  <label class="fl" for="gem">E-mail</label><input id="gem" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required>
  <label class="fl" for="gpw">Heslo</label><input id="gpw" type="password" autocomplete="current-password" required>
  <p class="gerr" id="gerr" role="alert"></p><button class="btn g" type="submit" id="gbtn">Přihlásit se</button>${D.entries.length?`<button class="btn ghost" type="button" id="gbak">${ic('download')}Nejdřív uložit zálohu do souboru</button>`:''}

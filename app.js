@@ -309,10 +309,9 @@ function vUspechy(){
  let li=0;LVL.forEach((l,i)=>{if(pts>=l[0])li=i});const nx=LVL[li+1];const pct=nx?(pts-LVL[li][0])/(nx[0]-LVL[li][0])*100:100;
  const hrs=e.reduce((s,x)=>s+(HRS[x.idea.c]||0),0),km=e.reduce((s,x)=>s+(x.idea.kmv||0),0),got=BADGES.filter((b,i)=>badgeShown(i)&&b[3](e)).length,st=streak(),y=yums(e),q=e.filter(x=>x.quest).length;
  let tr='';for(let i=0;i<26;i++)tr+=spr(i*44+(i*37%20),46,18+(i*53%22),'rgba(0,0,0,.22)');
- return `<h2>Naše úspěchy</h2>${storyCta('uspechy')}<div class="lvl"><div style="font-weight:800;opacity:.85">Úroveň ${li+1} z ${LVL.length}</div><div class="n">${LVL[li][1]}</div><div class="bar"><i style="width:${pct}%"></i></div><div style="font-size:14px;font-weight:700">${pts} ${plural(pts,'bod','body','bodů')}${nx?` · do úrovně ${esc(nx[1])} zbývá ${nx[0]-pts} ${plural(nx[0]-pts,'bod','body','bodů')}`:''}</div>${nx?`<div class="lvhint">${(()=>{const r=nx[0]-pts,k=Math.ceil(r/(PTS.p+QPTS));return `To je třeba ${k}× Půl dne se side questem.`})()}</div><div class="lvnext">${chestSvg()}<span>Na úrovni ${li+2} čeká truhla s odměnou ${rwLimit(li+1)}</span></div>`:''}${window.PROTO?`<button class="btn ghost sm" data-a="protolvl" style="margin-top:10px;position:relative">Ukázat novou úroveň</button>`:''}<svg class="trees" viewBox="0 0 1100 46" preserveAspectRatio="xMidYMax slice">${tr}</svg></div>
+ return `<h2>Naše úspěchy</h2>${storyCta('uspechy')}<div class="lvl"><div style="font-weight:800;opacity:.85">Úroveň ${li+1} z ${LVL.length}</div><div class="n">${LVL[li][1]}</div><div class="bar"><i style="width:${pct}%"></i></div><div style="font-size:14px;font-weight:700">${pts} ${plural(pts,'bod','body','bodů')}${nx?` · do úrovně ${esc(nx[1])} zbývá ${nx[0]-pts} ${plural(nx[0]-pts,'bod','body','bodů')}`:''}</div>${nx?`<div class="lvhint">${(()=>{const r=nx[0]-pts,k=Math.ceil(r/(PTS.p+QPTS));return `To je třeba ${k}× Půl dne se side questem.`})()}</div>`:''}${window.PROTO?`<button class="btn ghost sm" data-a="protolvl" style="margin-top:10px;position:relative">Ukázat novou úroveň</button>`:''}<svg class="trees" viewBox="0 0 1100 46" preserveAspectRatio="xMidYMax slice">${tr}</svg></div>
  <div class="stats">${[['compass',e.length,'rande celkem'],['clock',hrs,plural(hrs,'hodina spolu','hodiny spolu','hodin spolu')],['route',km,'km na cestách'],['cup',y,plural(y,'snězená ňaminka','snězené ňaminky','snězených ňaminek')],['target',q,plural(q,'splněný quest','splněné questy','splněných questů')],['flame',st,plural(st,'týden','týdny','týdnů')+' v řadě']].map(s=>`<div class="stat">${ic(s[0])}<div><b>${s[1]}</b><span>${s[2]}</span></div></div>`).join('')}</div>
  ${rewardBlock()}
- <p class="note" style="margin-top:14px">Body: Hodinka ${PTS.h} · Večer doma ${PTS.v} · Půl dne ${PTS.p} · Celý den ${PTS.d} · Víkend ${PTS.w}${badgeShown(BADGES.findIndex(b=>b[1]==='Noční ptáci'))?` · Na noc ${PTS.n}`:''} · splněný side quest +${QPTS}.</p>
  ${(()=>{const pr=Object.entries(PREF).filter(([k,v])=>v.n).sort((p,q)=>q[1].avg-p[1].avg||q[1].n-p[1].n).slice(0,6);return pr.length?`<div class="secth" style="margin-top:24px"><b>Co vás baví nejvíc</b><span>podle hvězdiček</span></div><div class="likes">${pr.map(([k,v])=>`<div class="like"><span class="ln">${esc(k[0].toUpperCase()+k.slice(1))}<small>${v.n}× ${v.n===1?'výprava':v.n<5?'výpravy':'výprav'}</small></span><span class="lb"><i style="width:${v.avg/5*100}%"></i></span><b>${v.avg.toFixed(1).replace('.',',')} ★</b></div>`).join('')}</div><p class="note">Typy, které hodnotíte výš, vám aplikace nabízí častěji. Pořád ale přimíchává i něco nového.</p>`:''})()}
  <div class="secth" style="margin-top:24px"><b>Odznaky</b><span>${got} z ${BADGES.filter((b,i)=>badgeShown(i)).length}</span></div>${badgeGrid()}`}
 
@@ -672,7 +671,7 @@ function vHomeM(){
  <div class="tiles mtiles">${Object.entries(CATS).map(([k,c])=>{const n=countCat(k);const off=k==='n'?!showNoc():loc()==='cz'&&!['d','w'].includes(k);if(off)return '';return `<button class="tile t-${k}" data-cat="${k}"><div class="th">${scene(c[2],k)}</div><div><b>${c[0]}</b><span>${c[1]} · ${n}</span></div></button>`}).join('')}</div></section>
  <div class="mmore"><button data-a="wheelhome">${ic('refresh')}<span>Kolo štěstí</span></button><button data-a="lib">${ic('search')}<span>Všechny nápady</span></button></div>${window.PROTO?`<div class="protoseason"><span>Jen v prototypu – roční období v hlavičce:</span>${[['j','Jaro'],['l','Léto'],['p','Podzim'],['z','Zima']].map(([k,l])=>`<button data-a="season" data-s="${k}" class="${heroSeason()===k?'on':''}">${l}</button>`).join('')}</div>`:''}`}
 function heroM(n){
- return `<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1><small>${n?`${n} ${plural(n,'společná výprava','společné výpravy','společných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}</small></div></div>
+ return `<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy SKR&amp;FKR</h1><small>${n?`${n} ${plural(n,'společná výprava','společné výpravy','společných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}</small></div></div>
  <p class="mhi">${greet()}, kam vyrazíme?</p><div id="tipc" class="tipc"></div></div>${FOREST}${heroDeco()}`}
 /* ---------- body, úrovně, truhla s odměnou a oslavy na obou telefonech (2.8) ---------- */
 const QPTS=10; /* side quest */
@@ -952,7 +951,7 @@ function spinFree(v){
   const s2=at();if(s2!==seg){seg=s2;if(navigator.vibrate)try{navigator.vibrate(4)}catch(_){}}
   if(Math.abs(v)>.006)requestAnimationFrame(step);else done()};
  const done=()=>{W.spinning=false;const x=W.items[at()];hint.textContent='Chcete jiný? Roztočte kolo znovu';
-  document.getElementById('wres').innerHTML=`<div class="arow"><div class="th">${sceneSq(x)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${esc(kmLabel(x))}</span></div></div>`;
+  document.getElementById('wres').innerHTML=`<button type="button" class="arow wrow" data-wprev="${esc(x.id)}" aria-label="${esc(x.n)}, otevřít detail"><div class="th">${sceneSq(x)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]} · ${esc(kmLabel(x))}</span></div><span class="chv">›</span></button>`;
   document.getElementById('wbtns').innerHTML=`<button class="btn g" data-wstart="${esc(x.id)}">${ic('compass')} Jdeme do toho</button><button class="btn ghost" data-wprev="${esc(x.id)}">Detail</button>`};
  requestAnimationFrame(step)}
 
@@ -1186,7 +1185,7 @@ async function cloudSync(manual){
   const rows=await pageRows(c);const remote=new Map(rows.map(r=>[r.kind+'|'+r.id,r]));
   const inc={entries:[],active:[],custom:[],tried:[],packs:[],rewards:[],gone:{}};
   for(const r of rows){if(r.deleted){if(PRE[r.kind])inc.gone[PRE[r.kind]+r.id]=Date.parse(r.updated_at)||now();continue}
-   if(r.kind==='entry')inc.entries.push(r.data);else if(r.kind==='active')inc.active.push(r.data);else if(r.kind==='custom')inc.custom.push(r.data);else if(r.kind==='tried')inc.tried.push(r.id);else if(r.kind==='pack')inc.packs.push(r.data);else if(r.kind==='reward')inc.rewards.push(r.data)}
+   if(r.kind==='entry')inc.entries.push(r.data);else if(r.kind==='active')inc.active.push(r.data);else if(r.kind==='custom')inc.custom.push(r.data);else if(r.kind==='tried')inc.tried.push(r.id);else if(r.kind==='pack')inc.packs.push(r.data);else if(r.kind==='setting'&&String(r.id).startsWith('reward-lv'))inc.rewards.push(r.data)}
   /* 2) sloučit s telefonem (nic se nezdvojí, novější úprava vyhrává, smazání se přenáší) */
   const m=mergePlan(inc);
   /* 3) stáhnout fotky, které v telefonu chybí */
@@ -1205,7 +1204,7 @@ async function cloudSync(manual){
   const put=(kind,id,data)=>{id=String(id);const r=remote.get(kind+'|'+id);if(!r||r.deleted||canon(r.data)!==canon(data))out.push({couple_id:c,kind,id,data,deleted:false})};
   const del=(kind,id)=>{const r=remote.get(kind+'|'+id);if(!r||!r.deleted)out.push({couple_id:c,kind,id,data:{},deleted:true})};
   D.entries.forEach(e=>put('entry',e.uid,e));D.active.forEach(a=>put('active',a.id+':'+a.start,a));D.custom.forEach(x=>put('custom',x.id,x));
-  D.tried.forEach(id=>put('tried',id,{}));D.packs.forEach(x=>put('pack',x.id,x));(D.rewards||[]).forEach(x=>put('reward','lv'+x.lv,x));
+  D.tried.forEach(id=>put('tried',id,{}));D.packs.forEach(x=>put('pack',x.id,x));(D.rewards||[]).forEach(x=>put('setting','reward-lv'+x.lv,x)); /* odměny z truhel: databáze povoluje jen dané druhy záznamů, proto jako 'setting' */
   for(const k of Object.keys(D.gone||{})){const kind=Object.keys(PRE).find(n=>k.startsWith(PRE[n]));if(kind)del(kind,k.slice(PRE[kind].length))}
   for(let i=0;i<out.length;i+=200)await sb('/rest/v1/records?on_conflict=couple_id,kind,id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(out.slice(i,i+200))});
   /* 7) uklidit fotky smazaných zápisů (jen starší než 2 dny, ať se nesmaže nic rozpracovaného) */
@@ -1228,7 +1227,7 @@ function cloudBlock(){const s=CLOUD.s;if(!s)return '';
  return `<div class="setblock sync"><b>Společný deník</b><p class="note" style="margin:4px 0 12px">Přihlášen${s.name==='Sára'?'a':''} ${esc(s.name||'')} (${esc(s.email||'')}). Deník se sám srovnává s ${s.name==='Sára'?'Fílovým':'Sářiným'} telefonem.<br><span class="${CLOUD.err?'cerr':'cok'}">${CLOUD.err?esc(CLOUD.err):'Srovnáno '+ago(CLOUD.last)}</span></p>
  <div class="syncbtns"><button class="btn ghost" data-a="syncnow">${ic('refresh')}Srovnat teď</button><button class="btn ghost" data-a="pwchange">Změnit heslo</button></div><button class="linkb" data-a="logout">Odhlásit se</button></div>`}
 function showGate(){if(document.getElementById('gate'))return;const g=document.createElement('div');g.id='gate';g.className='gate';
- g.innerHTML=`<form class="gin" autocomplete="on">${HLOGO}<h1>Výpravy Sáry a Fíly</h1><p>Přihlaste se, ať máte deník společný na obou telefonech.</p>
+ g.innerHTML=`<form class="gin" autocomplete="on">${HLOGO}<h1>Výpravy SKR&amp;FKR</h1><p>Přihlaste se, ať máte deník společný na obou telefonech.</p>
  <label class="fl" for="gem">E-mail</label><input id="gem" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required>
  <label class="fl" for="gpw">Heslo</label><input id="gpw" type="password" autocomplete="current-password" required>
  <p class="gerr" id="gerr" role="alert"></p><button class="btn g" type="submit" id="gbtn">Přihlásit se</button>${D.entries.length?`<button class="btn ghost" type="button" id="gbak">${ic('download')}Nejdřív uložit zálohu do souboru</button>`:''}
@@ -1299,13 +1298,13 @@ function render(){
  let v=S.tab==='vypravy'?(S.lib?vLib():S.cat?vCat():vHomeM()):{denik:vDenik,mapa:vMapa,uspechy:vUspechy,nast:vNast}[S.tab]();
  const n=D.entries.length;
  if(MAP&&S.tab!=='mapa'){MAP.remove();MAP=null}
- document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy Sáry a Fíly</h1>${homeV?`<small>${n?`${n} ${plural(n,'společná výprava','společné výpravy','společných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}</small>`:`<small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small>`}</div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${homeV?heroDeco():''}${FOREST}`;
+ document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=S.tab==='vypravy'&&!S.cat&&!S.lib;const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy SKR&amp;FKR</h1>${homeV?`<small>${n?`${n} ${plural(n,'společná výprava','společné výpravy','společných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}</small>`:`<small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small>`}</div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${homeV?heroDeco():''}${FOREST}`;
  if(homeV){hero.className='hero mod';hero.innerHTML=heroM(n)}
  else{/* ostatní stránky: stejná hlavička s lesem a ročním obdobím, nižší a jen s nadpisem stránky */
   const ttl=S.tab==='vypravy'?(S.lib?'Knihovna nápadů':CATS[S.cat][0]):{denik:'Náš deník',mapa:'Kde všude jsme byli',uspechy:'Naše úspěchy',nast:'Nastavení'}[S.tab]||'';
   hero.className='hero mod sub';hero.innerHTML=`<div class="hin"><h1 class="mtitle">${esc(ttl)}</h1></div>${FOREST}${heroDeco()}`;
   v=v.replace(/<h2>[^<]*<\/h2>/,'')}
- const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' mod':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.8</span></footer>`;
+ const appEl=document.getElementById('app');const an=S.anim;S.anim=null;appEl.className='app'+(homeV?' mod':'')+(an&&an!=='cards'?' vin-'+an:'')+(an&&an!=='b'?' deal':'');appEl.innerHTML=`${v}<footer class="credit">Vytvořeno s láskou · by SKR ❤️<br><span class="ver">verze 2.8.2</span></footer>`;
  const bump=D.active.length>(S.lastBadge??D.active.length);S.lastBadge=D.active.length;
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on'+(an==='t'?' pill':''):''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='uspechy'&&anyNewB()?'<i class="ndot" aria-label="Nový odznak"></i>':''}${t[0]==='vypravy'&&D.active.length?`<i class="nbadge${bump?' bump':''}" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa')requestAnimationFrame(drawMap);
@@ -1438,19 +1437,6 @@ async function protoPhotos(){
  checkCeleb();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkCeleb()});
  if(!window.PROTO&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(watchUpdates).catch(()=>{});
 })();
-})();
-/* odezva na stisk: jen když prst chvilku stojí, ne při posouvání (iOS jinak drží :active i během scrollu) */
-(()=>{const SEL='.tile,.btn,.chip,.wheelcta,.libbtn,.arow,.yearrow,.tipi,.card,.gph';let el=null,t=null,x0=0,y0=0;
- const clear=()=>{clearTimeout(t);t=null;if(el)el.classList.remove('press');el=null};
- document.addEventListener('touchstart',e=>{clear();if(e.touches.length!==1)return;const c=e.target.closest(SEL);if(!c)return;el=c;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t=setTimeout(()=>{if(el)el.classList.add('press')},90)},{passive:true});
- document.addEventListener('touchmove',e=>{if(!el)return;const p=e.touches[0];if(Math.abs(p.clientX-x0)>6||Math.abs(p.clientY-y0)>6)clear()},{passive:true});
- document.addEventListener('touchend',()=>{if(el&&!el.classList.contains('press')&&t){const c=el;c.classList.add('press');setTimeout(()=>c.classList.remove('press'),120);clearTimeout(t);t=null;el=null}else setTimeout(clear,80)},{passive:true});
- document.addEventListener('touchcancel',clear,{passive:true});
- document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest(SEL);if(c){clear();el=c;c.classList.add('press')}});
- document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')clear()});
-})();
-/* klávesnice na iPhonu: pole v okně se po otevření klávesnice posune do viditelné části */
-document.addEventListener('focusin',e=>{const f=e.target;if(!f.matches||!f.matches('input[type=text],input[type=email],input[type=password],input:not([type]),textarea'))return;if(!f.closest('.sheet'))return;setTimeout(()=>{try{f.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},320)});
 /* gesto Zpět na Androidu: aplikace se nezavře, vrátí se o krok (okno, kategorie, záložka) */
 (()=>{if(!history.pushState)return;let armed=false;
  const arm=()=>{if(armed)return;try{history.pushState({vz:1},'');armed=true}catch(_){}};
@@ -1465,3 +1451,16 @@ document.addEventListener('focusin',e=>{const f=e.target;if(!f.matches||!f.match
   else{toast('Aplikaci zavřete dalším gestem zpět');return}
   try{history.pushState({vz:1},'')}catch(_){} /* bez dotyku ho Chrome může přeskočit, proto se při dalším ťuknutí přidá ještě jednou */});
 })();
+})();
+/* odezva na stisk: jen když prst chvilku stojí, ne při posouvání (iOS jinak drží :active i během scrollu) */
+(()=>{const SEL='.tile,.btn,.chip,.wheelcta,.libbtn,.arow,.yearrow,.tipi,.card,.gph';let el=null,t=null,x0=0,y0=0;
+ const clear=()=>{clearTimeout(t);t=null;if(el)el.classList.remove('press');el=null};
+ document.addEventListener('touchstart',e=>{clear();if(e.touches.length!==1)return;const c=e.target.closest(SEL);if(!c)return;el=c;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t=setTimeout(()=>{if(el)el.classList.add('press')},90)},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!el)return;const p=e.touches[0];if(Math.abs(p.clientX-x0)>6||Math.abs(p.clientY-y0)>6)clear()},{passive:true});
+ document.addEventListener('touchend',()=>{if(el&&!el.classList.contains('press')&&t){const c=el;c.classList.add('press');setTimeout(()=>c.classList.remove('press'),120);clearTimeout(t);t=null;el=null}else setTimeout(clear,80)},{passive:true});
+ document.addEventListener('touchcancel',clear,{passive:true});
+ document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest(SEL);if(c){clear();el=c;c.classList.add('press')}});
+ document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')clear()});
+})();
+/* klávesnice na iPhonu: pole v okně se po otevření klávesnice posune do viditelné části */
+document.addEventListener('focusin',e=>{const f=e.target;if(!f.matches||!f.matches('input[type=text],input[type=email],input[type=password],input:not([type]),textarea'))return;if(!f.closest('.sheet'))return;setTimeout(()=>{try{f.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},320)});
