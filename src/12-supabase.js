@@ -89,7 +89,7 @@ function cloudBlock(){const s=CLOUD.s;if(!s)return '';
  return `<div class="setblock sync"><b>Společný deník</b><p class="note" style="margin:4px 0 12px">Přihlášen${s.name==='Sára'?'a':''} ${esc(s.name||'')} (${esc(s.email||'')}). Deník se sám srovnává s ${s.name==='Sára'?'Fílovým':'Sářiným'} telefonem.<br><span class="${CLOUD.err?'cerr':'cok'}">${CLOUD.err?esc(CLOUD.err):'Srovnáno '+ago(CLOUD.last)}</span></p>
  <div class="syncbtns"><button class="btn ghost" data-a="syncnow">${ic('refresh')}Srovnat teď</button><button class="btn ghost" data-a="pwchange">Změnit heslo</button></div><button class="linkb" data-a="logout">Odhlásit se</button></div>`}
 function showGate(){if(document.getElementById('gate'))return;const g=document.createElement('div');g.id='gate';g.className='gate';
- g.innerHTML=`<form class="gin" autocomplete="on">${HLOGO}<h1>Výpravy SKR&amp;FKR</h1><p>Přihlaste se, ať máte deník společný na obou telefonech.</p>
+ g.innerHTML=`<form class="gin" autocomplete="on">${HLOGO}<h1>Výpravy SKR<span class="amp">&amp;</span>FKR</h1><p>Přihlaste se, ať máte deník společný na obou telefonech.</p>
  <label class="fl" for="gem">E-mail</label><input id="gem" type="email" autocomplete="username" inputmode="email" autocapitalize="off" required>
  <label class="fl" for="gpw">Heslo</label><input id="gpw" type="password" autocomplete="current-password" required>
  <p class="gerr" id="gerr" role="alert"></p><button class="btn g" type="submit" id="gbtn">Přihlásit se</button>${D.entries.length?`<button class="btn ghost" type="button" id="gbak">${ic('download')}Nejdřív uložit zálohu do souboru</button>`:''}
