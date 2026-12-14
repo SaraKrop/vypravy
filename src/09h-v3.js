@@ -23,7 +23,7 @@ async function newsLoad(){let v=await DB.get('kv','seenN').catch(()=>null);if(ty
 function newsItems(){const me=ME(),out=[];
  for(const e of ALL()){if(e.by&&e.by!==me&&!(e.idea&&e.idea.c==='n'))out.push({t:e.mt||pd(e.date).getTime(),k:'e',u:e.uid,img:eImg(e),c:isZ(e)?'z':e.idea.c,h:`${e.by} ${isZ(e)?'zapsal'+(e.by==='SKR'?'a':'')+' zážitek':'zapsal'+(e.by==='SKR'?'a':'')+' rande'}`,s:e.idea.n}),(e.photos||[]).length&&out.push({t:(e.mt||0)-1,k:'e',u:e.uid,img:eImg(e),c:isZ(e)?'z':e.idea.c,h:`${e.by} přidal${e.by==='SKR'?'a':''} ${e.photos.length} ${plural(e.photos.length,'fotku','fotky','fotek')}`,s:e.idea.n,lo:1})}
  for(const e of ALL()){const r=e.rx&&e.rx[OTHER(me)];if(e.by===me&&r&&(r.h||r.c))out.push({t:r.mt||0,k:'e',u:e.uid,img:eImg(e),c:isZ(e)?'z':e.idea.c,h:`${OTHER(me)} ${r.c?'napsal'+(OTHER(me)==='SKR'?'a':'')+' komentář':'poslal'+(OTHER(me)==='SKR'?'a':'')+' srdíčko'}`,s:r.c?`„${r.c}“`:e.idea.n})}
- for(const a of D.active){if(a.by&&a.by!==me&&a.idea&&a.idea.c!=='n')out.push({t:a.mt||0,k:'a',id:a.id,img:sceneSq(a.idea),c:a.idea.c,h:`${a.by} rozběhl${a.by==='SKR'?'a':''} výpravu`,s:a.idea.n})}
+ for(const a of D.active){if(a.by&&a.by!==me&&a.idea&&a.idea.c!=='n')out.push({t:a.mt||0,k:'a',id:a.id,img:sceneSq(a.idea),c:a.idea.c,h:`${a.by} rozběhl${a.by==='SKR'?'a':''} rande`,s:a.idea.n})}
  for(const r of D.rewards||[]){const x=rwById(r.id);if(x)out.push({t:r.mt||0,k:'rw',img:rwImg(x),c:'h',h:r.used?'Odměna užita':(r.by?`${r.by} vybral${r.by==='SKR'?'a':''} odměnu z truhly`:'Vybraná odměna z truhly'),s:x[1]})}
  const li=lvIdx(points());for(let i=1;i<=li;i++){const e=crossEntry(i);out.push({t:e?(e.mt||pd(e.date).getTime())+1:0,k:'lv',img:lvEmblem(i),h:`Nová úroveň ${i+1}`,s:LVL[i][1]})}
  BADGES.forEach((b,i)=>{if(!badgeShown(i)||!b[3](E()))return;const w=badgeWhen(i);out.push({t:w?(w.mt||pd(w.date).getTime()):0,k:'b',i,img:medal(i,true,''),h:'Nový odznak',s:b[1]})});
@@ -66,7 +66,7 @@ function vDomu(){
  const pts=points(),li=lvIdx(pts),nx=LVL[li+1];
  return `<div class="top3"><button class="cph3" data-a="cover" aria-label="Společná fotka">${ck?`<img alt="" data-ph="${ck}">`:`<span class="cph0">${ic('image')}<em>Vybrat společnou fotku</em></span>`}<span class="cpl">${lvEmblem(li)}<span><small>Úroveň ${li+1}</small>${esc(LVL[li][1])}</span></span></button>
  <button class="nw3" data-a="news"><span class="nh"><b>Novinky</b>${unread?`<em>${unread} ${plural(unread,'nová','nové','nových')}</em>`:'<em class="o">Vše ›</em>'}</span>${news.slice(0,4).map(n=>`<span class="nr"><i class="${newsUnread(n)?'':'o'}"></i><span><b>${esc(n.h)}</b> · ${esc(n.s)}</span></span>`).join('')||'<span class="nr"><span>Zatím nic nového</span></span>'}</button></div>
- <div class="sh3"><h3>Právě plníte</h3>${act.length?`<span>${act.length} ${plural(act.length,'výprava','výpravy','výprav')}</span>`:''}</div>
+ <div class="sh3"><h3>Právě plníte</h3>${act.length?`<span>${act.length} rande</span>`:''}</div>
  ${act.length?act.map(big).join(''):`<div class="empty3">${ic('compass')}<div><b>Teď nic neplníte</b><span>Vyberte si rande a rozběhněte ho.</span></div><button class="btn g sm" data-tab="vypravy">Vybrat rande</button></div>`}
  <div class="sh3"><h3>Tento týden</h3><button data-tab="denik">Deník ›</button></div>
  <div class="week3">${wk.map((d,i)=>`<button data-wday="${d}" class="${d===t?'t':''}">${dn[i]}<b>${+d.slice(8)}</b><span class="dots3">${dotsFor(d)}</span></button>`).join('')}</div>

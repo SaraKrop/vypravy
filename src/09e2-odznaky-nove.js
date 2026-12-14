@@ -62,7 +62,7 @@ const NEWB=[
  ['Hradní páni','5 hradů a zámků',e=>cnt(e,x=>isM(x,['castle','chateau']))>=5,e=>[cnt(e,x=>isM(x,['castle','chateau'])),5],'Rytíři','s'],
  ['Pivovarníci','5 pivních rande',e=>tagN(e,'pivo')>=5,e=>[tagN(e,'pivo'),5],'Na zdraví','s'],
  ['Série · stříbro','8 týdnů v řadě',()=>streak()>=8,()=>[streak(),8],'Série','s'],['Série · zlato','12 týdnů v řadě',()=>streak()>=12,()=>[streak(),12],'Série','g'],
- ['Pět hvězd','první výprava za 5 hvězdiček',e=>fiveN(e)>=1,e=>[Math.min(1,fiveN(e)),1],FIVESTAR,''],['Zlatý fond','10 výprav za 5 hvězdiček',e=>fiveN(e)>=10,e=>[fiveN(e),10],FIVESTAR,'g'],
+ ['Tři hvězdy','první rande za 3 hvězdičky',e=>fiveN(e)>=1,e=>[Math.min(1,fiveN(e)),1],FIVESTAR,''],['Zlatý fond','10 rande za 3 hvězdičky',e=>fiveN(e)>=10,e=>[fiveN(e),10],FIVESTAR,'g'],
  ['Kronikáři','10 zápisů s poznámkou',e=>noteN(e)>=10,e=>[noteN(e),10],BOOK,''],
  ['Vodníci','5 rande u vody',e=>cnt(e,x=>isM(x,WATER))>=5,e=>[cnt(e,x=>isM(x,WATER)),5],WAVE,''],
  ['Jeskyňáři','jeskyně nebo podzemí',e=>cnt(e,x=>isM(x,['cave']))>=1,e=>[Math.min(1,cnt(e,x=>isM(x,['cave']))),1],CAVE,''],
@@ -74,7 +74,7 @@ const NEWB=[
  ['Silvestr','rande na Silvestra',e=>onDay(e,(m,d)=>m===12&&d===31),e=>[onDay(e,(m,d)=>m===12&&d===31)?1:0,1],NYE,''],
  ['Vlastní cesta','splnit vlastní nápad',e=>ownN(e)>=1,e=>[Math.min(1,ownN(e)),1],PENCIL,''],
  ['Tvůrci','5 vlastních nápadů',()=>D.custom.length>=5,()=>[D.custom.length,5],IDEAS,''],
- ['Kolo rozhodlo','3 výpravy z kola štěstí',e=>cnt(e,x=>x.wh)>=3,e=>[cnt(e,x=>x.wh),3],WHEEL,''],
+ ['Kolo rozhodlo','3 rande z kola štěstí',e=>cnt(e,x=>x.wh)>=3,e=>[cnt(e,x=>x.wh),3],WHEEL,''],
  ['Spontánní','začít a splnit v jeden den',e=>sameDay(e)>=1,e=>[Math.min(1,sameDay(e)),1],BOLT,''],
  ['Kuchaři pod širákem','5× vaření venku',e=>outCook(e)>=5,e=>[outCook(e),5],FIREPOT,'']];
 const NOCB=new Set();

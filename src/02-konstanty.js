@@ -3,7 +3,7 @@ const CATS={h:['Hodinka','do 1 hodiny','cafe'],v:['Večer doma','2–3 hodiny','
 const PTS={h:10,v:15,p:25,d:35,w:50,n:20,z:10},HRS={h:1,v:3,p:4,d:9,w:30,n:3,z:0};
 const HOT=['','Romantické','Hravé','Odvážné','Pro experty'];
 const showNoc=()=>D.shownoc!==false&&allIdeas().some(x=>x.c==='n'); /* kategorie Na noc: jen se soukromým balíčkem a se zapnutým přepínačem */
-const EFF=['','Pohoda','Procházka','Výprava'];
+const EFF=['','Pohoda','Procházka','Dobrodružství'];
 const PRICE=['Zdarma','Levné','Střední cena','Dražší'];
 const DIST=['doma','v Písku','do 20 km','do 60 km','dál'];
 const SEAS={j:'Jaro',l:'Léto',p:'Podzim',z:'Zima'};

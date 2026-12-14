@@ -1,5 +1,5 @@
 /* ---------- společný deník: synchronizace souborem ---------- */
-const WHO={sara:{n:'Sára',to:'Sáře',from:'od Sáry',file:'Sary'},fila:{n:'Fíla',to:'Fílovi',from:'od Fíly',file:'Fily'}};
+const WHO={sara:{n:'Sára',k:'SKR',to:'SKR',from:'od SKR',file:'Sary'},fila:{n:'Fíla',k:'FKR',to:'FKR',from:'od FKR',file:'Fily'}};
 const other=()=>D.me==='sara'?WHO.fila:D.me==='fila'?WHO.sara:null;
 async function sendSync(){
  const me=WHO[D.me];if(!me){toast('Nejdřív vyberte, čí je tenhle telefon');return}
@@ -42,7 +42,7 @@ async function readSync(file){
  const ph=r.entries.flatMap(e=>e.photos||[]).filter(k=>j.photos&&j.photos[k]);
  const E=r['e:'],A=r['a:'],C=r['c:'],P=(n,w)=>n?`${n} ${plural(n,...w)}`:'';
  const lines=[P(E.add,['nový zápis v deníku','nové zápisy v deníku','nových zápisů v deníku']),P(E.upd,['upravený zápis','upravené zápisy','upravených zápisů']),P(E.del,['smazaný zápis','smazané zápisy','smazaných zápisů']),
-  P(A.add,['rozběhnutá výprava','rozběhnuté výpravy','rozběhnutých výprav']),P(A.del,['ukončená výprava','ukončené výpravy','ukončených výprav']),A.upd?'upravený plán výpravy':'',
+  P(A.add,['rozběhnuté rande','rozběhnutá rande','rozběhnutých rande']),P(A.del,['ukončené rande','ukončená rande','ukončených rande']),A.upd?'upravený plán rande':'',
   P(C.add,['vlastní nápad','vlastní nápady','vlastních nápadů']),P(C.upd,['upravený vlastní nápad','upravené vlastní nápady','upravených vlastních nápadů']),P(C.del,['smazaný vlastní nápad','smazané vlastní nápady','smazaných vlastních nápadů']),
   P(r.npk,['nápad z balíčku','nápady z balíčků','nápadů z balíčků']),P(ph.filter(k=>!D.entries.some(e=>(e.photos||[]).includes(k))).length,['fotka','fotky','fotek'])].filter(Boolean);
  if(!lines.length){D.lastSync=today();await save();render();toast(r.mine?'Od druhého nic nového. Pošlete mu teď svůj soubor.':'Máte oba totéž');return}

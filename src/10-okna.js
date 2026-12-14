@@ -29,26 +29,26 @@ function ideaDetail(id,from){
  const a=D.active.find(k=>String(k.id)===String(id));const x=byId(id)||(a&&a.idea);if(!x)return;const done=doneSet().has(String(id));LNOC=x.c==='n';
  const canSwap=!a&&!done&&typeof from==='number'&&S.pair[from]===x.id;
  const actions=a?`<div class="center" style="margin-top:24px"><button class="btn g" data-done="${esc(x.id)}">${ic('check')} Splněno, zapsat do deníku</button><button class="btn warn" data-giveup="${esc(x.id)}">Vzdát</button></div>`
-  :done?`<p class="note" style="text-align:center;margin-top:20px">Tuhle výpravu už máte v deníku.</p>`
+  :done?`<p class="note" style="text-align:center;margin-top:20px">Tohle rande už máte v deníku.</p>`
   :`<div class="center" style="margin-top:24px"><button class="btn g" data-start="${esc(x.id)}">${ic('compass')} Jdeme do toho</button>${from!=null&&from!=='lib'?`<button class="btn ghost" data-swapclose="${from}">${ic('refresh')} Jiný nápad</button>`:''}</div>`;
  const startBar=a?`<div class="actbar"><div class="status" style="margin:0"><i class="pulse"></i>Rozpracováno od ${fd(a.start)}</div><button class="planin" data-plan="${esc(x.id)}">${ic('calendar')}<span>${a.plan?relDay(a.plan)+(a.time?' v '+a.time:''):'Naplánovat výlet'}</span></button></div>`:'';
  layer(`<div class="hd c-${x.c}">${sceneOf(x)}<div class="cap"><h2>${esc(x.n)}</h2><div>${esc(x.d||'')}</div></div><button class="x" data-a="close" aria-label="Zavřít">×</button></div>
- <div class="ct">${startBar}<div class="tags" style="margin:12px 0 4px"><span class="tag ptsb">${ic('star')} +${ideaPts(x)} bodů za výpravu</span>${tagHtml(x)}</div>${x.o&&!done&&x.km!=='doma'?'<div class="wxd" id="wxd"></div>':''}<div class="cols"><div>${x.steps&&x.steps.length?`<h3>Co dělat</h3><ol>${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
+ <div class="ct">${startBar}<div class="tags" style="margin:12px 0 4px"><span class="tag ptsb">${ic('star')} +${ideaPts(x)} bodů za rande</span>${tagHtml(x)}</div>${x.o&&!done&&x.km!=='doma'?'<div class="wxd" id="wxd"></div>':''}<div class="cols"><div>${x.steps&&x.steps.length?`<h3>Co dělat</h3><ol>${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
  ${x.place?`<h3>Kam</h3><a class="maplink" href="${mapsUrl(x)}" target="_blank" rel="noopener">${esc(x.place)} · otevřít v mapách</a>`:''}
  ${x.bring&&x.bring.length?`<h3>Vezměte s sebou</h3><ul>${x.bring.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
  ${x.tip?`<h3>Tip</h3><p style="margin:0">${esc(x.tip)}</p>`:''}</div>
  <div>${x.recipe?`<h3>Ingredience pro 2</h3><ul>${x.recipe.ing.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><h3>Postup</h3><ol>${x.recipe.how.map(b=>`<li>${esc(b)}</li>`).join('')}</ol>`:''}
- ${a||done?`<div class="quest${S.qpop?' unlock':''}">${ic('star')}<div><b>Side quest <span class="qpts">+${QPTS} bodů</span></b>${esc(x.q||'Tentokrát bez questu, užijte si to.')}</div></div>`:`<div class="quest locked">${ic('lock')}<div><b>Side quest čeká <span class="qpts">+${QPTS} bodů</span></b>Odemkne se, až výpravu začnete.</div></div>`}</div></div>
+ ${a||done?`<div class="quest${S.qpop?' unlock':''}">${ic('star')}<div><b>Side quest <span class="qpts">+${QPTS} bodů</span></b>${esc(x.q||'Tentokrát bez questu, užijte si to.')}</div></div>`:`<div class="quest locked">${ic('lock')}<div><b>Side quest čeká <span class="qpts">+${QPTS} bodů</span></b>Odemkne se, až rande začnete.</div></div>`}</div></div>
  ${actions}</div>`,null,canSwap?()=>{swap(from);const n=S.pair[from];if(n&&n!==x.id){ideaDetail(n,from);const p=document.getElementById('pan');if(p)p.classList.add('slidein')}else closeL()}:null);
  if(x.o&&!done&&x.km!=='doma')wxDetail(x);
 }
 
 function start(id,o){
- if(D.active.length>=3){layer(`<div class="small"><h2>Máte rozběhnuté 3 výpravy</h2><p class="muted">Najednou můžou být rozpracované nejvýš tři. Než začnete novou, nějakou dokončete nebo vzdejte.</p>${D.active.map(a=>{const x=byId(a.id)||a.idea;return `<div class="arow" style="margin-top:8px"><div class="th">${sceneSq(x)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]}</span></div><button class="btn warn sm" style="margin-left:auto" data-giveup="${esc(a.id)}">Vzdát</button></div>`}).join('')}<div class="center" style="margin-top:18px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`);return}
- const x=byId(id);D.active.push({id:String(id),start:today(),plan:'',mt:now(),by:ME(),...(o&&o.wh?{wh:1}:{}),idea:{...snap(x),d:x.d}});save();S.pair=S.pair.filter(k=>k!==String(id));render();S.qpop=1;ideaDetail(id);S.qpop=0;buzz([12,60,18]);toast('Výprava začala, side quest je odemčený')}
+ if(D.active.length>=3){layer(`<div class="small"><h2>Máte rozběhnutá 3 rande</h2><p class="muted">Najednou můžou být rozpracované nejvýš tři. Než začnete novou, nějakou dokončete nebo vzdejte.</p>${D.active.map(a=>{const x=byId(a.id)||a.idea;return `<div class="arow" style="margin-top:8px"><div class="th">${sceneSq(x)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]}</span></div><button class="btn warn sm" style="margin-left:auto" data-giveup="${esc(a.id)}">Vzdát</button></div>`}).join('')}<div class="center" style="margin-top:18px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`);return}
+ const x=byId(id);D.active.push({id:String(id),start:today(),plan:'',mt:now(),by:ME(),...(o&&o.wh?{wh:1}:{}),idea:{...snap(x),d:x.d}});save();S.pair=S.pair.filter(k=>k!==String(id));render();S.qpop=1;ideaDetail(id);S.qpop=0;buzz([12,60,18]);toast('Rande začalo, side quest je odemčený')}
 
 function giveUp(id){const a=D.active.find(k=>String(k.id)===String(id));const x=byId(id)||(a&&a.idea);
- confirmBox('Vzdát výpravu?',`„${esc(x.n)}“ se vrátí mezi nápady se štítkem <b>Už jsme to zkoušeli</b>. Můžete si ji vybrat znovu kdykoli.`,'Vzdát výpravu',()=>{D.active.filter(k=>String(k.id)===String(id)).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==String(id));if(!D.tried.includes(String(id)))D.tried.push(String(id));save();render();toast('Vzdáno. Výprava se vrátila mezi nápady.')})}
+ confirmBox('Vzdát rande?',`„${esc(x.n)}“ se vrátí mezi nápady se štítkem <b>Už jsme to zkoušeli</b>. Můžete si ji vybrat znovu kdykoli.`,'Vzdát rande',()=>{D.active.filter(k=>String(k.id)===String(id)).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==String(id));if(!D.tried.includes(String(id)))D.tried.push(String(id));save();render();toast('Vzdáno. Rande se vrátilo mezi nápady.')})}
 
 function entryForm(opts){
  /* opts: {id} pro novou, {uid} pro úpravu */
@@ -65,7 +65,7 @@ function entryForm(opts){
  <div class="lmap" id="lmap"></div><div class="lmrow"><span class="muted" id="lmh"></span><button type="button" class="btn ghost sm" id="lmx">Bez místa</button></div>
  <label class="fl">Fotky</label><div class="photos" id="phs"></div>
  <label class="fl" for="nt">Poznámka</label><textarea id="nt" rows="3" placeholder="Na co chcete vzpomínat?">${esc(ex?ex.note:'')}</textarea>
- <p class="ptsline" id="ptsl"></p><div class="center" style="margin-top:12px"><button class="btn g" id="save">${ex?'Uložit změny':'Uložit výpravu'}</button></div></div>`);
+ <p class="ptsline" id="ptsl"></p><div class="center" style="margin-top:12px"><button class="btn g" id="save">${ex?'Uložit změny':'Uložit rande'}</button></div></div>`);
  const box=document.getElementById('phs');
  const drawP=async()=>{box.innerHTML=photos.map((p,i)=>`<div class="ph"><img alt="" data-ph="${p}"><button type="button" class="rm" data-rmp="${i}" aria-label="Odebrat">×</button></div>`).join('')+`<label class="addph">+ Přidat fotky<input type="file" accept="image/*,.heic,.heif,image/heic,image/heif" multiple id="pf"></label>`;await fillPhotos(box);
   document.getElementById('pf').onchange=async ev=>{const fs=[...ev.target.files];if(!fs.length)return;toast(fs.some(isHeif)?'Ukládám fotky (HEIF převádím, chvilku to trvá)…':'Ukládám fotky…');for(const f of fs){try{const b=await compress(f);const id='ph_'+uid();await DB.put('photos',id,b);photos.push(id);added.push(id)}catch(err){toast(err.message)}}drawP()};
@@ -91,7 +91,7 @@ function entryForm(opts){
   catch(e){plres.innerHTML=`<p class="muted">Hledání teď nejde, zkontrolujte internet. ${LM?'Bodík můžete dát ťuknutím do mapy.':'Místo můžete napsat a bodík doplnit později.'}</p>`}
   finally{setTimeout(()=>{plq.disabled=false},1200)}};
  plq.onclick=findPlace;plin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}});
- {const pl=document.getElementById('ptsl'),qd0=document.getElementById('qd');const up=()=>{const v=(PTS[x.c]||0)+(qd0&&qd0.checked?QPTS:0);pl.innerHTML=`${ic('star')}<span>Za tuhle výpravu ${ex?'máte':'získáte'} <b>${v} ${plural(v,'bod','body','bodů')}</b></span>`};up();if(qd0)qd0.addEventListener('change',up)}
+ {const pl=document.getElementById('ptsl'),qd0=document.getElementById('qd');const up=()=>{const v=(PTS[x.c]||0)+(qd0&&qd0.checked?QPTS:0);pl.innerHTML=`${ic('star')}<span>Za tohle rande ${ex?'máte':'získáte'} <b>${v} ${plural(v,'bod','body','bodů')}</b></span>`};up();if(qd0)qd0.addEventListener('change',up)}
  const sb=document.getElementById('stars');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s<=st))};
  document.getElementById('save').onclick=async()=>{
   const qd=document.getElementById('qd');const q=qd?qd.checked:false;const yum=document.getElementById('yd').checked?1:0;const date=document.getElementById('dt').value||today();const note=document.getElementById('nt').value.trim();
@@ -102,7 +102,7 @@ function entryForm(opts){
   const id=String(opts.id);const ak=D.active.find(k=>String(k.id)===id);const ne={uid:uid(),id,date,stars:s5(st),note,quest:q,yum,photos,idea:x,loc:L2,mt:now(),by:ME(),...(ak?{st:ak.start}:{}),...(ak&&ak.wh?{wh:1}:{})};D.entries.push(ne);D.active.filter(k=>String(k.id)===id).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==id);D.tried=D.tried.filter(k=>k!==id);await save();
   closeL();S.tab='denik';S.cat=null;S.lib=false;S.pair=[];S.month=[pd(date).getFullYear(),pd(date).getMonth()];render();toTop();
   buzz([15,70,25]);const pts=entryPts(ne);const after=progress();const nb=after.badges.filter(b=>!before.badges.includes(b)&&!(POPB&&POPB.has(b)));const from=Math.max(before.li,SEENL||0);
-  if(nb.length||after.li>from)celebFlow({pts,from,to:Math.max(after.li,from),badges:nb,by:ne});else toast(`+${pts} ${plural(pts,'bod','body','bodů')}, výprava je v deníku`)};
+  if(nb.length||after.li>from)celebFlow({pts,from,to:Math.max(after.li,from),badges:nb,by:ne});else toast(`+${pts} ${plural(pts,'bod','body','bodů')}, rande je v deníku`)};
  /* zavření bez uložení: smazat nově přidané fotky */
  closeHook=()=>{added.filter(p=>!(ex?ex.photos:[]).includes(p)).forEach(p=>DB.del('photos',p).catch(()=>{}))};
 }
@@ -196,7 +196,7 @@ function plannerSheet(id){
   pb.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{const v=c.dataset.ck;a.checked=a.checked.filter(i=>i!==v);if(c.checked)a.checked.push(v);a.mt=now();save();pb.querySelector('.cnt').textContent=`${a.checked.filter(i=>items.includes(i)).length}/${items.length}`});
   pb.querySelector('[data-a=plsave]').onclick=()=>{Object.assign(a,st,{mt:now()});save();closeL();render();toast(st.plan?`Naplánováno: ${relDay(st.plan)} v ${st.time}`:'Plán uložen')};
  };
- layer(`<div class="hd c-${x.c}">${sceneOf(x)}<div class="cap"><h2>Plán výpravy</h2><div>${esc(x.n)}</div></div><button class="x" data-a="close" aria-label="Zavřít">×</button></div><div class="ct" id="plbody"></div>`);
+ layer(`<div class="hd c-${x.c}">${sceneOf(x)}<div class="cap"><h2>Plán rande</h2><div>${esc(x.n)}</div></div><button class="x" data-a="close" aria-label="Zavřít">×</button></div><div class="ct" id="plbody"></div>`);
  draw();
 }
 
@@ -207,7 +207,7 @@ function progress(){return {li:lvIdx(points()),badges:earnedNames()}}
 
 /* úvodní průvodce */
 const ONB=[['compass','Vyberte délku','Hodinka, večer doma, půl dne, celý den nebo víkend. Aplikace vám ukáže dva nápady a vy si spolu vyberete. Když se nelíbí, dejte „Jiný“.','picnic'],
- ['star','Plňte side questy','Po startu výpravy se odemkne malá hravá výzva. Až budete hotoví, zapište výpravu do deníku s fotkami, hvězdičkami a poznámkou. Za všechno sbíráte body a odznaky.','castle'],
+ ['star','Plňte side questy','Po začátku rande se odemkne malá hravá výzva. Až budete hotoví, zapište rande do deníku s fotkami, hvězdičkami a poznámkou. Za všechno sbíráte body a odznaky.','castle'],
  ['download','Deník máte společný','Co zapíše jeden, uvidí do chvilky i druhý. Deník je v telefonu i v zabezpečeném úložišti, kam máte přístup jen vy dva. Funguje i bez internetu.','cabin']];
 function onboarding(i=0){
  const [icn,t,b,sc]=ONB[i];
@@ -237,7 +237,7 @@ function customForm(editId){
  <label class="fl" for="cn">Název</label><input type="text" id="cn" maxlength="60" value="${esc(ex?ex.n:'')}" placeholder="Třeba Snídaně na střeše">
  <label class="fl" for="cd">Krátký popis</label><textarea id="cd" rows="2" maxlength="200">${esc(ex?ex.d:'')}</textarea>
  <div class="row2"><div><label class="fl" for="cc">Délka</label>${sel('cc',Object.entries(CATS).filter(([k])=>k!=='z').map(([k,c])=>[k,c[0]]),ex?ex.c:'p')}</div><div><label class="fl" for="co">Kde</label>${sel('co',[[1,'Venku'],[0,'Doma / uvnitř']],ex?ex.o:1)}</div></div>
- <div class="row2"><div><label class="fl" for="cp">Cena</label>${sel('cp',[[0,'Zdarma'],[1,'do 200 Kč'],[2,'do 1000 Kč'],[3,'nad 1000 Kč']],ex?ex.p:0)}</div><div><label class="fl" for="ce">Náročnost</label>${sel('ce',[[1,'Pohoda'],[2,'Procházka'],[3,'Výprava']],ex?ex.e:1)}</div></div>
+ <div class="row2"><div><label class="fl" for="cp">Cena</label>${sel('cp',[[0,'Zdarma'],[1,'do 200 Kč'],[2,'do 1000 Kč'],[3,'nad 1000 Kč']],ex?ex.p:0)}</div><div><label class="fl" for="ce">Náročnost</label>${sel('ce',[[1,'Pohoda'],[2,'Procházka'],[3,'Dobrodružství']],ex?ex.e:1)}</div></div>
  <label class="fl" for="ca">Kam patří</label>${sel('ca',[['pisek','Písek'],['cb','Buďky'],['cz','Celé Česko (všude)']],ex?(ex.area||areaOf([ex.n,ex.d,ex.place].join(' '))||loc()):loc())}
  <label class="fl" for="ck">Jak daleko</label>${sel('ck',DIST.map(d=>[d,d==='v Budějovicích'?'V Buďkách':d[0].toUpperCase()+d.slice(1)]),ex?ex.km:'v Písku')}
  <label class="fl">Obrázek</label><div class="scenes" id="scs">${window.SCENES.keys.map(k=>`<button type="button" data-sc="${k}" class="${k===scn?'on':''}" aria-label="${k}">${scene(k)}</button>`).join('')}</div>

@@ -6,7 +6,7 @@ function render(){
  let v=S.tab==='vypravy'?(S.lib?vLib():S.cat?vCat():vHomeM()):{domu:vDomu,denik:vDenik3,mapa:vMapa,uspechy:vUspechy,nast:vNast}[S.tab]();
  const n=E().length;
  if(MAP&&!(S.tab==='denik'&&S.dview==='map')){MAP.remove();MAP=null}
- document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=false,domV=S.tab==='domu';const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy SKR<span class="amp">&amp;</span>FKR</h1>${homeV?`<small>${n?`${n} ${plural(n,'společná výprava','společné výpravy','společných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}</small>`:`<small>${n?`${n} ${plural(n,'uskutečněná výprava','uskutečněné výpravy','uskutečněných výprav')}`:(D.active.length?'První výprava právě běží':'První výprava teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small>`}</div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${homeV?heroDeco():''}${FOREST}`;
+ document.documentElement.classList.toggle('noc',S.tab==='vypravy'&&S.cat==='n'&&!S.lib);applyTheme();const homeV=false,domV=S.tab==='domu';const hero=document.getElementById('hero');hero.className='hero'+(homeV?' big':'');hero.innerHTML=`<div class="hin"><div class="hbar">${HLOGO}<div><h1>Výpravy SKR<span class="amp">&amp;</span>FKR</h1>${homeV?`<small>${n?`${n} ${plural(n,'společné rande','společná rande','společných rande')}`:(D.active.length?'První rande právě běží':'První rande teprve čeká')}</small>`:`<small>${n?`${n} ${plural(n,'uskutečněné rande','uskutečněná rande','uskutečněných rande')}`:(D.active.length?'První rande právě běží':'První rande teprve čeká')}${n&&D.active.length?` · ${D.active.length} právě ${D.active.length===1?'běží':'běží'}`:''}</small>`}</div></div>${homeV?`<div class="hi">${greet()},<br class="nb"> kam vyrazíme?</div>`:''}</div>${homeV?heroDeco():''}${FOREST}`;
  if(domV){hero.className='hero mod sub dom3';hero.innerHTML=`<div class="hin"><div class="h3row"><h1 class="mtitle">Výpravy SKR<span class="amp">&amp;</span>FKR</h1><span class="hi3">${greet()}</span></div></div>${FOREST}${heroDeco()}`}
  else{/* ostatní stránky: stejná hlavička s lesem a ročním obdobím, nižší a jen s nadpisem stránky */
   const ttl=S.tab==='vypravy'?(S.lib?'Knihovna nápadů':S.cat?CATS[S.cat][0]:'Naplánovat rande'):{denik:'Náš deník',mapa:'Kde všude jsme byli',uspechy:'Naše úspěchy',nast:'Nastavení'}[S.tab]||'';
@@ -63,7 +63,7 @@ document.addEventListener('click',e=>{
  else if(d.libcat){S.libCat=d.libcat;document.querySelectorAll('[data-libcat]').forEach(b=>b.classList.toggle('on',b===t));drawLib()}
  else if(d.onb)onboarding(+d.onb);
  else if(d.loc){D.loc=d.loc;save();S.pair=[];S.anim='cards';render()}
- else if(d.theme&&t.closest('.themesw')){D.theme=d.theme;save();render();toast(d.theme==='auto'?'Vzhled se řídí sluncem':d.theme==='day'?'Vzhled: Šalvěj':'Vzhled: Lesní noc')}
+ else if(d.theme&&t.closest('.themesw')){D.theme=d.theme;save();render();toast(d.theme==='auto'?'Vzhled se řídí sluncem':d.theme==='day'?'Vzhled: Den':'Vzhled: Noc')}
  else if(d.wstart){closeL();start(d.wstart,{wh:1})}
  else if(d.wprev){ideaDetail(d.wprev,'lib')}
  else if(d.plan){plannerSheet(d.plan)}
@@ -88,7 +88,7 @@ document.addEventListener('click',e=>{
  else if(d.entry)entryDetail(d.entry);
  else if(d.day)dayList(d.day);
  else if(d.editentry){const en=D.entries.find(k=>k.uid===d.editentry);closeL();if(en&&en.t==='z')zForm({uid:en.uid});else entryForm({uid:d.editentry})}
- else if(d.delentry){const en=D.entries.find(k=>k.uid===d.delentry);confirmBox('Smazat zápis?',`Zápis „${esc(en.idea.n)}“ z ${fd(en.date)} i jeho fotky zmizí. Výprava se vrátí mezi nápady.`,'Smazat',async()=>{for(const p of en.photos)await DB.del('photos',p);gone('e:'+en.uid);D.entries=D.entries.filter(k=>k!==en);await save();render();toast('Zápis smazán')},true)}
+ else if(d.delentry){const en=D.entries.find(k=>k.uid===d.delentry);confirmBox('Smazat zápis?',`Zápis „${esc(en.idea.n)}“ z ${fd(en.date)} i jeho fotky zmizí. Rande se vrátí mezi nápady.`,'Smazat',async()=>{for(const p of en.photos)await DB.del('photos',p);gone('e:'+en.uid);D.entries=D.entries.filter(k=>k!==en);await save();render();toast('Zápis smazán')},true)}
  else if(d.view){const en=D.entries.find(k=>k.photos.includes(d.view));const l=en?en.photos.map(p=>({p,e:en})):[{p:d.view}];openViewer(l,Math.max(0,l.findIndex(o=>o.p===d.view)),true)}
  else if(d.cedit)customForm(d.cedit);
  else if(d.cdel){const c=D.custom.find(k=>k.id===d.cdel);confirmBox('Smazat nápad?',`„${esc(c.n)}“ zmizí z nabídky. Zápisy v deníku zůstanou.`,'Smazat',()=>{gone('c:'+c.id);D.active.filter(a=>a.id===c.id).forEach(k=>gone('a:'+k.id+':'+k.start));D.custom=D.custom.filter(k=>k!==c);D.active=D.active.filter(a=>a.id!==c.id);save();reindex();render();toast('Nápad smazán')},true)}

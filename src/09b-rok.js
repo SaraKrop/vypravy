@@ -4,18 +4,18 @@ function storyYear(){const n=new Date(),y=n.getFullYear();const has=yy=>D.entrie
 /* velká barevná karta jen v sezóně ohlédnutí (prosinec až únor), jinak jen malý řádek v Úspěších */
 const storySeason=()=>{const m=new Date().getMonth();return m===11||m<2};
 function storyCta(where){const y=storyYear();if(!y)return '';const big=storySeason()&&where==='denik';if(where==='denik'&&!big)return '';const n=D.entries.filter(e=>e.date.startsWith(y+'-')).length;
- if(!big)return `<button class="yearrow" data-a="rok" data-y="${y}"><span class="ysp">${ic('sparkle')}</span><span><b>Váš rok ${y}</b><small>${n} ${plural(n,'výprava','výpravy','výprav')} jako příběh</small></span><span class="arr">›</span></button>`;
- return `<button class="yearcta" data-a="rok" data-y="${y}"><span class="ysp">${ic('sparkle')}</span><span><b>Váš rok ${y}</b><small>${n} ${plural(n,'výprava','výpravy','výprav')} jako příběh, ťukněte a listujte</small></span><span class="arr">›</span></button>`}
+ if(!big)return `<button class="yearrow" data-a="rok" data-y="${y}"><span class="ysp">${ic('sparkle')}</span><span><b>Váš rok ${y}</b><small>${n} ${plural(n,'zápis','zápisy','zápisů')} jako příběh</small></span><span class="arr">›</span></button>`;
+ return `<button class="yearcta" data-a="rok" data-y="${y}"><span class="ysp">${ic('sparkle')}</span><span><b>Váš rok ${y}</b><small>${n} ${plural(n,'zápis','zápisy','zápisů')} jako příběh, ťukněte a listujte</small></span><span class="arr">›</span></button>`}
 
 function storySlides(y){
  const E2=D.entries.filter(e=>e.date.startsWith(y+'-')).sort((a,b)=>a.date.localeCompare(b.date));if(!E2.length)return [];
  const pub=E2.filter(e=>e.idea.c!=='n');const S2=[];const cnt=(arr,f)=>{const m={};arr.forEach(e=>{const k=f(e);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
  const hrs=E2.reduce((s,e)=>s+(HRS[e.idea.c]||0),0);
- S2.push({c:'s1',h:`<p class="kick">SKR &amp; FKR</p><h1>Váš rok<br>${y}</h1><p class="lead">Příběh vašich výprav. Ťukněte vpravo a pokračujte.</p>`});
- S2.push({c:'s2',h:`<p class="kick">Spolu jste vyrazili na</p><div class="big" data-count="${E2.length}">0</div><p class="lead">${plural(E2.length,'výpravu','výpravy','výprav')}. To je zhruba ${hrs} ${plural(hrs,'hodina','hodiny','hodin')} jen pro vás dva.</p>`});
+ S2.push({c:'s1',h:`<p class="kick">SKR &amp; FKR</p><h1>Váš rok<br>${y}</h1><p class="lead">Příběh vašeho roku. Ťukněte vpravo a pokračujte.</p>`});
+ S2.push({c:'s2',h:`<p class="kick">Spolu jste vyrazili na</p><div class="big" data-count="${E2.length}">0</div><p class="lead">${plural(E2.length,'zápis','zápisy','zápisů')}. To je zhruba ${hrs} ${plural(hrs,'hodina','hodiny','hodin')} jen pro vás dva.</p>`});
  const mo=Array(12).fill(0);E2.forEach(e=>mo[+e.date.slice(5,7)-1]++);const mx=Math.max(...mo),best=mo.indexOf(mx);
  const MG=['lednu','únoru','březnu','dubnu','květnu','červnu','červenci','srpnu','září','říjnu','listopadu','prosinci'];
- S2.push({c:'s3',h:`<p class="kick">Nejvíc jste toho stihli v</p><h2>${MG[best]}</h2><div class="bars">${mo.map((v,i)=>`<i style="--h:${mx?Math.max(4,Math.round(v/mx*100)):4}%" class="${i===best?'on':''}"><em>${'LÚBDKČČSZŘLP'[i]}</em></i>`).join('')}</div><p class="lead">${mx} ${plural(mx,'výprava','výpravy','výprav')} za jediný měsíc.</p>`});
+ S2.push({c:'s3',h:`<p class="kick">Nejvíc jste toho stihli v</p><h2>${MG[best]}</h2><div class="bars">${mo.map((v,i)=>`<i style="--h:${mx?Math.max(4,Math.round(v/mx*100)):4}%" class="${i===best?'on':''}"><em>${'LÚBDKČČSZŘLP'[i]}</em></i>`).join('')}</div><p class="lead">${mx} ${plural(mx,'zápis','zápisy','zápisů')} za jediný měsíc.</p>`});
  const cats=cnt(E2,e=>CATS[e.idea.c]?CATS[e.idea.c][0]:'');
  if(cats.length)S2.push({c:'s4',h:`<p class="kick">Nejčastěji jste vyráželi na</p><h2>${esc(cats[0][0])}</h2><div class="pills">${cats.map(([k,v])=>`<span>${esc(k)} <b>${v}×</b></span>`).join('')}</div>`});
  const kinds=cnt(pub,e=>kindOf(e.idea)).filter(k=>k[0]!=='ostatní');
@@ -32,8 +32,8 @@ function storySlides(y){
  const notes=pub.filter(e=>e.note&&e.note.length>=8);
  if(notes.length){const e=notes[Math.floor(Math.random()*notes.length)];S2.push({c:'s9',h:`<p class="kick">Jedna vzpomínka za všechny</p><blockquote class="nq">„${esc(e.note.length>220?e.note.slice(0,217)+'…':e.note)}“<cite>${esc(e.idea.n)} · ${fd(e.date)}</cite></blockquote>`})}
  const pts=E2.reduce((s,e)=>s+(PTS[e.idea.c]||0)+(e.quest?QPTS:0),0);const lv=LVL[progress().li][1];
- S2.push({c:'s10',h:`<p class="kick">Letos jste získali</p><div class="big" data-count="${pts}">0</div><p class="lead">${plural(pts,'bod','body','bodů')}. Teď jste ${esc(lv)}.</p>${pub.length?`<p class="lead lsm">První výprava roku: ${esc(pub[0].idea.n)} (${fd(pub[0].date)}).${pub.length>1?` Zatím poslední: ${esc(pub[pub.length-1].idea.n)}.`:''}</p>`:''}`});
- S2.push({c:'s11',h:`<p class="kick">A co dál?</p><h2>Na co se těšíte v roce ${y+1}?</h2><p class="lead">Ať je ještě víc výprav, questů a fotek.</p><div class="sbtns"><button class="btn g" data-a="rokdal">${ic('compass')} Vybrat další výpravu</button><button class="btn ghost" data-a="rokzav">Zavřít</button></div>`});
+ S2.push({c:'s10',h:`<p class="kick">Letos jste získali</p><div class="big" data-count="${pts}">0</div><p class="lead">${plural(pts,'bod','body','bodů')}. Teď jste ${esc(lv)}.</p>${pub.length?`<p class="lead lsm">První zápis roku: ${esc(pub[0].idea.n)} (${fd(pub[0].date)}).${pub.length>1?` Zatím poslední: ${esc(pub[pub.length-1].idea.n)}.`:''}</p>`:''}`});
+ S2.push({c:'s11',h:`<p class="kick">A co dál?</p><h2>Na co se těšíte v roce ${y+1}?</h2><p class="lead">Ať je ještě víc rande, zážitků, questů a fotek.</p><div class="sbtns"><button class="btn g" data-a="rokdal">${ic('compass')} Vybrat další rande</button><button class="btn ghost" data-a="rokzav">Zavřít</button></div>`});
  return S2}
 
 let STORY=null;

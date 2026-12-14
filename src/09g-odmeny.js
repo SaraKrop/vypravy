@@ -10,14 +10,14 @@ function crossEntry(li){const arr=[...E()].sort((p,q)=>p.date.localeCompare(q.da
 
 /* zásobník odměn: m = měsíce, kdy dává smysl */
 const REW=[
- ['zmrzlina','Zmrzlinový pohár pro oba','Cestou z příští výpravy se zastavíte na zmrzlinu.','icecream','do 100 Kč',0,[4,5,6,7,8,9,10]],
+ ['zmrzlina','Zmrzlinový pohár pro oba','Cestou z příštího rande se zastavíte na zmrzlinu.','icecream','do 100 Kč',0,[4,5,6,7,8,9,10]],
  ['film','Filmový večer s dobrotami','Popcorn, nachos a oblíbené pití na večer doma.','movie','do 100 Kč',0],
  ['svarak','Svařák a trdelník na trzích','Na adventních trzích si dáte svařák a něco sladkého.','punch','do 100 Kč',0,[11,12]],
  ['masaz','Kupon: masáž od toho druhého','20 minut masáže zad, uplatníte kdykoli.','massage','zdarma',0],
  ['snidane','Kupon: snídaně do postele','Jeden z vás připraví snídani a donese ji až do postele.','pancake','zdarma',0],
  ['kytka','Nová rostlinka do bytu','Vyberete spolu kytku a dáte jí jméno.','flowers','do 100 Kč',0],
- ['sladkosti','Sladkosti na další výpravu','Pytlík oblíbených dobrot, otevřít až na cestě.','picnic','do 100 Kč',0],
- ['vyber','Kupon: příští rande vybírám já','Kdo kupon uplatní, vybere příští výpravu bez debaty.','letter','zdarma',0],
+ ['sladkosti','Sladkosti na další rande','Pytlík oblíbených dobrot, otevřít až na cestě.','picnic','do 100 Kč',0],
+ ['vyber','Kupon: příští rande vybírám já','Kdo kupon uplatní, vybere příští rande bez debaty.','letter','zdarma',0],
  ['piva','Dvě nová piva na večer','Vyberete dvě piva, která jste ještě nepili, a ochutnáte je doma.','beer','do 100 Kč',0],
  ['peceni','Suroviny na sladké pečení','Koupíte, co je potřeba, a upečete spolu něco dobrého.','cake','do 100 Kč',0],
  ['kafe','Kafe s sebou na vyhlídku','Dvě kafe s sebou a lavička s výhledem.','lookout','do 100 Kč',0],
@@ -29,7 +29,7 @@ const REW=[
  ['lodicka','Lodička nebo paddleboard na pár hodin','Půjčíte si něco na vodu a vyrazíte.','kayak','do 500 Kč',1,[5,6,7,8,9]],
  ['deskovka','Nová deskovka','Hra do 500 Kč, kterou rozehrajete ještě ten večer.','games','do 500 Kč',1],
  ['koncert','Koncert nebo divadlo v malém klubu','Lístky pro dva na něco, kam byste jinak nešli.','music','do 500 Kč',1],
- ['fotky','Fotky z výprav na papíře','Necháte vytisknout nejhezčí fotky z deníku.','photo','do 500 Kč',1]];
+ ['fotky','Fotky z deníku na papíře','Necháte vytisknout nejhezčí fotky z deníku.','photo','do 500 Kč',1]];
 const rwById=id=>REW.find(r=>r[0]===id);
 const rwImg=r=>sceneSq({own:1,sc:r[3],c:'h',n:r[0],id:'rw'+r[0]});
 const rwOf=li=>(D.rewards||[]).find(r=>r.lv===li+1&&!(D.gone||{})['r:'+r.lv]);
@@ -59,7 +59,7 @@ const confetti=()=>`<div class="party">${Array.from({length:30},(_,i)=>`<i style
 let SEENL=null,POPB=null;
 async function celebLoad(){
  let l=await DB.get('kv','seenL').catch(()=>null);if(typeof l!=='number'){l=window.PROTO?lvIdx(points()):0;DB.put('kv','seenL',l).catch(()=>{})}SEENL=l;
- let b=await DB.get('kv','popB').catch(()=>null);if(!Array.isArray(b)){b=(window.PROTO?BADGES:BADGES.slice(0,30)).filter(x=>x[3](E())).map(x=>x[1]);DB.put('kv','popB',b).catch(()=>{})}POPB=new Set(b)}
+ let b=bRen(await DB.get('kv','popB').catch(()=>null));if(!Array.isArray(b)){b=(window.PROTO?BADGES:BADGES.slice(0,30)).filter(x=>x[3](E())).map(x=>x[1]);DB.put('kv','popB',b).catch(()=>{})}POPB=new Set(b)}
 function celebMark(li,names){if(SEENL==null)return;if(li>SEENL){SEENL=li;DB.put('kv','seenL',li).catch(()=>{})}let ch=0;for(const n of names||[])if(!POPB.has(n)){POPB.add(n);ch=1}if(ch)DB.put('kv','popB',[...POPB]).catch(()=>{})}
 
 /* oslava: nová úroveň (s truhlou), potom nové odznaky jeden po druhém */
@@ -70,14 +70,14 @@ function celebFlow(o){
  const show=n=>{const s=steps[n],last=n===steps.length-1,nextBtn=last?fin():`<button class="btn g" id="cnext">${steps[n+1].t==='b'?'Další odznak ›':'Dál ›'}</button>`;
   if(s.t==='lvl'){const li=o.to,rw=rwOf(li),by=o.by||crossEntry(li);
    layer(`${confetti()}<div class="small celeb lvc"><div class="ckick">Nová úroveň · ${li+1} z ${LVL.length}</div><div class="cmed lvwrap"><span class="rays"></span>${lvEmblem(li)}</div><h2 class="lvn">Jste ${esc(LVL[li][1])}!</h2>
-   <p class="muted">${by&&by.idea.c!=='n'?`Za výpravu „${esc(by.idea.n)}“ jste přeskočili ${LVL[li][0]} bodů.`:by?`Poslední výpravou jste přeskočili ${LVL[li][0]} bodů.`:`Máte už ${points()} bodů.`}</p>
+   <p class="muted">${by&&by.idea.c!=='n'?`Za ${by.t==='z'?'zážitek':'rande'} „${esc(by.idea.n)}“ jste přeskočili ${LVL[li][0]} bodů.`:by?`Posledním zápisem jste přeskočili ${LVL[li][0]} bodů.`:`Máte už ${points()} bodů.`}</p>
    ${rw?`<div class="rwgot">${rwById(rw.id)?rwImg(rwById(rw.id)):''}<div><small>Odměnu už jste vybrali</small><b>${esc((rwById(rw.id)||[,'Odměna'])[1])}</b></div></div><div class="center" style="margin-top:14px">${nextBtn}</div>`
    :`<div class="chestw shake">${chestSvg()}</div><p class="muted" style="margin-top:0">Za novou úroveň na vás čeká truhla s ${isBig(li)?'velkou odměnou (do 500 Kč)':'odměnou (do 100 Kč)'}.</p><div class="center" style="margin-top:10px"><button class="btn g" id="copen">Otevřít truhlu</button><button class="btn ghost" id="clater">Později</button></div>`}</div>`);
    const op=document.getElementById('copen');if(op)op.onclick=()=>openChest(li,()=>last?(closeL(),render()):show(n+1));
    const lt=document.getElementById('clater');if(lt)lt.onclick=()=>{toast('Truhla počká v Úspěších');last?(closeL(),render()):show(n+1)}}
   else{const b=BADGES[s.i],cntB=q.length;
    layer(`${confetti()}<div class="small celeb"><div class="ckick">${cntB>1?`Nový odznak · ${s.k+1} z ${cntB}`:'Nový odznak!'}</div><div class="cmed"><span class="rays"></span>${medal(s.i,true,'pop')}</div><h2>${esc(b[1])}</h2><p class="bgoal">${esc(b[2][0].toUpperCase()+b[2].slice(1))}</p>
-   ${n===0&&o.pts?`<p class="muted" style="text-align:center">+${o.pts} ${plural(o.pts,'bod','body','bodů')} za výpravu. Jen tak dál!</p>`:''}<div class="center" style="margin-top:14px">${nextBtn}</div></div>`)}
+   ${n===0&&o.pts?`<p class="muted" style="text-align:center">+${o.pts} ${plural(o.pts,'bod','body','bodů')} za zápis. Jen tak dál!</p>`:''}<div class="center" style="margin-top:14px">${nextBtn}</div></div>`)}
   const nx=document.getElementById('cnext');if(nx)nx.onclick=()=>show(n+1)};
  show(0)}
 /* zpětná kompatibilita (prototyp: Ukázat gratulaci) */
@@ -88,7 +88,7 @@ function openChest(li,after){
  const rw=rwOf(li);if(rw){toast('Odměnu za tuhle úroveň už máte');if(after)after();return}
  const opts=rwOpts(li);let pick=null;
  layer(`<div class="small chsheet">${confetti()}<div class="chestw" id="chw">${chestSvg()}</div><h2 style="text-align:center;margin-top:4px">Vyberte si jednu odměnu</h2>
- <p class="muted" style="text-align:center;margin:0 0 4px">Úroveň ${li+1} · ${esc(LVL[li][1])} · ${rwLimit(li)}. Platí z Fondu výprav. Druhý z vás uvidí, co jste vybrali.</p>
+ <p class="muted" style="text-align:center;margin:0 0 4px">Úroveň ${li+1} · ${esc(LVL[li][1])} · ${rwLimit(li)}. Platí z Fondu odměn. Druhý z vás uvidí, co jste vybrali.</p>
  <div class="rwl">${opts.map((r,k)=>`<button type="button" class="rwc" data-rw="${r[0]}" style="animation-delay:${.55+k*.12}s"><span class="rwi">${rwImg(r)}</span><span class="rwt"><b>${esc(r[1])}</b><small>${esc(r[2])}</small></span><span class="rwp">${r[4]==='zdarma'?'zdarma':r[4].replace('do ','')}</span></button>`).join('')}</div>
  <div class="center" style="margin-top:14px"><button class="btn g" id="rwok" disabled>Vyberte odměnu</button><button class="btn ghost" id="rwlater">Vybereme později</button></div></div>`);
  const w=document.getElementById('chw');requestAnimationFrame(()=>setTimeout(()=>w&&w.classList.add('open'),60));buzz([10,40,20]);
@@ -106,7 +106,7 @@ function rewardBlock(){
  return `<div class="secth" style="margin-top:24px"><b>Naše odměny</b><span>z truhel za úrovně</span></div>
  ${pend.map(i=>`<button class="rwrow chestrow" data-chest="${i}"><span class="rwi chi">${chestSvg()}</span><span class="rwt"><b>Truhla za úroveň ${i+1}</b><small>${esc(LVL[i][1])} · ${rwLimit(i)} · čeká na otevření</small></span><span class="chv">›</span></button>`).join('')}
  ${rs.map(row).join('')}
- ${!pend.length&&!rs.length?`<p class="note">První truhla vás čeká na úrovni 2 (${esc(LVL[1][1])}). Odměnu platíte z Fondu výprav.</p>`:''}`}
+ ${!pend.length&&!rs.length?`<p class="note">První truhla vás čeká na úrovni 2 (${esc(LVL[1][1])}). Odměnu platíte z Fondu odměn.</p>`:''}`}
 async function rewardUse(lv){const r=(D.rewards||[]).find(k=>k.lv===+lv);if(!r)return;r.used=today();r.mt=now();await save();render();toast('Užito! Ať se líbilo')}
 
 /* po otevření aplikace: oslava toho, co přibylo (třeba výprava zapsaná na druhém telefonu) */

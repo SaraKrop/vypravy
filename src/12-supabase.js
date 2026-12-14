@@ -86,7 +86,7 @@ async function cloudSync(manual){
  }finally{CLOUD.busy=false;if(CLOUD.pend){CLOUD.pend=false;schedSync()}}}
 const ago=t=>{if(!t)return 'zatím ne';const m=Math.round((Date.now()-t)/6e4);return m<1?'před chvílí':m<60?`před ${m} min`:`v ${new Date(t).getHours()}:${String(new Date(t).getMinutes()).padStart(2,'0')}`};
 function cloudBlock(){const s=CLOUD.s;if(!s)return '';
- return `<div class="setblock sync"><b>Společný deník</b><p class="note" style="margin:4px 0 12px">Přihlášen${s.name==='Sára'?'a':''} ${esc(s.name||'')} (${esc(s.email||'')}). Deník se sám srovnává s ${s.name==='Sára'?'Fílovým':'Sářiným'} telefonem.<br><span class="${CLOUD.err?'cerr':'cok'}">${CLOUD.err?esc(CLOUD.err):'Srovnáno '+ago(CLOUD.last)}</span></p>
+ return `<div class="setblock sync"><b>Společný deník</b><p class="note" style="margin:4px 0 12px">Přihlášen${s.name==='Sára'?'a':''} ${s.name==='Sára'?'SKR':s.name?'FKR':''} (${esc(s.email||'')}). Deník se sám srovnává s telefonem ${s.name==='Sára'?'FKR':'SKR'}.<br><span class="${CLOUD.err?'cerr':'cok'}">${CLOUD.err?esc(CLOUD.err):'Srovnáno '+ago(CLOUD.last)}</span></p>
  <div class="syncbtns"><button class="btn ghost" data-a="syncnow">${ic('refresh')}Srovnat teď</button><button class="btn ghost" data-a="pwchange">Změnit heslo</button></div><button class="linkb" data-a="logout">Odhlásit se</button></div>`}
 function showGate(){if(document.getElementById('gate'))return;const g=document.createElement('div');g.id='gate';g.className='gate';
  g.innerHTML=`<form class="gin" autocomplete="on">${HLOGO}<h1>Výpravy SKR<span class="amp">&amp;</span>FKR</h1><p>Přihlaste se, ať máte deník společný na obou telefonech.</p>
