@@ -20,7 +20,7 @@ function heroDeco(){const se=heroSeason(),night=document.documentElement.dataset
 function vLib(){
  return `<button class="back" data-a="home">‹ Zpět</button><h2>Knihovna nápadů</h2>
 <label class="searchbox">${ic('search')}<input type="search" id="libq" placeholder="Hledat: kavárna, Zvíkov, pivo…" value="${esc(S.q)}" autocomplete="off"></label>
-<div class="chips">${[['all','Vše'],...Object.entries(CATS).filter(([k])=>k!=='n'||showNoc()).map(([k,c])=>[k,c[0]])].map(([k,l])=>`<button class="chip ${S.libCat===k?'on':''}" data-libcat="${k}">${l}</button>`).join('')}</div>
+<div class="chips">${[['all','Vše'],...Object.entries(CATS).filter(([k])=>k!=='z'&&(k!=='n'||showNoc())).map(([k,c])=>[k,c[0]])].map(([k,l])=>`<button class="chip ${S.libCat===k?'on':''}" data-libcat="${k}">${l}</button>`).join('')}</div>
 <div id="libl"></div>`}
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function drawLib(){
@@ -72,7 +72,7 @@ function drawMap(){
 }
 
 /* úspěchy */
-const E=()=>D.entries;const sc=x=>x.idea.sc;
+const E=()=>D.entries.filter(x=>x.t!=='z'); /* rande; zážitky zvlášť (EZ) */const sc=x=>x.idea.sc;
 /* ňaminka: u zápisu se dá zaškrtnout („Ňaminka byla“); starší zápisy bez volby berou hodnotu z nápadu */
 const eYum=x=>x.yum!==undefined?!!x.yum:!!x.idea.yum;
 const yums=e=>e.filter(eYum).length;

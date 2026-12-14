@@ -45,7 +45,7 @@ function ideaDetail(id,from){
 
 function start(id,o){
  if(D.active.length>=3){layer(`<div class="small"><h2>Máte rozběhnuté 3 výpravy</h2><p class="muted">Najednou můžou být rozpracované nejvýš tři. Než začnete novou, nějakou dokončete nebo vzdejte.</p>${D.active.map(a=>{const x=byId(a.id)||a.idea;return `<div class="arow" style="margin-top:8px"><div class="th">${sceneSq(x)}</div><div><b>${esc(x.n)}</b><span>${CATS[x.c][0]}</span></div><button class="btn warn sm" style="margin-left:auto" data-giveup="${esc(a.id)}">Vzdát</button></div>`}).join('')}<div class="center" style="margin-top:18px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`);return}
- const x=byId(id);D.active.push({id:String(id),start:today(),plan:'',mt:now(),...(o&&o.wh?{wh:1}:{}),idea:{...snap(x),d:x.d}});save();S.pair=S.pair.filter(k=>k!==String(id));render();S.qpop=1;ideaDetail(id);S.qpop=0;buzz([12,60,18]);toast('Výprava začala, side quest je odemčený')}
+ const x=byId(id);D.active.push({id:String(id),start:today(),plan:'',mt:now(),by:ME(),...(o&&o.wh?{wh:1}:{}),idea:{...snap(x),d:x.d}});save();S.pair=S.pair.filter(k=>k!==String(id));render();S.qpop=1;ideaDetail(id);S.qpop=0;buzz([12,60,18]);toast('Výprava začala, side quest je odemčený')}
 
 function giveUp(id){const a=D.active.find(k=>String(k.id)===String(id));const x=byId(id)||(a&&a.idea);
  confirmBox('Vzdát výpravu?',`„${esc(x.n)}“ se vrátí mezi nápady se štítkem <b>Už jsme to zkoušeli</b>. Můžete si ji vybrat znovu kdykoli.`,'Vzdát výpravu',()=>{D.active.filter(k=>String(k.id)===String(id)).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==String(id));if(!D.tried.includes(String(id)))D.tried.push(String(id));save();render();toast('Vzdáno. Výprava se vrátila mezi nápady.')})}
@@ -55,10 +55,10 @@ function entryForm(opts){
  const ex=opts.uid?D.entries.find(e=>e.uid===opts.uid):null;
  const a=opts.id?D.active.find(k=>String(k.id)===String(opts.id)):null;
  const x=ex?ex.idea:(byId(opts.id)?snap(byId(opts.id)):a.idea);
- let st=ex?ex.stars:5;let photos=ex?ex.photos.slice():[];const added=[];
+ let st=ex?s3(ex.stars):3;let photos=ex?ex.photos.slice():[];const added=[];
  layer(`<div class="hd c-${x.c}">${sceneOf(x)}<div class="cap"><h2>${esc(x.n)}</h2><div>${ex?'Upravit zápis':'Zápis do deníku'}</div></div><button class="x" data-a="close" aria-label="Zavřít">×</button></div>
  <div class="ct"><label class="fl" for="dt">Datum</label><input type="date" id="dt" value="${ex?ex.date:today()}">
- <label class="fl">Hodnocení</label><div class="stars" id="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" class="${n<=st?'on':''}" aria-label="${n} z 5">★</button>`).join('')}</div>
+ <label class="fl">Hodnocení</label><div class="stars" id="stars">${[1,2,3].map(n=>`<button type="button" data-s="${n}" class="${n<=st?'on':''}" aria-label="${n} z 3">★</button>`).join('')}</div>
  ${x.q?`<label class="check"><input type="checkbox" id="qd" ${!ex||ex.quest?'checked':''}><span>Side quest splněn <span class="qpts">+${QPTS} b.</span><br><span class="muted" style="font-weight:600">${esc(x.q)}</span></span></label>`:''}
  <label class="check"><input type="checkbox" id="yd" ${(ex?eYum(ex):x.yum)?'checked':''}><span>Ňaminka byla<br><span class="muted" style="font-weight:600">Dobré jídlo, kafe nebo zákusek</span></span></label>
  <label class="fl" for="pl">Kde to bylo</label><div class="plrow"><input type="text" id="pl" value="${esc(ex?ePlace(ex):(x.place||''))}" placeholder="Třeba Lipno, chata u lesa" enterkeyhint="search"><button type="button" class="btn ghost sm" id="plq">${ic('search')}Najít</button></div><div class="plres" id="plres"></div>
@@ -97,9 +97,9 @@ function entryForm(opts){
   const qd=document.getElementById('qd');const q=qd?qd.checked:false;const yum=document.getElementById('yd').checked?1:0;const date=document.getElementById('dt').value||today();const note=document.getElementById('nt').value.trim();
   const plc=document.getElementById('pl').value.trim();const L2=loc?{lat:loc.lat,lon:loc.lon,place:plc}:{none:1,place:plc};
   closeHook=null;
-  if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:st,note,quest:q,yum,photos,loc:L2,mt:now()});await save();closeL();render();toast('Zápis upraven');return}
+  if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:s5(st),note,quest:q,yum,photos,loc:L2,mt:now()});await save();closeL();render();toast('Zápis upraven');return}
   const before=progress();
-  const id=String(opts.id);const ak=D.active.find(k=>String(k.id)===id);const ne={uid:uid(),id,date,stars:st,note,quest:q,yum,photos,idea:x,loc:L2,mt:now(),...(ak?{st:ak.start}:{}),...(ak&&ak.wh?{wh:1}:{})};D.entries.push(ne);D.active.filter(k=>String(k.id)===id).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==id);D.tried=D.tried.filter(k=>k!==id);await save();
+  const id=String(opts.id);const ak=D.active.find(k=>String(k.id)===id);const ne={uid:uid(),id,date,stars:s5(st),note,quest:q,yum,photos,idea:x,loc:L2,mt:now(),by:ME(),...(ak?{st:ak.start}:{}),...(ak&&ak.wh?{wh:1}:{})};D.entries.push(ne);D.active.filter(k=>String(k.id)===id).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==id);D.tried=D.tried.filter(k=>k!==id);await save();
   closeL();S.tab='denik';S.cat=null;S.lib=false;S.pair=[];S.month=[pd(date).getFullYear(),pd(date).getMonth()];render();toTop();
   buzz([15,70,25]);const pts=entryPts(ne);const after=progress();const nb=after.badges.filter(b=>!before.badges.includes(b)&&!(POPB&&POPB.has(b)));const from=Math.max(before.li,SEENL||0);
   if(nb.length||after.li>from)celebFlow({pts,from,to:Math.max(after.li,from),badges:nb,by:ne});else toast(`+${pts} ${plural(pts,'bod','body','bodů')}, výprava je v deníku`)};
@@ -201,7 +201,7 @@ function plannerSheet(id){
 }
 
 /* oslavy */
-function points(){return E().reduce((s,x)=>s+entryPts(x),0)}
+function points(){return D.entries.reduce((s,x)=>s+entryPts(x),0)}
 function progress(){return {li:lvIdx(points()),badges:earnedNames()}}
 /* celebrate() je v 09e-odznaky.js */
 
@@ -218,7 +218,7 @@ function onboarding(i=0){
 async function entryDetail(u){
  const e=D.entries.find(k=>k.uid===u);if(!e)return;const x=e.idea;LNOC=x.c==='n';
  layer(`<div class="hd c-${x.c}">${sceneOf(x)}<div class="cap"><h2>${esc(x.n)}</h2><div>${fd(e.date)} · ${CATS[x.c]?CATS[x.c][0]:''}</div></div><button class="x" data-a="close" aria-label="Zavřít">×</button></div>
- <div class="ct"><div style="font-size:30px;letter-spacing:2px;margin-top:10px"><span class="gold">${'★'.repeat(e.stars||0)}</span><span style="color:var(--line)">${'★'.repeat(5-(e.stars||0))}</span></div>
+ <div class="ct"><div style="font-size:30px;letter-spacing:2px;margin-top:10px"><span class="gold">${'★'.repeat(s3(e.stars))}</span><span style="color:var(--line)">${'★'.repeat(3-s3(e.stars))}</span></div>${e.t==='z'?`<div class="ztags">${(e.tags||[]).map(k=>{const z=ZTAGS.find(q=>q[0]===k);return z?`<span>${z[1]}</span>`:''}).join('')}${e.loc&&e.loc.place?`<span class="pl">${ic('pin')}${esc(e.loc.place)}</span>`:''}</div>`:''}${e.by?`<p class="muted" style="margin:6px 0 0">Zapsal${e.by==='SKR'?'a':''} ${e.by}</p>`:''}
  ${e.note?`<p style="font-size:18px;font-weight:700;margin:8px 0 0;white-space:pre-wrap">„${esc(e.note)}“</p>`:'<p class="muted">Bez poznámky.</p>'}
  ${x.q?`<div class="quest ${e.quest?'qok':'qno'}">${ic(e.quest?'check':'xmark')}<div><b>Side quest ${e.quest?'splněn':'nesplněn'}${e.quest?` <span class="qpts">+${QPTS} bodů</span>`:''}</b>${esc(x.q)}</div></div>`:''}
  <h3>Fotky</h3>${e.photos.length?`<div class="photos">${e.photos.map(p=>`<button class="ph" data-view="${p}"><img alt="" data-ph="${p}"></button>`).join('')}</div>`:'<p class="muted">Žádné fotky.</p>'}
@@ -235,7 +235,7 @@ function customForm(editId){
  layer(`<div class="small"><h2>${ex?'Upravit nápad':'Nový vlastní nápad'}</h2>
  <label class="fl" for="cn">Název</label><input type="text" id="cn" maxlength="60" value="${esc(ex?ex.n:'')}" placeholder="Třeba Snídaně na střeše">
  <label class="fl" for="cd">Krátký popis</label><textarea id="cd" rows="2" maxlength="200">${esc(ex?ex.d:'')}</textarea>
- <div class="row2"><div><label class="fl" for="cc">Délka</label>${sel('cc',Object.entries(CATS).map(([k,c])=>[k,c[0]]),ex?ex.c:'p')}</div><div><label class="fl" for="co">Kde</label>${sel('co',[[1,'Venku'],[0,'Doma / uvnitř']],ex?ex.o:1)}</div></div>
+ <div class="row2"><div><label class="fl" for="cc">Délka</label>${sel('cc',Object.entries(CATS).filter(([k])=>k!=='z').map(([k,c])=>[k,c[0]]),ex?ex.c:'p')}</div><div><label class="fl" for="co">Kde</label>${sel('co',[[1,'Venku'],[0,'Doma / uvnitř']],ex?ex.o:1)}</div></div>
  <div class="row2"><div><label class="fl" for="cp">Cena</label>${sel('cp',[[0,'Zdarma'],[1,'do 200 Kč'],[2,'do 1000 Kč'],[3,'nad 1000 Kč']],ex?ex.p:0)}</div><div><label class="fl" for="ce">Náročnost</label>${sel('ce',[[1,'Pohoda'],[2,'Procházka'],[3,'Výprava']],ex?ex.e:1)}</div></div>
  <label class="fl" for="ca">Kam patří</label>${sel('ca',[['pisek','Písek'],['cb','Buďky'],['cz','Celé Česko (všude)']],ex?(ex.area||areaOf([ex.n,ex.d,ex.place].join(' '))||loc()):loc())}
  <label class="fl" for="ck">Jak daleko</label>${sel('ck',DIST.map(d=>[d,d==='v Budějovicích'?'V Buďkách':d[0].toUpperCase()+d.slice(1)]),ex?ex.km:'v Písku')}

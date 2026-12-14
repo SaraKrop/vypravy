@@ -7,7 +7,7 @@
  if(CLOUD_ON){CLOUD.s=await DB.get('kv','session').catch(()=>null)||null;
   addEventListener('online',()=>cloudSync());setInterval(()=>{if(!document.hidden)cloudSync()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSync()})}
- reindex();await seenLoad();await celebLoad();
+ reindex();await seenLoad();await celebLoad();await newsLoad();
  /* první vykreslení až s písmem (nejdéle 1,5 s), ať karty po chvilce nemění velikost */
  try{if(document.fonts)await Promise.race([Promise.all(['500','700','800','900'].map(w=>document.fonts.load(w+' 16px "Nunito App"','Aáčř'))),new Promise(r=>setTimeout(r,1500))])}catch(_){}
  render();

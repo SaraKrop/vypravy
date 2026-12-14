@@ -1,6 +1,6 @@
 /* ---------- konstanty ---------- */
-const CATS={h:['Hodinka','do 1 hodiny','cafe'],v:['Večer doma','2–3 hodiny','home'],p:['Půl dne','asi 4 hodiny','picnic'],d:['Celý den','od rána do večera','castle'],w:['Víkend','2 dny','tent'],n:['Na noc','jen pro vás dva','nanoc']};
-const PTS={h:10,v:15,p:25,d:35,w:50,n:20},HRS={h:1,v:3,p:4,d:9,w:30,n:3};
+const CATS={h:['Hodinka','do 1 hodiny','cafe'],v:['Večer doma','2–3 hodiny','home'],p:['Půl dne','asi 4 hodiny','picnic'],d:['Celý den','od rána do večera','castle'],w:['Víkend','2 dny','tent'],n:['Na noc','jen pro vás dva','nanoc'],z:['Zážitek','mimo rande','talk']};
+const PTS={h:10,v:15,p:25,d:35,w:50,n:20,z:10},HRS={h:1,v:3,p:4,d:9,w:30,n:3,z:0};
 const HOT=['','Romantické','Hravé','Odvážné','Pro experty'];
 const showNoc=()=>D.shownoc!==false&&allIdeas().some(x=>x.c==='n'); /* kategorie Na noc: jen se soukromým balíčkem a se zapnutým přepínačem */
 const EFF=['','Pohoda','Procházka','Výprava'];

@@ -11,7 +11,7 @@ function storySlides(y){
  const E2=D.entries.filter(e=>e.date.startsWith(y+'-')).sort((a,b)=>a.date.localeCompare(b.date));if(!E2.length)return [];
  const pub=E2.filter(e=>e.idea.c!=='n');const S2=[];const cnt=(arr,f)=>{const m={};arr.forEach(e=>{const k=f(e);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
  const hrs=E2.reduce((s,e)=>s+(HRS[e.idea.c]||0),0);
- S2.push({c:'s1',h:`<p class="kick">Sára a Fíla</p><h1>Váš rok<br>${y}</h1><p class="lead">Příběh vašich výprav. Ťukněte vpravo a pokračujte.</p>`});
+ S2.push({c:'s1',h:`<p class="kick">SKR &amp; FKR</p><h1>Váš rok<br>${y}</h1><p class="lead">Příběh vašich výprav. Ťukněte vpravo a pokračujte.</p>`});
  S2.push({c:'s2',h:`<p class="kick">Spolu jste vyrazili na</p><div class="big" data-count="${E2.length}">0</div><p class="lead">${plural(E2.length,'výpravu','výpravy','výprav')}. To je zhruba ${hrs} ${plural(hrs,'hodina','hodiny','hodin')} jen pro vás dva.</p>`});
  const mo=Array(12).fill(0);E2.forEach(e=>mo[+e.date.slice(5,7)-1]++);const mx=Math.max(...mo),best=mo.indexOf(mx);
  const MG=['lednu','únoru','březnu','dubnu','květnu','červnu','červenci','srpnu','září','říjnu','listopadu','prosinci'];

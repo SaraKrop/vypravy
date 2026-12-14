@@ -94,7 +94,7 @@ function openChest(li,after){
  const w=document.getElementById('chw');requestAnimationFrame(()=>setTimeout(()=>w&&w.classList.add('open'),60));buzz([10,40,20]);
  const ok=document.getElementById('rwok');
  document.querySelectorAll('.rwc').forEach(b=>b.onclick=()=>{document.querySelectorAll('.rwc').forEach(c=>c.classList.toggle('on',c===b));pick=b.dataset.rw;ok.disabled=false;ok.textContent='Vybrat: '+rwById(pick)[1].replace(/^Kupon: /,'')});
- ok.onclick=async()=>{if(!pick)return;D.rewards=(D.rewards||[]).filter(r=>r.lv!==li+1);if(D.gone)delete D.gone['r:'+(li+1)];D.rewards.push({lv:li+1,id:pick,at:today(),used:'',mt:now()});await save();render();buzz([15,60,25]);
+ ok.onclick=async()=>{if(!pick)return;D.rewards=(D.rewards||[]).filter(r=>r.lv!==li+1);if(D.gone)delete D.gone['r:'+(li+1)];D.rewards.push({lv:li+1,id:pick,at:today(),used:'',mt:now(),by:ME()});await save();render();buzz([15,60,25]);
   const c=document.querySelector(`.rwc[data-rw="${pick}"]`);if(c)c.classList.add('chosen');
   setTimeout(()=>{toast('Odměna je v Úspěších, užijte si ji');if(after)after();else{closeL();render()}},RM()?0:650)};
  document.getElementById('rwlater').onclick=()=>{toast('Truhla počká v Úspěších');if(after)after();else closeL()}}

@@ -54,7 +54,7 @@ function medal(i,on=true,cls=''){
  <circle cx="50" cy="50" r="49" class="mr1" fill="url(#g${k})"/><circle cx="50" cy="50" r="41.5" class="mr2"/><g class="mdots">${dots}</g><g class="mart" clip-path="url(#c${k})">${art}</g><circle cx="50" cy="50" r="37" fill="none" class="mr3"/>${on?'<path class="mshine" d="M22 30A34 34 0 0 1 46 15" fill="none"/>':''}</svg>`}
 const bIdx=n=>BADGES.findIndex(b=>b[1]===n);
 /* kdy jste odznak získali: první zápis, po kterém podmínka platí (u série týdnů se zjistit nedá) */
-function badgeWhen(i){const b=BADGES[i];if(/^(Série|Tvůrci)/.test(b[1]))return null;const arr=[...E()].sort((p,q)=>p.date.localeCompare(q.date));const acc=[];for(const x of arr){acc.push(x);if(b[3](acc))return x}return null}
+function badgeWhen(i){const b=BADGES[i];if(/^(Série|Tvůrci|Kronikáři života|Milníky|Rodinná|S přáteli|Legrace|Doma je|Týden v deníku)/.test(b[1]))return null;const arr=[...E()].sort((p,q)=>p.date.localeCompare(q.date));const acc=[];for(const x of arr){acc.push(x);if(b[3](acc))return x}return null}
 /* odznak nejblíž k zisku (pro hlavní stránku) */
 function nextBadge(){const e=E();let best=null;BADGES.forEach((b,i)=>{if(!badgeShown(i)||b[3](e))return;const [c,t]=BADGE_PROG[i](e);if(t<2||c<=0)return;const r=c/t;if(!best||r>best.r||(r===best.r&&t-c<best.t-best.c))best={i,c,t,r}});return best}
 function badgeSheet(i){
