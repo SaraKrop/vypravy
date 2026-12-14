@@ -54,7 +54,7 @@ function bindCards(){
 
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-me],[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan],[data-badge],[data-gv],[data-chest],[data-rwuse],[data-news],[data-cover],[data-wday],[data-sday]');if(!t)return;const d=t.dataset;
- if(d.tab){S.anim=S.tab===d.tab?null:'t';S.tab=d.tab;S.cat=null;S.lib=false;S.pair=[];closeL();render();toTop()}
+ if(d.tab){S.anim=S.tab===d.tab?null:'t';S.tab=d.tab;if(d.v)S.dview=d.v;S.cat=null;S.lib=false;S.pair=[];closeL();render();toTop()}
  else if(d.start){closeL();start(d.start)}
  else if(d.swap!==undefined){S.cin=+d.swap;S.cdir=-1;flipRec();swap(+d.swap)}
  else if(d.swapclose!==undefined){closeL();swap(+d.swapclose)}

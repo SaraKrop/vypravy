@@ -31,10 +31,16 @@ function newsItems(){const me=ME(),out=[];
  if(S.tip&&S.tip.id&&byId(S.tip.id)){const x=byId(S.tip.id);out.push({t:Date.now()-2000,k:'tip',id:x.id,img:sceneSq(x),c:x.c,h:'Dnes by se hodilo',s:x.n,tip:1})}
  return out.sort((p,q)=>(newsUnread(q)-newsUnread(p))||q.t-p.t)}
 const newsUnread=n=>SEENN!=null&&!n.mem&&!n.tip&&n.t>SEENN;
-const newsRow=(n,full)=>`<button class="nrow" data-news="${n.k}" ${n.u?`data-u="${n.u}"`:''} ${n.id?`data-id="${esc(n.id)}"`:''} ${n.i!=null?`data-i="${n.i}"`:''}><span class="ni3 c-${n.c||'h'}">${n.img}</span><span class="tx"><b>${esc(n.h)}</b><small>${esc(n.s)}${full&&n.t>1e12&&!n.mem&&!n.tip?' · '+ago3(n.t):''}</small></span>${newsUnread(n)?'<i class="ndot3"></i>':''}</button>`;
+const newsRow=(n,full)=>`<button class="nrow${n.k==='b'||n.k==='lv'?' med':''}" data-news="${n.k}" ${n.u?`data-u="${n.u}"`:''} ${n.id?`data-id="${esc(n.id)}"`:''} ${n.i!=null?`data-i="${n.i}"`:''}><span class="ni3 c-${n.c||'h'}">${n.img}</span><span class="tx"><b>${esc(n.h)}</b><small>${esc(n.s)}${full&&n.t>1e12&&!n.mem&&!n.tip?' · '+ago3(n.t):''}</small></span>${newsUnread(n)?'<i class="ndot3"></i>':''}</button>`;
 const ago3=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<60)return m<=1?'právě teď':`před ${m} min`;const h=Math.round(m/60);if(h<24)return `před ${h} h`;const d=Math.round(h/24);return d===1?'včera':`před ${d} dny`};
-function newsPage(){const all=newsItems();
- layer(`<div class="small"><h2>Novinky</h2><p class="muted" style="margin:0 0 10px">Co přibylo v deníku, nové úrovně a odznaky, vzpomínky a tip na dnešek.</p><div class="nlist">${all.length?all.map(n=>newsRow(n,1)).join(''):'<p class="muted">Zatím tu nic není.</p>'}</div><div class="center" style="margin-top:14px"><button class="btn g" data-a="close">Zavřít</button></div></div>`);
+function newsPage(){const all=newsItems(),today0=pd(today()).getTime(),D1=864e5;
+ const top=all.filter(n=>n.tip||n.mem),rest=all.filter(n=>!n.tip&&!n.mem);
+ const grp=n=>n.t>=today0?'Dnes':n.t>=today0-D1?'Včera':n.t>=today0-6*D1?'Tento týden':'Dříve';
+ const gs={};rest.forEach(n=>(gs[grp(n)]=gs[grp(n)]||[]).push(n));
+ layer(`<div class="small news3"><h2>Novinky</h2>
+ ${top.length?`<div class="ng">Pro dnešek</div>${top.map(n=>newsRow(n,0)).join('')}`:''}
+ ${['Dnes','Včera','Tento týden','Dříve'].filter(k=>gs[k]).map(k=>`<div class="ng">${k}</div>${gs[k].map(n=>newsRow(n,1)).join('')}`).join('')||'<p class="muted">Zatím tu nic není.</p>'}
+ <div class="center" style="margin-top:14px"><button class="btn g" data-a="close">Zavřít</button></div></div>`);
  SEENN=Date.now();DB.put('kv','seenN',SEENN).catch(()=>{});setTimeout(()=>{if(S.tab==='domu')render()},400)}
 function newsOpen(t){const d=t.dataset;if(d.news==='e'&&d.u){closeL();entryDetail(d.u)}else if(d.news==='a'||d.news==='tip'){closeL();ideaDetail(d.id)}else if(d.news==='b'){closeL();badgeSheet(+d.i)}else{closeL();S.tab='uspechy';render();toTop()}}
 
@@ -53,11 +59,11 @@ function vDomu(){
  const ck=coverKey(),news=newsItems(),unread=news.filter(newsUnread).length;
  const act=D.active.map(a=>({a,x:byId(a.id)||a.idea})).filter(o=>o.x).sort((p,q)=>(p.a.plan||'9999').localeCompare(q.a.plan||'9999'));
  const big=({a,x})=>{const days=Math.max(0,Math.round((pd(today())-pd(a.start))/864e5));
-  return `<div class="big3"><button class="im c-${x.c}" data-act="${esc(a.id)}" aria-label="Detail">${sceneCard(x)}</button><div class="tx"><small>${CATS[x.c][0]} · ${days===0?'od dneška':'od '+fd(a.start).replace(/\s?\d{4}$/,'')} · +${ideaPts(x)} b.</small><b>${esc(x.n)}</b>${x.q?`<div class="q3">${ic('star')}<span>${esc(x.q)} <em>+${QPTS} b.</em></span></div>`:''}<div class="act3"><button class="a" data-done="${esc(a.id)}">Splněno</button><button class="s" data-act="${esc(a.id)}">Detail</button></div></div></div>`};
+  return `<div class="mis3" data-act="${esc(a.id)}" role="button" tabindex="0" aria-label="${esc(x.n)}, detail"><span class="im c-${x.c}">${sceneSq(x)}</span><span class="tx"><small>${CATS[x.c][0]} · ${days===0?'od dneška':'od '+fd(a.start).replace(/\s?\d{4}$/,'')}</small><b>${esc(x.n)}</b>${x.q?`<span class="q3l">${ic('star')}<span>${esc(x.q)}</span></span>`:''}</span><button class="done3" data-done="${esc(a.id)}">${ic('check')}Splněno</button></div>`};
  const wk=weekDays(),t=today(),dn=['po','út','st','čt','pá','so','ne'];
  const e=E(),z=EZ(),last=[...ALL()].filter(x=>!(x.idea&&x.idea.c==='n')).sort((p,q)=>q.date.localeCompare(p.date)||(q.mt||0)-(p.mt||0)).slice(0,3);
  const pts=points(),li=lvIdx(pts),nx=LVL[li+1];
- return `<div class="top3"><button class="cph3" data-a="cover" aria-label="Společná fotka">${ck?`<img alt="" data-ph="${ck}">`:`<span class="cph0">${ic('image')}<em>Vybrat společnou fotku</em></span>`}<span class="cpn">SKR &amp; FKR</span></button>
+ return `<div class="top3"><button class="cph3" data-a="cover" aria-label="Společná fotka">${ck?`<img alt="" data-ph="${ck}">`:`<span class="cph0">${ic('image')}<em>Vybrat společnou fotku</em></span>`}<span class="cpl">${lvEmblem(li)}<span><small>Úroveň ${li+1}</small>${esc(LVL[li][1])}</span></span></button>
  <button class="nw3" data-a="news"><span class="nh"><b>Novinky</b>${unread?`<em>${unread} ${plural(unread,'nová','nové','nových')}</em>`:'<em class="o">Vše ›</em>'}</span>${news.slice(0,4).map(n=>`<span class="nr"><i class="${newsUnread(n)?'':'o'}"></i><span><b>${esc(n.h)}</b> · ${esc(n.s)}</span></span>`).join('')||'<span class="nr"><span>Zatím nic nového</span></span>'}</button></div>
  <div class="sh3"><h3>Právě plníte</h3>${act.length?`<span>${act.length} ${plural(act.length,'výprava','výpravy','výprav')}</span>`:''}</div>
  ${act.length?act.map(big).join(''):`<div class="empty3">${ic('compass')}<div><b>Teď nic neplníte</b><span>Vyberte si rande a rozběhněte ho.</span></div><button class="btn g sm" data-tab="vypravy">Vybrat rande</button></div>`}
@@ -66,7 +72,7 @@ function vDomu(){
  <div class="two3"><button class="a" data-a="zadd">${ic('plus')}Zapsat zážitek</button><button class="b" data-tab="vypravy">${ic('compass')}Naplánovat rande</button></div>
  <div class="sh3"><h3>Váš přehled</h3><button data-tab="uspechy">Úspěchy ›</button></div>
  <div class="dash3"><button class="lv3" data-tab="uspechy"><small>Úroveň ${li+1} z ${LVL.length}</small><b>${esc(LVL[li][1])}</b><span class="bar3"><i style="width:${nx?Math.round((pts-LVL[li][0])/(nx[0]-LVL[li][0])*100):100}%"></i></span><span>${pts} ${plural(pts,'bod','body','bodů')}${nx?` · do úrovně ${esc(nx[1])} zbývá ${nx[0]-pts}`:''}</span></button>
- <button data-tab="denik"><small>Rande</small><b>${e.length}</b><span>${cnt(e,x=>x.date.slice(0,7)===t.slice(0,7))} tento měsíc</span></button><button data-a="zlist"><small>Zážitky</small><b>${z.length}</b><span>mimo rande</span></button></div>
+ <button data-tab="denik"><small>Tento měsíc</small><span class="two4"><span><b>${cnt(e,x=>x.date.slice(0,7)===t.slice(0,7))}</b>rande</span><span><b>${cnt(z,x=>x.date.slice(0,7)===t.slice(0,7))}</b>${plural(cnt(z,x=>x.date.slice(0,7)===t.slice(0,7)),'zážitek','zážitky','zážitků')}</span></span></button><button data-tab="denik" data-v="gal"><small>Posledních 30 dní</small><span class="two4"><span><b>${(()=>{const d0=ymd(new Date(Date.now()-30*864e5));return cnt(e,x=>x.date>=d0&&eYum(x))})()}</b>ňaminek</span><span><b>${(()=>{const d0=ymd(new Date(Date.now()-30*864e5));return ALL().filter(x=>x.date>=d0).reduce((s,x)=>s+(x.photos||[]).length,0)})()}</b>fotek</span></span></button></div>
  <div class="sh3"><h3>Poslední v deníku</h3><button data-tab="denik">Vše ›</button></div>
  ${last.length?last.map(row3).join(''):'<p class="muted">Deník je zatím prázdný.</p>'}
  ${window.PROTO?`<p class="protonote">Prototyp verze 3 · ukázková data. Zápisy od FKR jsou ukázka toho, co uvidíte od toho druhého.</p>`:''}`}
@@ -87,7 +93,7 @@ function vDenik3(){
  const mk=d=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
  const sel=S.selDay&&S.selDay.slice(0,7)===mk(1).slice(0,7)?S.selDay:(mk(1).slice(0,7)===t.slice(0,7)?t:null);
  let g='Po Út St Čt Pá So Ne'.split(' ').map(d=>`<div class="dn">${d}</div>`).join('')+'<div></div>'.repeat(off);
- for(let d=1;d<=days;d++){const k=mk(d);g+=`<button class="d3${k===sel?' sel':''}${k===t?' today':''}" data-sday="${k}">${d}<span class="dots3">${dotsFor(k)}</span></button>`}
+ for(let d=1;d<=days;d++){const k=mk(d);const a=ALL().filter(x=>x.date===k),hr=a.some(x=>!isZ(x)),hz=a.some(isZ);g+=`<button class="d3${hr&&hz?' hrz':hr?' hr':hz?' hz':''}${k===sel?' sel':''}${k===t?' today':''}" data-sday="${k}" aria-label="${d}.${hr?', rande':''}${hz?', zážitek':''}">${d}<span class="dots3">${dotsFor(k)}</span></button>`}
  const mcount=ALL().filter(e=>e.date.slice(0,7)===mk(1).slice(0,7)).length;
  const dayL=sel?ALL().filter(e=>e.date===sel):[];
  return `${head}<div class="cal3"><div class="calh"><button data-a="prev" aria-label="Předchozí měsíc">‹</button><span>${MONTHS[m]} ${y}<small>${mcount?` · ${mcount} ${plural(mcount,'zápis','zápisy','zápisů')}`:''}</small></span><button data-a="next" aria-label="Další měsíc">›</button></div><div class="grid3">${g}</div><div class="leg3"><span><i class="d-r"></i>Rande</span><span><i class="d-z"></i>Zážitek</span></div></div>
