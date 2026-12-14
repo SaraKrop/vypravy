@@ -11,6 +11,8 @@ function seedProto(){
  if(D.entries[0]){D.entries[0].by='FKR';D.entries[0].mt=T-2*H}
  const Z=[[1,'Pečení lineckého','Půl plechu spálené, druhá půlka dokonalá. FKR tvrdí, že to byl záměr.',['doma','jidlo'],5,'SKR','Doma'],[4,'Večeře u rodičů','Babička naučila SKR dělat vanilkové rohlíčky.',['rodina','jidlo'],5,'FKR','U rodičů'],[9,'Zimní procházka kolem Otavy','Labutě, mráz a horký čaj z termosky.',['vylet'],3,'SKR','Písek'],[16,'Výročí – rok spolu','Kytka, dopis a večer bez telefonů.',['milnik'],5,'FKR','Doma'],[20,'Karaoke s přáteli','Nikdo neumí zpívat, všichni zpívali.',['pratele','legrace'],3,'SKR','Písek']];
  Z.forEach(([d,n,note,tags,st,by,place],i)=>{const u=uid();D.entries.push({uid:u,t:'z',id:'z_'+u,date:ago(d),stars:st,note,photos:[],tags,idea:{c:'z',n,sc:zScene(tags),o:0,tags:[],place,kmv:0,q:''},loc:{none:1,place},by,mt:T-(i===1?5*H:(d+1)*24*H)})});
+ {const y=new Date();y.setFullYear(y.getFullYear()-1);const u=uid();D.entries.push({uid:u,t:'z',id:'z_'+u,date:iso(y),stars:5,note:'První společné bruslení, FKR spadl jen dvakrát.',photos:[],tags:['legrace','vylet'],idea:{c:'z',n:'První bruslení',sc:'games',o:0,tags:[],place:'Zimní stadion',kmv:0,q:''},loc:{none:1,place:'Zimní stadion'},by:'SKR',mt:T-400*24*H})}
+ {const s=D.entries.find(e=>e.t==='z'&&e.by==='SKR');if(s)s.rx={FKR:{h:1,c:'Ten linecký byl stejně nejlepší.',mt:T-1*H}}}
  D.active[0].by='SKR';const k2=byId(104);if(k2)D.active.push({id:'104',start:ago(1),plan:'',mt:T-3*H,by:'FKR',idea:{...snap(k2),d:k2.d}});
  D.rewards=[{lv:2,id:'film',at:ago(1),used:'',mt:T-4*H,by:'FKR'}];
  D.onboarded=1;
@@ -18,7 +20,7 @@ function seedProto(){
 
 /* ukázkové fotky prototypu: vykreslené ilustrace místo skutečných fotek */
 async function protoPhotos(){
- const plan=[[0,3],[1,2],[3,1],[5,2],[6,4],[7,1]];let k=0;
+ const plan=[[0,3],[1,2],[3,1],[5,2],[6,4],[7,1],[D.entries.findIndex(e=>e.t==='z'&&e.idea.n==='První bruslení'),2]];let k=0;
  for(const [ix,n] of plan){const e=D.entries[ix];if(!e)continue;
   for(let j=0;j<n;j++){const tall=(k++)%3===1,w=tall?600:800,h=tall?800:600;
    const tmp=document.createElement('div');tmp.style.cssText='position:fixed;left:-9999px;top:0;width:320px;height:150px';tmp.innerHTML=sceneOf(e.idea);document.body.appendChild(tmp);

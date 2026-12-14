@@ -221,9 +221,10 @@ async function entryDetail(u){
  <div class="ct"><div style="font-size:30px;letter-spacing:2px;margin-top:10px"><span class="gold">${'★'.repeat(s3(e.stars))}</span><span style="color:var(--line)">${'★'.repeat(3-s3(e.stars))}</span></div>${e.t==='z'?`<div class="ztags">${(e.tags||[]).map(k=>{const z=ZTAGS.find(q=>q[0]===k);return z?`<span>${z[1]}</span>`:''}).join('')}${e.loc&&e.loc.place?`<span class="pl">${ic('pin')}${esc(e.loc.place)}</span>`:''}</div>`:''}${e.by?`<p class="muted" style="margin:6px 0 0">Zapsal${e.by==='SKR'?'a':''} ${e.by}</p>`:''}
  ${e.note?`<p style="font-size:18px;font-weight:700;margin:8px 0 0;white-space:pre-wrap">„${esc(e.note)}“</p>`:'<p class="muted">Bez poznámky.</p>'}
  ${x.q?`<div class="quest ${e.quest?'qok':'qno'}">${ic(e.quest?'check':'xmark')}<div><b>Side quest ${e.quest?'splněn':'nesplněn'}${e.quest?` <span class="qpts">+${QPTS} bodů</span>`:''}</b>${esc(x.q)}</div></div>`:''}
+ ${rxHtml(e)}
  <h3>Fotky</h3>${e.photos.length?`<div class="photos">${e.photos.map(p=>`<button class="ph" data-view="${p}"><img alt="" data-ph="${p}"></button>`).join('')}</div>`:'<p class="muted">Žádné fotky.</p>'}
  ${(()=>{const l=eLoc(e),pl=ePlace(e);if(!pl&&!l)return '';const u={n:x.n,place:pl,lat:l?l.lat:null,lon:l?l.lon:null};return `<p style="margin-top:16px"><a class="maplink" href="${mapsUrl(u)}" target="_blank" rel="noopener">${esc(pl||'Místo na mapě')} · v mapách</a></p>`})()}
- <div class="eacts"><button class="btn ghost" data-editentry="${e.uid}">${ic('edit')} Upravit</button><button class="btn warn" data-delentry="${e.uid}">${ic('trash')} Smazat</button></div></div>`)}
+ <div class="eacts"><button class="btn ghost" data-editentry="${e.uid}">${ic('edit')} Upravit</button><button class="btn warn" data-delentry="${e.uid}">${ic('trash')} Smazat</button></div></div>`);const rs=document.getElementById('rxs');if(rs)rs.onclick=()=>reactNote(u,document.getElementById('rxc').value.trim())}
 
 function dayList(day){const arr=D.entries.filter(e=>e.date===day);if(arr.length===1)return entryDetail(arr[0].uid);layer(`<div class="small"><h2>${fd(day)}</h2>${entryList(arr)}<div class="center" style="margin-top:16px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`)}
 

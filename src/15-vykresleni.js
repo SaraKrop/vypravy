@@ -17,6 +17,7 @@ function render(){
  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${S.tab===t[0]?'on'+(an==='t'?' pill':''):''}" data-tab="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[0]==='uspechy'&&anyNewB()?'<i class="ndot" aria-label="Nový odznak"></i>':''}${t[0]==='domu'&&D.active.length?`<i class="nbadge${bump?' bump':''}" aria-label="${D.active.length} rozpracované">${D.active.length}</i>`:''}${t[1]}</button>`).join('');
  if(S.tab==='mapa'||(S.tab==='denik'&&S.dview==='map'))requestAnimationFrame(drawMap);
  if(domV||S.tab==='denik')fillPhotos(appEl);
+ {const dq=document.getElementById('dq');if(dq)dq.oninput=()=>{S.dq=dq.value;clearTimeout(window.__dqT);window.__dqT=setTimeout(()=>{render();const n=document.getElementById('dq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},300)}}
  if(domV&&!S.tip){const tc=document.createElement('div');tc.id='tipc';tc.hidden=true;appEl.appendChild(tc);tipLoad().then(()=>{if(S.tab==='domu')render()}).catch(()=>{})}
  if(S.tab==='vypravy'&&S.lib){drawLib();const q=document.getElementById('libq');q.oninput=()=>{S.q=q.value;drawLib()}}
  if(S.tab==='nast'){const p=document.getElementById('packIn');if(p)p.onchange=e=>{const f=e.target.files[0];if(f)importPack(f);e.target.value=''};const sy=document.getElementById('syncIn');if(sy)sy.onchange=e=>{const f=e.target.files[0];if(f)readSync(f);e.target.value=''};const r=document.getElementById('restoreIn');if(r)r.onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''}}
@@ -53,7 +54,7 @@ function bindCards(){
  });S.cin=null}
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-me],[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan],[data-badge],[data-gv],[data-chest],[data-rwuse],[data-news],[data-cover],[data-wday],[data-sday]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-me],[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan],[data-badge],[data-gv],[data-chest],[data-rwuse],[data-news],[data-cover],[data-wday],[data-sday],[data-stat],[data-bgrp],[data-df],[data-heart],[data-mon]');if(!t)return;const d=t.dataset;
  if(d.tab){S.anim=S.tab===d.tab?null:'t';S.tab=d.tab;if(d.v)S.dview=d.v;S.cat=null;S.lib=false;S.pair=[];closeL();render();toTop()}
  else if(d.start){closeL();start(d.start)}
  else if(d.swap!==undefined){S.cin=+d.swap;S.cdir=-1;flipRec();swap(+d.swap)}
@@ -72,6 +73,11 @@ document.addEventListener('click',e=>{
  else if(d.cover!==undefined)coverSet(d.cover);
  else if(d.wday){S.tab='denik';S.dview='cal';S.selDay=d.wday;const x=pd(d.wday);S.month=[x.getFullYear(),x.getMonth()];S.anim='t';render();toTop()}
  else if(d.sday){S.selDay=d.sday;render()}
+ else if(d.stat)statList(d.stat);
+ else if(d.bgrp){S.bgrp=d.bgrp;render()}
+ else if(d.df){S.df=d.df;render()}
+ else if(d.heart)reactHeart(d.heart);
+ else if(d.mon)monthSummary(d.mon);
  else if(d.rwuse!==undefined)rewardUse(d.rwuse);
  else if(d.gv!==undefined)openViewer(S.gal||[],+d.gv);
  else if(d.cat){S.cat=d.cat;S.pair=[];S.anim='f';render();toTop()}
