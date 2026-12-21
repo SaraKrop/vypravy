@@ -64,7 +64,7 @@ function entryForm(opts){
  <label class="fl" for="pl">Kde to bylo</label><div class="plrow"><input type="text" id="pl" value="${esc(ex?ePlace(ex):(x.place||''))}" placeholder="Třeba Lipno, chata u lesa" enterkeyhint="search"><button type="button" class="btn ghost sm" id="plq">${ic('search')}Najít</button></div><div class="plres" id="plres"></div>
  <div class="lmap" id="lmap"></div><div class="lmrow"><span class="muted" id="lmh"></span><button type="button" class="btn ghost sm" id="lmx">Bez místa</button></div>
  <label class="fl">Fotky</label><div class="photos" id="phs"></div>
- <label class="fl" for="nt">Poznámka</label><textarea id="nt" rows="3" placeholder="Na co chcete vzpomínat?">${esc(ex?ex.note:'')}</textarea>
+ ${ex&&ex.note?`<label class="fl">Poznámka z dřívějška</label><p class="oldnote">${esc(ex.note)}</p>`:''}<label class="fl" for="nt">Tvoje věta <span class="muted">(${ME()})</span></label><textarea id="nt" rows="3" placeholder="Co ti z toho zůstane v hlavě?">${esc(ex?((ex.v&&ex.v[ME()])||''):'')}</textarea><p class="muted" style="margin:4px 0 0;font-size:13px">${OTHER(ME())} připíše svoji větu u sebe.</p>
  <p class="ptsline" id="ptsl"></p><div class="center" style="margin-top:12px"><button class="btn g" id="save">${ex?'Uložit změny':'Uložit rande'}</button></div></div>`);
  const box=document.getElementById('phs');
  const drawP=async()=>{box.innerHTML=photos.map((p,i)=>`<div class="ph"><img alt="" data-ph="${p}"><button type="button" class="rm" data-rmp="${i}" aria-label="Odebrat">×</button></div>`).join('')+`<label class="addph">+ Přidat fotky<input type="file" accept="image/*,.heic,.heif,image/heic,image/heif" multiple id="pf"></label>`;await fillPhotos(box);
@@ -97,9 +97,9 @@ function entryForm(opts){
   const qd=document.getElementById('qd');const q=qd?qd.checked:false;const yum=document.getElementById('yd').checked?1:0;const date=document.getElementById('dt').value||today();const note=document.getElementById('nt').value.trim();
   const plc=document.getElementById('pl').value.trim();const L2=loc?{lat:loc.lat,lon:loc.lon,place:plc}:{none:1,place:plc};
   closeHook=null;
-  if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:s5(st),note,quest:q,yum,photos,loc:L2,mt:now()});await save();closeL();render();toast('Zápis upraven');return}
+  if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:s5(st),v:{...(ex.v||{}),[ME()]:note},quest:q,yum,photos,loc:L2,mt:now()});await save();closeL();render();toast('Zápis upraven');return}
   const before=progress();
-  const id=String(opts.id);const ak=D.active.find(k=>String(k.id)===id);const ne={uid:uid(),id,date,stars:s5(st),note,quest:q,yum,photos,idea:x,loc:L2,mt:now(),by:ME(),...(ak?{st:ak.start}:{}),...(ak&&ak.wh?{wh:1}:{})};D.entries.push(ne);D.active.filter(k=>String(k.id)===id).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==id);D.tried=D.tried.filter(k=>k!==id);await save();
+  const id=String(opts.id);const ak=D.active.find(k=>String(k.id)===id);const ne={uid:uid(),id,date,stars:s5(st),note:'',v:{[ME()]:note},quest:q,yum,photos,idea:x,loc:L2,mt:now(),by:ME(),...(ak?{st:ak.start}:{}),...(ak&&ak.wh?{wh:1}:{})};D.entries.push(ne);D.active.filter(k=>String(k.id)===id).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==id);D.tried=D.tried.filter(k=>k!==id);await save();
   closeL();S.tab='denik';S.cat=null;S.lib=false;S.pair=[];S.month=[pd(date).getFullYear(),pd(date).getMonth()];render();toTop();
   buzz([15,70,25]);const pts=entryPts(ne);const after=progress();const nb=after.badges.filter(b=>!before.badges.includes(b)&&!(POPB&&POPB.has(b)));const from=Math.max(before.li,SEENL||0);
   if(nb.length||after.li>from)celebFlow({pts,from,to:Math.max(after.li,from),badges:nb,by:ne});else toast(`+${pts} ${plural(pts,'bod','body','bodů')}, rande je v deníku`)};
@@ -215,7 +215,7 @@ function onboarding(i=0){
  <div class="center" style="margin-top:18px">${i<ONB.length-1?`<button class="btn g" data-onb="${i+1}">Další</button><button class="btn ghost" data-a="onbdone">Přeskočit</button>`:`<button class="btn g" data-a="onbdone">Jdeme na to</button>`}</div></div>`,()=>{if(!D.onboarded){D.onboarded=1;save()}});
 }
 
-async function entryDetail(u){
+async function entryDetail(u){if(window.ND)return entryDetail4(u);
  const e=D.entries.find(k=>k.uid===u);if(!e)return;const x=e.idea;LNOC=x.c==='n';
  layer(`<div class="hd c-${x.c}">${sceneOf(x)}<div class="cap"><h2>${esc(x.n)}</h2><div>${fd(e.date)} · ${CATS[x.c]?CATS[x.c][0]:''}</div></div><button class="x" data-a="close" aria-label="Zavřít">×</button></div>
  <div class="ct"><div style="font-size:30px;letter-spacing:2px;margin-top:10px"><span class="gold">${'★'.repeat(s3(e.stars))}</span><span style="color:var(--line)">${'★'.repeat(3-s3(e.stars))}</span></div>${e.t==='z'?`<div class="ztags">${(e.tags||[]).map(k=>{const z=ZTAGS.find(q=>q[0]===k);return z?`<span>${z[1]}</span>`:''}).join('')}${e.loc&&e.loc.place?`<span class="pl">${ic('pin')}${esc(e.loc.place)}</span>`:''}</div>`:''}${e.by?`<p class="muted" style="margin:6px 0 0">Zapsal${e.by==='SKR'?'a':''} ${e.by}</p>`:''}

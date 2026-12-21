@@ -110,17 +110,19 @@ const DAYN=['Neděle','Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobot
 const dayName=d=>{const x=pd(d);return `${DAYN[x.getDay()]} ${x.getDate()}. ${['ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'][x.getMonth()]}`};
 
 /* zápis zážitku (nový i úprava) */
-function zForm(o){o=o||{};const ex=o.uid?D.entries.find(e=>e.uid===o.uid):null;
- let photos=ex?ex.photos.slice():[],tags=ex?(ex.tags||[]).slice():[],st=ex?s3(ex.stars):0;const added=[];
- layer(`<div class="small zf"><h2>${ex?'Upravit zážitek':'Nový zážitek'}</h2><p class="muted" style="margin:0 0 12px">Cokoli, co se vám stalo nebo co jste spolu podnikli mimo naplánované rande.</p>
- <label class="fl" for="zn">Co se stalo?</label><input type="text" id="zn" maxlength="80" placeholder="Třeba: Pečení lineckého" value="${ex?esc(ex.idea.n):''}">
+function zForm(o){o=o||{};const ex=o.uid?D.entries.find(e=>e.uid===o.uid):null;const own=ex?!isZ(ex):!!o.own;let len=ex&&own?ex.idea.c:'v';
+ let photos=ex?ex.photos.slice():[],tags=ex?(ex.tags||[]).slice():[],st=ex?s3(ex.stars):(own?3:0);let yum=ex?!!eYum(ex):false;const added=[];
+ layer(`<div class="small zf"><h2>${ex?(own?'Upravit rande':'Upravit zážitek'):own?'Vlastní rande':'Nový zážitek'}</h2><p class="muted" style="margin:0 0 12px">${own?'Rande, které jste vymysleli sami, bez nápadu z appky.':'Cokoli, co se vám stalo nebo co jste spolu podnikli mimo naplánované rande.'}</p>
+ ${own?`<label class="fl">Jak dlouho</label><div class="chips" id="zlen">${Object.entries(CATS).filter(([k])=>k!=='z'&&(k!=='n'||showNoc())).map(([k,c])=>`<button type="button" class="chip ${len===k?'on':''}" data-zl="${k}"><span class="sw t-${k}"></span>${esc(c[0])}</button>`).join('')}</div>`:''}
+ <label class="fl" for="zn">${own?'Co jste dělali':'Co se stalo?'}</label><input type="text" id="zn" maxlength="80" placeholder="${own?'Třeba: Večeře při svíčkách':'Třeba: Pečení lineckého'}" value="${ex?esc(ex.idea.n):''}">
  <div class="row2"><div><label class="fl" for="zd">Kdy</label><input id="zd" type="date" value="${ex?ex.date:(o.date||today())}" max="${today()}"></div><div><label class="fl" for="zp">Kde</label><input type="text" id="zp" maxlength="60" placeholder="Doma, Písek…" value="${ex?esc((ex.loc&&ex.loc.place)||''):''}"></div></div>
- <label class="fl" for="zt">Jak to bylo</label><textarea id="zt" rows="3" placeholder="Pár vět pro vzpomínku">${ex?esc(ex.note||''):''}</textarea>
+ <label class="fl" for="zt">Tvoje věta <span class="muted">(${ME()})</span></label><textarea id="zt" rows="3" placeholder="Co ti z toho zůstane v hlavě?">${ex?esc((ex.v&&ex.v[ME()])||''):''}</textarea><p class="muted" style="margin:4px 0 0;font-size:13px">${OTHER(ME())} připíše svoji větu u sebe.</p>
  <label class="fl">Fotky</label><div class="photos" id="zph"></div><p class="muted zhint" id="zdh">${ex?'':'Tip: začněte fotkami, datum se doplní samo.'}</p>
  <label class="check"><input type="checkbox" id="zmc" ${ex&&ex.loc&&ex.loc.lat?'checked':''}><span>Ukázat na mapě<br><span class="muted" style="font-weight:600">Zážitek bude i na Mapě v Deníku</span></span></label><div class="zmap" id="zmap" hidden></div><p class="muted" id="zmh" hidden></p>
- <label class="fl">Štítky</label><div class="chips zch">${ZTAGS.map(([k,l])=>`<button type="button" class="chip ${tags.includes(k)?'on':''}" data-zt="${k}">${l}</button>`).join('')}</div>
- <label class="fl">Jak se vám to líbilo</label><div class="stars3" id="zs">${[1,2,3].map(i=>`<button type="button" data-s="${i}" class="${i<=st?'on':''}" aria-label="${i} z 3">★</button>`).join('')}</div>
- <p class="ptsline">${ic('star')}<span>Za zážitek ${ex?'máte':'získáte'} <b>${PTS.z} bodů</b> · uvidí ho i ${OTHER(ME())}</span></p>
+ <label class="check"><input type="checkbox" id="zy" ${yum?'checked':''}><span>Ňaminka byla<br><span class="muted" style="font-weight:600">Dobré jídlo, kafe nebo zákusek</span></span></label>
+ ${own?'':`<label class="fl">Štítky</label>`}<div class="chips zch" ${own?'hidden':''}>${ZTAGS.map(([k,l])=>`<button type="button" class="chip ${tags.includes(k)?'on':''}" data-zt="${k}">${l}</button>`).join('')}</div>
+ <label class="fl">Jak to bylo</label><div class="stars3" id="zs">${[1,2,3].map(i=>`<button type="button" data-s="${i}" class="${i<=st?'on':''}" aria-label="${i} z 3">★</button>`).join('')}</div>
+ <p class="ptsline" id="zpts">${ic('star')}<span>Za ${own?'tohle rande':'zážitek'} ${ex?'máte':'získáte'} <b>${own?PTS[len]:PTS.z} bodů</b> · uvidí ${own?'ho':'ho'} i ${OTHER(ME())}</span></p>
  <div class="center" style="margin-top:12px"><button class="btn g" id="zsave">${ex?'Uložit změny':'Uložit do deníku'}</button><button class="btn ghost" data-a="close">Zrušit</button></div></div>`,async()=>{for(const p of added)if(!photos.includes(p))await DB.del('photos',p)});
  const box=document.getElementById('zph');
  const drawP=async()=>{box.innerHTML=photos.map((p,i)=>`<div class="ph"><img alt="" data-ph="${p}"><button type="button" class="rm" data-rmp="${i}" aria-label="Odebrat">×</button></div>`).join('')+`<label class="addph">+ Přidat fotky<input type="file" accept="image/*,.heic,.heif,image/heic,image/heif" multiple id="zpf"></label>`;await fillPhotos(box);
@@ -132,15 +134,16 @@ function zForm(o){o=o||{};const ex=o.uid?D.entries.find(e=>e.uid===o.uid):null;
  const zmShow=()=>{const on=zmc.checked;zel.hidden=!on;zmh.hidden=!on;if(!on)return;if(!window.L){zel.hidden=true;zmh.textContent='Mapa potřebuje internet. Bodík můžete doplnit později.';return}if(!ZM){ZM=L.map(zel,{zoomControl:false}).setView(zloc?[zloc.lat,zloc.lon]:HOME,zloc?12:8);zel.classList.toggle('darkmap',document.documentElement.dataset.theme==='night');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(ZM);ZM.on('click',ev=>{zloc={lat:+ev.latlng.lat.toFixed(5),lon:+ev.latlng.lng.toFixed(5)};zpin()})}setTimeout(()=>ZM&&ZM.invalidateSize(),300);zpin()};
  zmc.onchange=zmShow;zmShow();
  drawP();
+ document.querySelectorAll('[data-zl]').forEach(b=>b.onclick=()=>{len=b.dataset.zl;document.querySelectorAll('[data-zl]').forEach(c=>c.classList.toggle('on',c===b));const p=document.querySelector('#zpts b');if(p)p.textContent=PTS[len]+' bodů'});
  document.querySelectorAll('[data-zt]').forEach(b=>b.onclick=()=>{const k=b.dataset.zt;tags=tags.includes(k)?tags.filter(x=>x!==k):[...tags,k];b.classList.toggle('on',tags.includes(k))});
  const sb=document.getElementById('zs');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s<=st))};
  document.getElementById('zsave').onclick=async()=>{const n=document.getElementById('zn').value.trim();if(!n){toast('Napište, co se stalo');document.getElementById('zn').focus();return}
-  const date=document.getElementById('zd').value||today(),note=document.getElementById('zt').value.trim(),place=document.getElementById('zp').value.trim();
-  const idea={c:'z',n,sc:zScene(tags),o:0,tags:[],place,kmv:0,q:''};closeHook=null;
-  if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:s5(st),note,photos,tags,idea,loc:zmc.checked&&zloc?{...zloc,place}:{none:1,place},mt:now()});await save();closeL();render();toast('Zážitek upraven');return}
-  const before=progress();const u=uid();const ne={uid:u,t:'z',id:'z_'+u,date,stars:s5(st),note,photos,tags,idea,loc:zmc.checked&&zloc?{...zloc,place}:{none:1,place},by:ME(),mt:now()};D.entries.push(ne);await save();closeL();S.selDay=date;render();buzz([15,70,25]);
+  const date=document.getElementById('zd').value||today(),vv=document.getElementById('zt').value.trim(),place=document.getElementById('zp').value.trim();yum=document.getElementById('zy').checked;
+  const idea=own?{c:len,n,sc:CATS[len][2]||'picnic',o:0,tags:[],place,kmv:0,q:'',yum:0}:{c:'z',n,sc:zScene(tags),o:0,tags:[],place,kmv:0,q:''};closeHook=null;const note=ex?ex.note||'':'';
+  if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:s5(st),note,v:{...(ex.v||{}),[ME()]:vv},yum:yum?1:0,photos,tags:own?[]:tags,idea,loc:zmc.checked&&zloc?{...zloc,place}:{none:1,place},mt:now()});await save();closeL();render();toast(own?'Rande upraveno':'Zážitek upraven');return}
+  const before=progress();const u=uid();const ne={uid:u,...(own?{}:{t:'z'}),id:(own?'or_':'z_')+u,date,stars:s5(st),note:'',v:{[ME()]:vv},yum:yum?1:0,quest:false,photos,tags:own?[]:tags,idea,loc:zmc.checked&&zloc?{...zloc,place}:{none:1,place},by:ME(),mt:now()};D.entries.push(ne);await save();closeL();S.selDay=date;render();buzz([15,70,25]);
   const after=progress();const nb=after.badges.filter(b=>!before.badges.includes(b)&&!(POPB&&POPB.has(b)));const from=Math.max(before.li,SEENL||0);
-  if(nb.length||after.li>from)celebFlow({pts:PTS.z,from,to:Math.max(after.li,from),badges:nb,by:ne});else toast(`+${PTS.z} bodů, zážitek je v deníku`)}}
+  if(nb.length||after.li>from)celebFlow({pts:entryPts(ne),from,to:Math.max(after.li,from),badges:nb,by:ne});else toast(`+${entryPts(ne)} bodů · ${lvl4().next?'do další úrovně zbývá '+lvl4().left:'nejvyšší úroveň'}`)}}
 
 /* odznaky za zážitky */
 const ztN=t=>cnt(EZ(),x=>(x.tags||[]).includes(t));

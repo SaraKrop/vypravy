@@ -2,6 +2,7 @@
 const toTop=()=>{const sc=document.getElementById('scroller');if(sc)sc.scrollTop=0};
 const TABS=[['domu','Domů','home'],['denik','Deník','book'],['vypravy','Rande','compass'],['uspechy','Úspěchy','star'],['nast','Nastavení','gear']];
 function render(){
+ if(window.ND)return renderND();
  fixLocs();PREF=prefs();
  let v=S.tab==='vypravy'?(S.lib?vLib():S.cat?vCat():vHomeM()):{domu:vDomu,denik:vDenik3,mapa:vMapa,uspechy:vUspechy,nast:vNast}[S.tab]();
  const n=E().length;
@@ -54,9 +55,18 @@ function bindCards(){
  });S.cin=null}
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-me],[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan],[data-badge],[data-gv],[data-chest],[data-rwuse],[data-news],[data-cover],[data-wday],[data-sday],[data-stat],[data-bgrp],[data-df],[data-heart],[data-mon]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-me],[data-tab],[data-cat],[data-env],[data-a],[data-done],[data-act],[data-giveup],[data-entry],[data-day],[data-editentry],[data-delentry],[data-view],[data-cedit],[data-cdel],[data-memo],[data-start],[data-swap],[data-swapclose],[data-prev],[data-libcat],[data-onb],[data-loc],[data-theme],[data-wstart],[data-wprev],[data-plan],[data-badge],[data-gv],[data-chest],[data-rwuse],[data-news],[data-cover],[data-wday],[data-sday],[data-stat],[data-bgrp],[data-df],[data-heart],[data-mon],[data-dv4],[data-cday],[data-vote4],[data-len4],[data-mood4],[data-per],[data-goal],[data-fbt],[data-idea]');if(!t)return;const d=t.dataset;
  if(d.tab){S.anim=S.tab===d.tab?null:'t';S.tab=d.tab;if(d.v)S.dview=d.v;S.cat=null;S.lib=false;S.pair=[];closeL();render();toTop()}
- else if(d.start){closeL();start(d.start)}
+ else if(d.start){closeL();start(d.start);if(window.ND){S.tab='denik';render();toTop()}}
+ else if(d.idea!==undefined)ideaDetail(d.idea,'lib');
+ else if(d.dv4){S.dv4=d.dv4;render()}
+ else if(d.cday)dayList(d.cday);
+ else if(d.vote4!==undefined)vote4(+d.vote4);
+ else if(d.len4){S.len4=S.len4===d.len4?null:d.len4;render()}
+ else if(d.mood4){S.mood4=S.mood4||new Set();S.mood4.has(d.mood4)?S.mood4.delete(d.mood4):S.mood4.add(d.mood4);render()}
+ else if(d.per){S.per=d.per;render()}
+ else if(d.goal){D.goal=+d.goal;D.goalMt=now();save();closeL();render();toast('Týdenní cíl: '+d.goal+' týdně')}
+ else if(d.fbt){FT4=d.fbt;fbSheet()}
  else if(d.swap!==undefined){S.cin=+d.swap;S.cdir=-1;flipRec();swap(+d.swap)}
  else if(d.swapclose!==undefined){closeL();swap(+d.swapclose)}
  else if(d.prev)ideaDetail(d.prev,'lib');
@@ -87,7 +97,7 @@ document.addEventListener('click',e=>{
  else if(d.giveup)giveUp(d.giveup);
  else if(d.entry)entryDetail(d.entry);
  else if(d.day)dayList(d.day);
- else if(d.editentry){const en=D.entries.find(k=>k.uid===d.editentry);closeL();if(en&&en.t==='z')zForm({uid:en.uid});else entryForm({uid:d.editentry})}
+ else if(d.editentry){const en=D.entries.find(k=>k.uid===d.editentry);closeL();if(en&&(en.t==='z'||String(en.id).startsWith('or_')))zForm({uid:en.uid});else entryForm({uid:d.editentry})}
  else if(d.delentry){const en=D.entries.find(k=>k.uid===d.delentry);confirmBox('Smazat zápis?',`Zápis „${esc(en.idea.n)}“ z ${fd(en.date)} i jeho fotky zmizí. Rande se vrátí mezi nápady.`,'Smazat',async()=>{for(const p of en.photos)await DB.del('photos',p);gone('e:'+en.uid);D.entries=D.entries.filter(k=>k!==en);await save();render();toast('Zápis smazán')},true)}
  else if(d.view){const en=D.entries.find(k=>k.photos.includes(d.view));const l=en?en.photos.map(p=>({p,e:en})):[{p:d.view}];openViewer(l,Math.max(0,l.findIndex(o=>o.p===d.view)),true)}
  else if(d.cedit)customForm(d.cedit);
@@ -100,7 +110,7 @@ document.addEventListener('click',e=>{
   else if(a==='rok'){openStory(+t.dataset.y)}else if(a==='rokzav'){closeStory()}else if(a==='rokdal'){closeStory();closeL();S.anim='t';S.tab='vypravy';S.cat=null;S.lib=false;S.pair=[];render();toTop()}
   else if(a==='tip'){ideaDetail(t.dataset.id,'lib')}else if(a==='tipnext'){tipNext()}
   else if(a==='dview'){S.dview=t.dataset.v;S.anim='cards';render()}
-  else if(a==='cover')coverPick();else if(a==='news')newsPage();else if(a==='zadd')zForm({date:t.dataset.date});else if(a==='zlist'){S.tab='denik';S.dview='list';S.anim='t';render();toTop()}
+  else if(a==='cover')coverPick();else if(a==='news')(window.ND?newsSheet:newsPage)();else if(a==='add')addSheet();else if(a==='addr')zForm({own:1});else if(a==='goal')goalSheet();else if(a==='now')openNow();else if(a==='vote')openVote();else if(a==='free4'){S.free4=!S.free4;render()}else if(a==='all4')layer(`<div class="small nd4"><h2>Nápady podle výběru</h2>${picked4().map(iRow4).join('')}</div>`);else if(a==='rewards')rewardsPage();else if(a==='badges')badgesPage();else if(a==='fb'){FT4='b';fbSheet()}else if(a==='fbl')fbList();else if(a==='zadd')zForm({date:t.dataset.date});else if(a==='zlist'){S.tab='denik';S.dview='list';S.anim='t';render();toTop()}
   else if(a==='nofilter'){S.env='all';S.free=false;S.pair=[];S.anim='cards';render()}
   else if(a==='shuffle'){S.pair=[];S.anim='cards';render()}else if(a==='close')closeL();
   else if(a==='season'){S.season=t.dataset.s;render()}
