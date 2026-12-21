@@ -51,7 +51,7 @@ async function cloudSync(manual){
   /* 2) sloučit s telefonem (nic se nezdvojí, novější úprava vyhrává, smazání se přenáší) */
   const m=mergePlan(inc);
   /* 3) stáhnout fotky, které v telefonu chybí */
-  const need=new Set([...m.entries.flatMap(e=>e.photos||[]),...(m.fb||[]).map(f=>f.shot).filter(Boolean)]);
+  const need=new Set([...m.entries.flatMap(e=>e.photos||[]),...(m.fb||[]).map(f=>f.shot).filter(Boolean),...(m.cover&&m.cover.k?[m.cover.k]:[])]);
   for(const k of need){if(await DB.get('photos',k))continue;try{await DB.put('photos',k,await (await sb(`/storage/v1/object/authenticated/photos/${c}/${encodeURIComponent(k)}.jpg`)).blob())}catch(e){if(e.offline||e.nologin)throw e}}
   /* 4) uložit sloučený stav do telefonu */
   if(SAVEREV!==rev0){CLOUD.pend=true;return} /* mezitím jste něco uložili: srovnat znovu, nic nepřepsat */

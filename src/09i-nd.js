@@ -207,7 +207,7 @@ function badgesPage(){layer(`<div class="small nd4 bdg4"><h2>Odznaky</h2>${badge
 function vNast4(){const row=(i,n,s,r,attr)=>`<button class="lrow" ${attr||''}><span class="ic">${ic4(i)}</span><span class="tx"><div class="n">${n}</div>${s?`<div class="s">${s}</div>`:''}</span>${r==null?`<span class="chev">${ic4('chev')}</span>`:r}</button>`;
  const m=D.theme||'auto',fbo=(D.fb||[]).filter(f=>f.s!=='done').length,fbd=(D.fb||[]).filter(f=>f.s==='done').length,{rise,set}=sunToday();
  return `<div class="sec"><div class="lab">Společné</div><div class="card">
- ${row('photo','Společná fotka',coverKey()?'Je nahoře v Deníku':'Vyberte fotku z deníku',null,'data-a="cover"')}
+ ${row('photo','Společná fotka',coverKey()?'Je nahoře v Deníku · změnit':'Z telefonu nebo z deníku',null,'data-a="cover"')}
  ${row('target','Týdenní cíl',`${D.goal||1} ${plural(D.goal||1,'rande nebo zážitek','rande nebo zážitky','rande nebo zážitků')} týdně`,null,'data-a="goal"')}
  ${allIdeas().some(x=>x.c==='n')?row('moon','Zobrazovat Na noc','Pikantní nápady jen pro vás dva',`<span class="tog ${D.shownoc!==false?'on':''}" aria-hidden="true"></span>`,'data-a="noctgl" role="switch" aria-checked="'+(D.shownoc!==false)+'"'):''}
  ${row('pen','Přidat vlastní nápad','Název, popis, délka a side quest',null,'data-a="custom"')}

@@ -849,11 +849,12 @@ function newsPage(){const all=newsItems(),today0=pd(today()).getTime(),D1=864e5;
 function newsOpen(t){const d=t.dataset;if(d.news==='e'&&d.u){closeL();entryDetail(d.u)}else if(d.news==='a'||d.news==='tip'){closeL();ideaDetail(d.id)}else if(d.news==='b'){closeL();badgeSheet(+d.i)}else if(d.news==='mon'){closeL();monthSummary(d.m)}else{closeL();S.tab='uspechy';render();toTop()}}
 
 /* společná fotka: jedna vybraná z fotek v deníku (synchronizuje se jen odkaz na fotku) */
-function coverKey(){const k=D.cover&&D.cover.k;if(k&&ALL().some(e=>(e.photos||[]).includes(k)))return k;return null}
+function coverKey(){const k=D.cover&&D.cover.k;if(k&&(D.cover.own||ALL().some(e=>(e.photos||[]).includes(k))))return k;return null}
 function coverPick(){const ph=ALL().flatMap(e=>(e.photos||[]).map(p=>({p,e}))).reverse();
- layer(`<div class="small"><h2>Společná fotka</h2><p class="muted" style="margin:0 0 10px">Vyberte fotku z deníku. Uvidíte ji oba nahoře na hlavní stránce.</p>${ph.length?`<div class="cpick">${ph.map(o=>`<button data-cover="${o.p}" class="${coverKey()===o.p?'on':''}"><img alt="" data-ph="${o.p}"></button>`).join('')}</div>`:'<p class="muted">V deníku zatím nejsou fotky. Přidejte je k zápisu a pak se sem vraťte.</p>'}<div class="center" style="margin-top:14px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`);
- fillPhotos(document.getElementById('layer'))}
-async function coverSet(k){D.cover={k,mt:now()};await save();closeL();render();toast('Společná fotka je nastavená')}
+ layer(`<div class="small"><h2>Společná fotka</h2><p class="muted" style="margin:0 0 10px">Vyberte fotku z telefonu nebo z deníku. Uvidíte ji oba nahoře v Deníku.</p><label class="btn pri wide cphone" style="position:relative;overflow:hidden;margin:0 0 14px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px">${ic('image','width="20" height="20"')}Vybrat z telefonu<input type="file" id="cfile" accept="image/*,.heic,.heif" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer"></label>${D.cover&&D.cover.own&&coverKey()?`<div class="cpick" style="margin-bottom:12px"><button class="on" data-cover="${D.cover.k}"><img alt="" data-ph="${D.cover.k}"></button></div>`:''}${ph.length?'<p class="muted" style="margin:0 0 8px">Nebo z deníku:</p>':''}${ph.length?`<div class="cpick">${ph.map(o=>`<button data-cover="${o.p}" class="${coverKey()===o.p?'on':''}"><img alt="" data-ph="${o.p}"></button>`).join('')}</div>`:'<p class="muted">V deníku zatím nejsou fotky. Přidejte je k zápisu a pak se sem vraťte.</p>'}<div class="center" style="margin-top:14px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`);
+ fillPhotos(document.getElementById('layer'));
+ const fi=document.getElementById('cfile');if(fi)fi.onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{toast('Nahrávám fotku…');const b=await compress(f);const k='ph_'+uid();await DB.put('photos',k,b);await coverSet(k,1)}catch(e){toast('Tuhle fotku se nepodařilo načíst')}}}
+async function coverSet(k,own){const was=D.cover&&D.cover.own&&D.cover.k;D.cover={k,mt:now(),...(own||(was===k)?{own:1}:{})};await save();closeL();render();toast('Společná fotka je nastavená')}
 
 /* hlavní stránka */
 function weekDays(){const t=pd(today()),dow=(t.getDay()+6)%7,mon=new Date(t);mon.setDate(t.getDate()-dow);return Array.from({length:7},(_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return ymd(d)})}
@@ -1214,7 +1215,7 @@ function badgesPage(){layer(`<div class="small nd4 bdg4"><h2>Odznaky</h2>${badge
 function vNast4(){const row=(i,n,s,r,attr)=>`<button class="lrow" ${attr||''}><span class="ic">${ic4(i)}</span><span class="tx"><div class="n">${n}</div>${s?`<div class="s">${s}</div>`:''}</span>${r==null?`<span class="chev">${ic4('chev')}</span>`:r}</button>`;
  const m=D.theme||'auto',fbo=(D.fb||[]).filter(f=>f.s!=='done').length,fbd=(D.fb||[]).filter(f=>f.s==='done').length,{rise,set}=sunToday();
  return `<div class="sec"><div class="lab">Společné</div><div class="card">
- ${row('photo','Společná fotka',coverKey()?'Je nahoře v Deníku':'Vyberte fotku z deníku',null,'data-a="cover"')}
+ ${row('photo','Společná fotka',coverKey()?'Je nahoře v Deníku · změnit':'Z telefonu nebo z deníku',null,'data-a="cover"')}
  ${row('target','Týdenní cíl',`${D.goal||1} ${plural(D.goal||1,'rande nebo zážitek','rande nebo zážitky','rande nebo zážitků')} týdně`,null,'data-a="goal"')}
  ${allIdeas().some(x=>x.c==='n')?row('moon','Zobrazovat Na noc','Pikantní nápady jen pro vás dva',`<span class="tog ${D.shownoc!==false?'on':''}" aria-hidden="true"></span>`,'data-a="noctgl" role="switch" aria-checked="'+(D.shownoc!==false)+'"'):''}
  ${row('pen','Přidat vlastní nápad','Název, popis, délka a side quest',null,'data-a="custom"')}
@@ -1559,7 +1560,7 @@ const other=()=>D.me==='sara'?WHO.fila:D.me==='fila'?WHO.sara:null;
 async function sendSync(){
  const me=WHO[D.me];if(!me){toast('Nejdřív vyberte, čí je tenhle telefon');return}
  toast('Připravuji soubor…');
- try{const photos={};for(const e of D.entries)for(const k of e.photos||[]){if(photos[k])continue;const b=await DB.get('photos',k);if(b)photos[k]=await blobToData(b)}
+ try{const photos={};for(const k of [...(D.cover&&D.cover.k?[D.cover.k]:[]),...(D.fb||[]).map(f=>f.shot).filter(Boolean)]){const b=await DB.get('photos',k);if(b)photos[k]=await blobToData(b)}for(const e of D.entries)for(const k of e.photos||[]){if(photos[k])continue;const b=await DB.get('photos',k);if(b)photos[k]=await blobToData(b)}
   const state={entries:D.entries,active:D.active,tried:D.tried,custom:D.custom,packs:D.packs,rewards:D.rewards||[],cover:D.cover||null,goal:D.goal||1,goalMt:D.goalMt||0,votes:D.votes||{},votesMt:D.votesMt||{},fb:D.fb||[],gone:D.gone||{}};
   const blob=new Blob([JSON.stringify({app:'vypravy',kind:'sync',version:1,date:today(),from:D.me,state,photos})],{type:'application/json'});
   const name=`vypravy-od-${me.file}-${today()}.json`;const file=new File([blob],name,{type:'application/json'});
@@ -1598,7 +1599,7 @@ async function readSync(file){
  let j;try{j=JSON.parse(await file.text());if(j.app!=='vypravy'||!j.state)throw new Error('Tohle není soubor z Výprav')}catch(err){toast('Soubor nejde načíst: '+err.message);return}
  if(j.from&&j.from===D.me){toast('Tenhle soubor je z vašeho vlastního telefonu');return}
  const r=mergePlan(j.state);const src=WHO[j.from]?WHO[j.from].from:'z druhého telefonu';
- const ph=r.entries.flatMap(e=>e.photos||[]).filter(k=>j.photos&&j.photos[k]);
+ const ph=[...r.entries.flatMap(e=>e.photos||[]),...(r.cover&&r.cover.k?[r.cover.k]:[])].filter(k=>j.photos&&j.photos[k]);
  const E=r['e:'],A=r['a:'],C=r['c:'],P=(n,w)=>n?`${n} ${plural(n,...w)}`:'';
  const lines=[P(E.add,['nový zápis v deníku','nové zápisy v deníku','nových zápisů v deníku']),P(E.upd,['upravený zápis','upravené zápisy','upravených zápisů']),P(E.del,['smazaný zápis','smazané zápisy','smazaných zápisů']),
   P(A.add,['rozběhnuté rande','rozběhnutá rande','rozběhnutých rande']),P(A.del,['ukončené rande','ukončená rande','ukončených rande']),A.upd?'upravený plán rande':'',
@@ -1666,7 +1667,7 @@ async function cloudSync(manual){
   /* 2) sloučit s telefonem (nic se nezdvojí, novější úprava vyhrává, smazání se přenáší) */
   const m=mergePlan(inc);
   /* 3) stáhnout fotky, které v telefonu chybí */
-  const need=new Set([...m.entries.flatMap(e=>e.photos||[]),...(m.fb||[]).map(f=>f.shot).filter(Boolean)]);
+  const need=new Set([...m.entries.flatMap(e=>e.photos||[]),...(m.fb||[]).map(f=>f.shot).filter(Boolean),...(m.cover&&m.cover.k?[m.cover.k]:[])]);
   for(const k of need){if(await DB.get('photos',k))continue;try{await DB.put('photos',k,await (await sb(`/storage/v1/object/authenticated/photos/${c}/${encodeURIComponent(k)}.jpg`)).blob())}catch(e){if(e.offline||e.nologin)throw e}}
   /* 4) uložit sloučený stav do telefonu */
   if(SAVEREV!==rev0){CLOUD.pend=true;return} /* mezitím jste něco uložili: srovnat znovu, nic nepřepsat */

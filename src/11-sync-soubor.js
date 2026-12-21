@@ -4,7 +4,7 @@ const other=()=>D.me==='sara'?WHO.fila:D.me==='fila'?WHO.sara:null;
 async function sendSync(){
  const me=WHO[D.me];if(!me){toast('Nejdřív vyberte, čí je tenhle telefon');return}
  toast('Připravuji soubor…');
- try{const photos={};for(const e of D.entries)for(const k of e.photos||[]){if(photos[k])continue;const b=await DB.get('photos',k);if(b)photos[k]=await blobToData(b)}
+ try{const photos={};for(const k of [...(D.cover&&D.cover.k?[D.cover.k]:[]),...(D.fb||[]).map(f=>f.shot).filter(Boolean)]){const b=await DB.get('photos',k);if(b)photos[k]=await blobToData(b)}for(const e of D.entries)for(const k of e.photos||[]){if(photos[k])continue;const b=await DB.get('photos',k);if(b)photos[k]=await blobToData(b)}
   const state={entries:D.entries,active:D.active,tried:D.tried,custom:D.custom,packs:D.packs,rewards:D.rewards||[],cover:D.cover||null,goal:D.goal||1,goalMt:D.goalMt||0,votes:D.votes||{},votesMt:D.votesMt||{},fb:D.fb||[],gone:D.gone||{}};
   const blob=new Blob([JSON.stringify({app:'vypravy',kind:'sync',version:1,date:today(),from:D.me,state,photos})],{type:'application/json'});
   const name=`vypravy-od-${me.file}-${today()}.json`;const file=new File([blob],name,{type:'application/json'});
@@ -43,7 +43,7 @@ async function readSync(file){
  let j;try{j=JSON.parse(await file.text());if(j.app!=='vypravy'||!j.state)throw new Error('Tohle není soubor z Výprav')}catch(err){toast('Soubor nejde načíst: '+err.message);return}
  if(j.from&&j.from===D.me){toast('Tenhle soubor je z vašeho vlastního telefonu');return}
  const r=mergePlan(j.state);const src=WHO[j.from]?WHO[j.from].from:'z druhého telefonu';
- const ph=r.entries.flatMap(e=>e.photos||[]).filter(k=>j.photos&&j.photos[k]);
+ const ph=[...r.entries.flatMap(e=>e.photos||[]),...(r.cover&&r.cover.k?[r.cover.k]:[])].filter(k=>j.photos&&j.photos[k]);
  const E=r['e:'],A=r['a:'],C=r['c:'],P=(n,w)=>n?`${n} ${plural(n,...w)}`:'';
  const lines=[P(E.add,['nový zápis v deníku','nové zápisy v deníku','nových zápisů v deníku']),P(E.upd,['upravený zápis','upravené zápisy','upravených zápisů']),P(E.del,['smazaný zápis','smazané zápisy','smazaných zápisů']),
   P(A.add,['rozběhnuté rande','rozběhnutá rande','rozběhnutých rande']),P(A.del,['ukončené rande','ukončená rande','ukončených rande']),A.upd?'upravený plán rande':'',
