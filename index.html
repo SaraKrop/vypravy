@@ -1677,15 +1677,22 @@ html.nd .zf .chips .chip.on{background:var(--terraSoft);color:var(--terraT);bord
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;text-align:left;min-height:46px}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
 html.nd .card.gotb{display:flex;align-items:center;gap:6px;width:100%;padding:12px 14px;text-align:left}html.nd .card.gotb .md4{width:42px;height:42px}html.nd .card.gotb .chev{margin-left:auto;color:var(--mut)}html.nd .card.gotb .s{color:var(--mut);font-weight:700;font-size:14px}
+/* 3.2: Duo – pruh pod lištou (kreslí ho iOS barvou body) má barvu lišty; obsah má vlastní pozadí */
+html.nd body{background:var(--nav)}html.nd .scroller{background:var(--bg)}
+/* 3.2: pole Kdy a Kde stejně vysoká, datum zarovnané vlevo (iOS) */
+.row2 input{height:48px;padding-top:0;padding-bottom:0;line-height:48px}
+.row2 input[type=date]{line-height:normal;display:flex;align-items:center}
+/* 3.2: kalendář na široké obrazovce bez obřích políček */
+@media (min-width:600px){html.nd .cg .d{aspect-ratio:auto!important;height:46px}}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=43"></script>
-<script src="ideas.js?v=43"></script>
+<script src="scenes.js?v=44"></script>
+<script src="ideas.js?v=44"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=43"></script>
+<script src="app.js?v=44"></script>
 </body>
 </html>
