@@ -1684,15 +1684,22 @@ html.nd body{background:var(--nav)}html.nd .scroller{background:var(--bg)}
 .row2 input[type=date]{line-height:normal;display:flex;align-items:center}
 /* 3.2: kalendář na široké obrazovce bez obřích políček */
 @media (min-width:600px){html.nd .cg .d{aspect-ratio:auto!important;height:46px}}
+/* 3.2.1: lišta v toku stránky (ne position:fixed). Body je fixed přes celé okno (od 2.3), takže lišta zůstane dole
+   i po otočení rozloženého Dua, kdy iOS špatně spočítá výšku okna a fixed lišta „vyskočila“ nahoru. */
+html.nd body{display:flex;flex-direction:column;min-height:0}
+html.nd main.scroller{flex:1 1 auto;min-height:0}
+html.nd nav{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;flex:none;z-index:20}
+html.nd .app.wrap{padding-bottom:28px}
+html.nd.rail body,html.nd body{flex-direction:column!important}html.nd main.scroller{order:1}html.nd nav{order:2!important;width:auto!important;border-left:0!important}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=44"></script>
-<script src="ideas.js?v=44"></script>
+<script src="scenes.js?v=45"></script>
+<script src="ideas.js?v=45"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=44"></script>
+<script src="app.js?v=45"></script>
 </body>
 </html>
