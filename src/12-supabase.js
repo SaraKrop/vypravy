@@ -20,7 +20,7 @@ async function token(){
  return CLOUD.s.at}
 async function sb(path,opt={}){
  const t=await token();let r;
- try{r=await fetch(SB.url+path,{...opt,headers:{apikey:SB.key,Authorization:'Bearer '+t,...(opt.headers||{})}})}
+ try{r=await fetch(SB.url+path,{cache:'no-store',...opt,headers:{apikey:SB.key,Authorization:'Bearer '+t,...(opt.headers||{})}})}
  catch(e){throw Object.assign(new Error('Bez připojení k internetu'),{offline:true})}
  if(!r.ok){const x=new Error('Server odpověděl '+r.status);x.status=r.status;x.body=await r.text().catch(()=>'');throw x}
  return r}

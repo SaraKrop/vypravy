@@ -71,8 +71,7 @@ function celebFlow(o){
   if(s.t==='lvl'){const li=o.to,rw=rwOf(li),by=o.by||crossEntry(li);
    layer(`${confetti()}<div class="small celeb lvc"><div class="ckick">Nová úroveň · ${li+1} z ${LVL.length}</div><div class="cmed lvwrap"><span class="rays"></span>${lvEmblem(li)}</div><h2 class="lvn">Jste ${esc(LVL[li][1])}!</h2>
    <p class="muted">${by&&by.idea.c!=='n'?`Za ${by.t==='z'?'zážitek':'rande'} „${esc(by.idea.n)}“ jste přeskočili ${LVL[li][0]} bodů.`:by?`Posledním zápisem jste přeskočili ${LVL[li][0]} bodů.`:`Máte už ${points()} bodů.`}</p>
-   ${rw?`<div class="rwgot">${rwById(rw.id)?rwImg(rwById(rw.id)):''}<div><small>Odměnu už jste vybrali</small><b>${esc((rwById(rw.id)||[,'Odměna'])[1])}</b></div></div><div class="center" style="margin-top:14px">${nextBtn}</div>`
-   :`<div class="chestw shake">${chestSvg()}</div><p class="muted" style="margin-top:0">Za novou úroveň na vás čeká truhla s ${isBig(li)?'velkou odměnou (do 500 Kč)':'odměnou (do 100 Kč)'}.</p><div class="center" style="margin-top:10px"><button class="btn g" id="copen">Otevřít truhlu</button><button class="btn ghost" id="clater">Později</button></div>`}</div>`);
+   <div class="center" style="margin-top:14px">${nextBtn}</div></div>`);
    const op=document.getElementById('copen');if(op)op.onclick=()=>openChest(li,()=>last?(closeL(),render()):show(n+1));
    const lt=document.getElementById('clater');if(lt)lt.onclick=()=>{toast('Truhla počká v Úspěších');last?(closeL(),render()):show(n+1)}}
   else{const b=BADGES[s.i],cntB=q.length;

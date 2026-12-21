@@ -753,8 +753,7 @@ function celebFlow(o){
   if(s.t==='lvl'){const li=o.to,rw=rwOf(li),by=o.by||crossEntry(li);
    layer(`${confetti()}<div class="small celeb lvc"><div class="ckick">Nová úroveň · ${li+1} z ${LVL.length}</div><div class="cmed lvwrap"><span class="rays"></span>${lvEmblem(li)}</div><h2 class="lvn">Jste ${esc(LVL[li][1])}!</h2>
    <p class="muted">${by&&by.idea.c!=='n'?`Za ${by.t==='z'?'zážitek':'rande'} „${esc(by.idea.n)}“ jste přeskočili ${LVL[li][0]} bodů.`:by?`Posledním zápisem jste přeskočili ${LVL[li][0]} bodů.`:`Máte už ${points()} bodů.`}</p>
-   ${rw?`<div class="rwgot">${rwById(rw.id)?rwImg(rwById(rw.id)):''}<div><small>Odměnu už jste vybrali</small><b>${esc((rwById(rw.id)||[,'Odměna'])[1])}</b></div></div><div class="center" style="margin-top:14px">${nextBtn}</div>`
-   :`<div class="chestw shake">${chestSvg()}</div><p class="muted" style="margin-top:0">Za novou úroveň na vás čeká truhla s ${isBig(li)?'velkou odměnou (do 500 Kč)':'odměnou (do 100 Kč)'}.</p><div class="center" style="margin-top:10px"><button class="btn g" id="copen">Otevřít truhlu</button><button class="btn ghost" id="clater">Později</button></div>`}</div>`);
+   <div class="center" style="margin-top:14px">${nextBtn}</div></div>`);
    const op=document.getElementById('copen');if(op)op.onclick=()=>openChest(li,()=>last?(closeL(),render()):show(n+1));
    const lt=document.getElementById('clater');if(lt)lt.onclick=()=>{toast('Truhla počká v Úspěších');last?(closeL(),render()):show(n+1)}}
   else{const b=BADGES[s.i],cntB=q.length;
@@ -824,9 +823,9 @@ let SEENN=null;
 async function newsLoad(){let v=await DB.get('kv','seenN').catch(()=>null);if(typeof v!=='number'){v=window.PROTO?Date.now()-36e5*30:Date.now();DB.put('kv','seenN',v).catch(()=>{})}SEENN=v}
 function newsItems(){const me=ME(),out=[];
  for(const e of ALL()){if(e.by&&e.by!==me&&!(e.idea&&e.idea.c==='n'))out.push({t:e.mt||pd(e.date).getTime(),k:'e',u:e.uid,img:eImg(e),c:isZ(e)?'z':e.idea.c,h:`${e.by} ${isZ(e)?'zapsal'+(e.by==='SKR'?'a':'')+' zážitek':'zapsal'+(e.by==='SKR'?'a':'')+' rande'}`,s:e.idea.n}),(e.photos||[]).length&&out.push({t:(e.mt||0)-1,k:'e',u:e.uid,img:eImg(e),c:isZ(e)?'z':e.idea.c,h:`${e.by} přidal${e.by==='SKR'?'a':''} ${e.photos.length} ${plural(e.photos.length,'fotku','fotky','fotek')}`,s:e.idea.n,lo:1})}
- for(const e of ALL()){const r=e.rx&&e.rx[OTHER(me)];if(e.by===me&&r&&(r.h||r.c))out.push({t:r.mt||0,k:'e',u:e.uid,img:eImg(e),c:isZ(e)?'z':e.idea.c,h:`${OTHER(me)} ${r.c?'napsal'+(OTHER(me)==='SKR'?'a':'')+' komentář':'poslal'+(OTHER(me)==='SKR'?'a':'')+' srdíčko'}`,s:r.c?`„${r.c}“`:e.idea.n})}
+ for(const e of ALL()){const r=e.rx&&e.rx[OTHER(me)];if(e.by!==OTHER(me)&&r&&(r.h||r.c))out.push({t:r.mt||0,k:'e',u:e.uid,img:eImg(e),c:isZ(e)?'z':e.idea.c,h:`${OTHER(me)} ${r.c?'napsal'+(OTHER(me)==='SKR'?'a':'')+' komentář':'poslal'+(OTHER(me)==='SKR'?'a':'')+' srdíčko'}`,s:r.c?`„${r.c}“`:e.idea.n})}
  for(const a of D.active){if(a.by&&a.by!==me&&a.idea&&a.idea.c!=='n')out.push({t:a.mt||0,k:'a',id:a.id,img:sceneSq(a.idea),c:a.idea.c,h:`${a.by} rozběhl${a.by==='SKR'?'a':''} rande`,s:a.idea.n})}
- for(const r of D.rewards||[]){const x=rwById(r.id);if(x)out.push({t:r.mt||0,k:'rw',img:rwImg(x),c:'h',h:r.used?'Odměna užita':(r.by?`${r.by} vybral${r.by==='SKR'?'a':''} odměnu z truhly`:'Vybraná odměna z truhly'),s:x[1]})}
+/* odměny z truhel Sára zrušila (21. 12.) */ if(0)for(const r of D.rewards||[]){const x=rwById(r.id);if(x)out.push({t:r.mt||0,k:'rw',img:rwImg(x),c:'h',h:r.used?'Odměna užita':(r.by?`${r.by} vybral${r.by==='SKR'?'a':''} odměnu z truhly`:'Vybraná odměna z truhly'),s:x[1]})}
  const li=lvIdx(points());for(let i=1;i<=li;i++){const e=crossEntry(i);out.push({t:e?(e.mt||pd(e.date).getTime())+1:0,k:'lv',img:lvEmblem(i),h:`Nová úroveň ${i+1}`,s:LVL[i][1]})}
  BADGES.forEach((b,i)=>{if(!badgeShown(i)||!b[3](E()))return;const w=badgeWhen(i);out.push({t:w?(w.mt||pd(w.date).getTime()):0,k:'b',i,img:medal(i,true,''),h:'Nový odznak',s:b[1]})});
  /* vzpomínky: stejný den před rokem a před půl rokem (±3 dny) */
@@ -1190,7 +1189,7 @@ function perStats(per,back){const [a,b]=perRange(per,back),es=ALL().filter(x=>x.
  return {r:r.length,z:z.length,h:r.reduce((s,x)=>s+(HRS[x.idea.c]||0),0),km:r.reduce((s,x)=>s+(x.idea.kmv||0),0),y:cnt(es,eYum),ph:es.reduce((s,x)=>s+(x.photos||[]).length,0)}}
 function vSpolu4(){const per=S.per||'6m',cur=perStats(per,0),prev=perStats(per,1),L=lvl4();
  const dl=(a,b)=>per==='r'&&false?'':a===b?'stejně':(a>b?'+':'−')+Math.abs(a-b);
- const st=[['r','Rande','rande'],['z','Zážitky','zaz'],['h','Hodin spolu','rande'],['km','Km','km'],['y','Ňaminky','yum'],['ph','Fotek','']];
+ const st=[['r','Rande','rande'],['z','Zážitky','zaz'],['h','Hodin spolu','rande'],['km','Km','km'],['y','Ňaminky','yum'],['ph','Fotek','foto']];
  /* sloupce: 4 týdny po týdnech, 6 měsíců a rok po měsících */
  const bars=[];if(per==='4t'){for(let i=3;i>=0;i--){const b=new Date(pd(today()));b.setDate(b.getDate()-7*i);const a=new Date(b);a.setDate(a.getDate()-6);const es=ALL().filter(x=>x.date>=ymd(a)&&x.date<=ymd(b));bars.push([`T${4-i}`,es.filter(x=>!isZ(x)).length,es.filter(isZ).length])}}
  else{const n=per==='6m'?6:12,t=pd(today());for(let i=n-1;i>=0;i--){const d=per==='6m'?new Date(t.getFullYear(),t.getMonth()-i,1):new Date(t.getFullYear(),11-i,1);const k=ymd(d).slice(0,7),es=ALL().filter(x=>x.date.slice(0,7)===k);bars.push([MONTHS[d.getMonth()].slice(0,3),es.filter(x=>!isZ(x)).length,es.filter(isZ).length])}}
@@ -1203,18 +1202,16 @@ function vSpolu4(){const per=S.per||'6m',cur=perStats(per,0),prev=perStats(per,1
  const bym={};ALL().forEach(x=>{const k=x.date.slice(0,7);bym[k]=(bym[k]||0)+1});const bm=Object.entries(bym).sort((p,q)=>q[1]-p[1])[0];
  const wks=new Set(ALL().map(x=>wkNo(x.date)));let best=0,run=0;[...wks].sort((p,q)=>p-q).forEach((w,i,a)=>{run=i&&a[i-1]===w-1?run+1:1;best=Math.max(best,run)});
  const rec=[far&&['road','Nejdál od domova',far.idea.n,far.idea.kmv+' km'],long&&['clock','Nejdelší rande',long.idea.n,{h:'hodinka',v:'večer',p:'půl dne',d:'celý den',w:'víkend',n:'noc'}[long.idea.c]||''],bm&&['cal','Nejvíc zápisů za měsíc',`${MONTHS[+bm[0].slice(5)-1]} ${bm[0].slice(0,4)}`,String(bm[1])],best&&['flame','Nejdelší série','týdny s rande nebo zážitkem',`${best} ${plural(best,'týden','týdny','týdnů')}`]].filter(Boolean);
- const pend=pendingChests(),rw=(D.rewards||[]).filter(r=>!r.used).length;
  return `<div class="sec"><div class="seg per">${[['4t','4 týdny'],['6m','6 měsíců'],['r','Rok']].map(([k,l])=>`<button class="${per===k?'on':''}" data-per="${k}">${l}</button>`).join('')}</div></div>
  <div class="sec" style="margin-top:12px"><div class="mnote" style="text-align:left;margin:0 2px 8px">Malé číslo = rozdíl proti předchozímu období</div><div class="stats">${st.map(([k,l,s])=>{const d=dl(cur[k],prev[k]);return `<button class="card st" ${s?`data-stat="${s}"`:''}><div class="v">${cur[k].toLocaleString('cs')}</div><div class="l">${l}</div><div class="dl ${d.startsWith('−')||d==='stejně'?'dn':''}">${d}</div></button>`}).join('')}</div></div>
  <div class="sec"><div class="card chart"><div class="h2" style="margin:0"><h2 style="font-size:16px">Rande a zážitky</h2><span class="leg" style="margin:0"><span><i style="background:var(--g2)"></i>Rande</span><span><i style="background:var(--terra)"></i>Zážitky</span></span></div>
  <div class="bars">${bars.map(([l,r,z])=>`<div class="c"><em>${r+z||''}</em><div class="s" style="height:${(r+z)/mx*96}px"><i class="r" style="flex:${r}"></i><i class="z" style="flex:${z}"></i></div><b>${l}</b></div>`).join('')}</div></div></div>
- <div class="sec"><div class="h2"><h2>Úroveň</h2></div><div class="card lvl">${emb}<div style="flex:1;min-width:0"><div class="n">${esc(L.name)} · úroveň ${L.n}</div><div class="s">${L.next?`${L.p} z ${L.to} bodů do úrovně ${L.n+1}`:`${L.p} bodů · nejvyšší úroveň`}</div><div class="bar"><i style="width:${Math.round(L.pc*100)}%"></i></div>${L.next?`<div class="s" style="margin-top:6px">Zbývá ${L.left} bodů, třeba ${Math.ceil(L.left/(PTS.h+QPTS))}× Hodinka se side questem.</div>`:''}</div></div>
- <div class="card" style="margin-top:10px"><button class="lrow" data-a="rewards"><span class="ic gold">${ic4('gift')}</span><span class="tx"><div class="n">Naše odměny</div><div class="s">${pend.length?`${pend.length} ${plural(pend.length,'truhla čeká','truhly čekají','truhel čeká')} na otevření`:rw?`${rw} ${plural(rw,'čeká','čekají','čeká')} na užití`:'Další truhla na úrovni '+(L.n+1)}</div></span><span class="chev">${ic4('chev')}</span></button></div></div>
+ <div class="sec"><div class="h2"><h2>Úroveň</h2></div><div class="card lvl">${emb}<div style="flex:1;min-width:0"><div class="n">${esc(L.name)} · úroveň ${L.n}</div><div class="s">${L.next?`${L.p} z ${L.to} bodů do úrovně ${L.n+1}`:`${L.p} bodů · nejvyšší úroveň`}</div><div class="bar"><i style="width:${Math.round(L.pc*100)}%"></i></div>${L.next?`<div class="s" style="margin-top:6px">Zbývá ${L.left} bodů, třeba ${Math.ceil(L.left/(PTS.h+QPTS))}× Hodinka se side questem.</div>`:''}</div></div></div>
  <div class="sec"><div class="h2"><h2>Nejblíž k odznaku</h2><button class="more" data-a="badges">Všech ${BADGES.filter((b,i)=>badgeShown(i)).length}</button></div><div class="card">${near.slice(0,3).map(o=>`<button class="lrow" data-badge="${o.i}"><span class="md4">${medal(o.i,true,'')}</span><span class="tx"><div class="n">${esc(o.b[1])}</div><div class="s">${esc(o.b[2])} · ${o.h} z ${o.n}</div><div class="bar"><i style="width:${Math.round(o.h/o.n*100)}%"></i></div></span></button>`).join('')||'<div class="lrow"><span class="tx"><div class="s">Všechny odznaky máte!</div></span></div>'}</div></div>
  ${rec.length?`<div class="sec"><div class="h2"><h2>Vaše rekordy</h2></div><div class="card">${rec.map(([i,n,s,v])=>`<div class="lrow"><span class="ic">${ic4(i)}</span><span class="tx"><div class="n">${n}</div><div class="s">${esc(s)}</div></span><span class="v">${esc(v)}</span></div>`).join('')}</div></div>`:''}
  <div class="sec">${storyCta('uspechy')}</div>`}
-function rewardsPage(){layer(`<div class="small nd4"><h2>Naše odměny</h2>${rewardBlock().replace(/<div class="secth"[^]*?<\/div>/,'')}</div>`)}
-function badgesPage(){layer(`<div class="small nd4 bdg4"><h2>Odznaky</h2>${badgeGrid()}</div>`)}
+function rewardsPage(){layer(`<div class="small"><h2>Naše odměny</h2>${rewardBlock().replace(/<div class="secth"[^]*?<\/div>/,'')}</div>`)}
+function badgesPage(){layer(`<div class="small bdg4"><h2>Odznaky</h2>${badgeGrid()}</div>`)}
 
 /* ---------- NASTAVENÍ ---------- */
 function vNast4(){const row=(i,n,s,r,attr)=>`<button class="lrow" ${attr||''}><span class="ic">${ic4(i)}</span><span class="tx"><div class="n">${n}</div>${s?`<div class="s">${s}</div>`:''}</span>${r==null?`<span class="chev">${ic4('chev')}</span>`:r}</button>`;
@@ -1583,7 +1580,9 @@ function mergePlan(inc){
  const loc=D.entries.map(e=>({...e}));const lu=new Set(loc.map(e=>e.uid));let twin=0;
  for(const y of inc.entries||[]){if(lu.has(y.uid)||G['e:'+y.uid])continue;const x=loc.find(e=>String(e.id)===String(y.id)&&e.date===y.date&&!G['e:'+e.uid]);if(!x)continue;
   x.photos=[...new Set([...(x.photos||[]),...(y.photos||[])])];if(y.note&&y.note!==x.note&&!(x.note||'').includes(y.note))x.note=x.note?x.note+'\n\n'+y.note:y.note;x.stars=Math.max(x.stars||0,y.stars||0);x.quest=x.quest||y.quest;x.mt=Date.now();G['e:'+y.uid]=Date.now();twin++}
- r.entries=mergeList(loc,inc.entries,e=>e.uid,'e:');r.upd+=twin;r['e:'].upd+=twin;r.mine+=twin;
+ r.entries=mergeList(loc,inc.entries,e=>e.uid,'e:');
+ {const rxOf=new Map();for(const e of [...loc,...(inc.entries||[])])if(e&&e.rx){const o=rxOf.get(e.uid)||{};for(const [w,x] of Object.entries(e.rx))if(!o[w]||(x.mt||0)>(o[w].mt||0))o[w]=x;rxOf.set(e.uid,o)}
+  r.entries=r.entries.map(e=>{const o=rxOf.get(e.uid);if(!o)return e;const cur=JSON.stringify(e.rx||{}),nx=JSON.stringify(o);return cur===nx?e:{...e,rx:o}})}r.upd+=twin;r['e:'].upd+=twin;r.mine+=twin;
  const done=new Set(r.entries.map(e=>String(e.id)));
  r.custom=mergeList(D.custom,inc.custom,c=>c.id,'c:');
  r.active=mergeList(D.active,inc.active,x=>x.id+':'+x.start,'a:').filter(x=>!done.has(String(x.id)));
@@ -1639,7 +1638,7 @@ async function token(){
  return CLOUD.s.at}
 async function sb(path,opt={}){
  const t=await token();let r;
- try{r=await fetch(SB.url+path,{...opt,headers:{apikey:SB.key,Authorization:'Bearer '+t,...(opt.headers||{})}})}
+ try{r=await fetch(SB.url+path,{cache:'no-store',...opt,headers:{apikey:SB.key,Authorization:'Bearer '+t,...(opt.headers||{})}})}
  catch(e){throw Object.assign(new Error('Bez připojení k internetu'),{offline:true})}
  if(!r.ok){const x=new Error('Server odpověděl '+r.status);x.status=r.status;x.body=await r.text().catch(()=>'');throw x}
  return r}
@@ -1856,8 +1855,9 @@ document.addEventListener('click',e=>{
  else if(d.cover!==undefined)coverSet(d.cover);
  else if(d.wday){S.tab='denik';S.dview='cal';S.selDay=d.wday;const x=pd(d.wday);S.month=[x.getFullYear(),x.getMonth()];S.anim='t';render();toTop()}
  else if(d.sday){S.selDay=d.sday;render()}
+ else if(d.stat==='foto'){S.tab='denik';S.dv4='foto';render();setTimeout(()=>{const t=document.querySelector('[data-dv4]');if(t)t.parentElement.scrollIntoView({block:'start'})},80)}
  else if(d.stat)statList(d.stat);
- else if(d.bgrp){S.bgrp=d.bgrp;render()}
+ else if(d.bgrp){S.bgrp=d.bgrp;const bw=document.querySelector('#layer .bdg4');if(bw){bw.innerHTML='<h2>Odznaky</h2>'+badgeGrid()}else render()}
  else if(d.df){S.df=d.df;render()}
  else if(d.heart)reactHeart(d.heart);
  else if(d.mon)monthSummary(d.mon);
@@ -1941,7 +1941,7 @@ async function protoPhotos(){
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
  if(CLOUD_ON){CLOUD.s=await DB.get('kv','session').catch(()=>null)||null;
   addEventListener('online',()=>cloudSync());setInterval(()=>{if(!document.hidden)cloudSync()},60000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSync()})}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudSync()});addEventListener('pageshow',()=>cloudSync());addEventListener('focus',()=>schedSync())}
  reindex();await seenLoad();await celebLoad();await newsLoad();
  /* první vykreslení až s písmem (nejdéle 1,5 s), ať karty po chvilce nemění velikost */
  try{if(document.fonts)await Promise.race([Promise.all(['500','700','800','900'].map(w=>document.fonts.load(w+' 16px "Nunito App"','Aáčř'))),new Promise(r=>setTimeout(r,1500))])}catch(_){}

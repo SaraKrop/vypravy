@@ -24,7 +24,9 @@ function mergePlan(inc){
  const loc=D.entries.map(e=>({...e}));const lu=new Set(loc.map(e=>e.uid));let twin=0;
  for(const y of inc.entries||[]){if(lu.has(y.uid)||G['e:'+y.uid])continue;const x=loc.find(e=>String(e.id)===String(y.id)&&e.date===y.date&&!G['e:'+e.uid]);if(!x)continue;
   x.photos=[...new Set([...(x.photos||[]),...(y.photos||[])])];if(y.note&&y.note!==x.note&&!(x.note||'').includes(y.note))x.note=x.note?x.note+'\n\n'+y.note:y.note;x.stars=Math.max(x.stars||0,y.stars||0);x.quest=x.quest||y.quest;x.mt=Date.now();G['e:'+y.uid]=Date.now();twin++}
- r.entries=mergeList(loc,inc.entries,e=>e.uid,'e:');r.upd+=twin;r['e:'].upd+=twin;r.mine+=twin;
+ r.entries=mergeList(loc,inc.entries,e=>e.uid,'e:');
+ {const rxOf=new Map();for(const e of [...loc,...(inc.entries||[])])if(e&&e.rx){const o=rxOf.get(e.uid)||{};for(const [w,x] of Object.entries(e.rx))if(!o[w]||(x.mt||0)>(o[w].mt||0))o[w]=x;rxOf.set(e.uid,o)}
+  r.entries=r.entries.map(e=>{const o=rxOf.get(e.uid);if(!o)return e;const cur=JSON.stringify(e.rx||{}),nx=JSON.stringify(o);return cur===nx?e:{...e,rx:o}})}r.upd+=twin;r['e:'].upd+=twin;r.mine+=twin;
  const done=new Set(r.entries.map(e=>String(e.id)));
  r.custom=mergeList(D.custom,inc.custom,c=>c.id,'c:');
  r.active=mergeList(D.active,inc.active,x=>x.id+':'+x.start,'a:').filter(x=>!done.has(String(x.id)));

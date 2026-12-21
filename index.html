@@ -1671,6 +1671,11 @@ svg.mp.noc{--mPn:#7d1d2c;--mPi:#9b2335}svg.mp.zz{--mPn:#8d3c16;--mPi:#bd5a2e}
 svg.mp .m-f{fill:var(--mF)}svg.mp .m-a{fill:var(--mA)}svg.mp .m-l{fill:none;stroke:var(--mF);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 svg.mp .m-la{fill:none;stroke:var(--mA);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}svg.mp .m-h{fill:var(--mPi)}svg.mp .m-hl{fill:none;stroke:var(--mPi);stroke-width:4;stroke-linecap:round}
 html.nd .zf .chips .chip.on{background:var(--terraSoft);color:var(--terraT);border-color:var(--terra)}
+.badge .bnew{white-space:nowrap}
+/* iOS: pole vedle sebe (datum má v Safari širokou vnitřní šířku a přetékalo) */
+.row2>*{min-width:0}.row2 input,.row2 select{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;text-align:left;min-height:46px}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
 </style>
 </head>
 <body>
