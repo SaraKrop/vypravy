@@ -1657,15 +1657,29 @@ html.nd .ent .pg3 .pl3 b{position:absolute;inset:0;display:grid;place-items:cent
 @media (min-width:600px){html.nd .ent .pg,html.nd .ent .pg1,html.nd .ent .pg3{height:320px}}
 html.nd .card.map4{padding:0!important;display:block!important;grid-template-columns:none!important;background:var(--card);border:1px solid var(--line);border-radius:var(--r);min-height:0}
 html.nd .card.map4 #map{width:100%}
+
+/* ===== 3.1 ilustrace Mapa trasy (scenes.js z build/scenes_map.py) ===== */
+:root{--mPa:#e6ebe1;--mCt:#cdd7c6;--mCi:#b4c3ab;--mWt:#c2dbe3;--mV1:#d3dccd;--mPn:#1f4f33;--mPi:#2a6644;--mPo:#f6efe0;--mF:#f6efe0;--mA:#e8ad3e;--mRt:#e8ad3e}
+:root[data-theme=night]{--mPa:#122219;--mCt:#24402f;--mCi:#2f5340;--mWt:#1d3d4e;--mV1:#0b1610}
+svg.mp{display:block;width:100%;height:100%;overflow:hidden}svg.mp svg{overflow:hidden}
+svg.mp .m-pa{fill:var(--mPa)}svg.mp .m-ct{fill:none;stroke:var(--mCt);stroke-width:.8}svg.mp .m-ci{fill:none;stroke:var(--mCi);stroke-width:1.4}
+svg.mp .m-wt{fill:none;stroke:var(--mWt);stroke-width:3.2;stroke-linecap:round}
+svg.mp .m-v0{stop-color:var(--mPa);stop-opacity:0}svg.mp .m-v1{stop-color:var(--mV1);stop-opacity:.9}
+svg.mp .m-rt{fill:none;stroke:var(--mRt);stroke-width:1.6;stroke-dasharray:2.5 3;stroke-linecap:round}svg.mp .m-rs{fill:var(--mRt)}svg.mp .m-rr{fill:none;stroke:var(--mRt);stroke-opacity:.35}
+svg.mp .m-sh{fill:#000;opacity:.22}svg.mp .m-pn{fill:var(--mPn)}svg.mp .m-pi{fill:var(--mPi)}svg.mp .m-po{fill:none;stroke:var(--mPo);stroke-opacity:.9;stroke-width:2.4}
+svg.mp.noc{--mPn:#7d1d2c;--mPi:#9b2335}svg.mp.zz{--mPn:#8d3c16;--mPi:#bd5a2e}
+svg.mp .m-f{fill:var(--mF)}svg.mp .m-a{fill:var(--mA)}svg.mp .m-l{fill:none;stroke:var(--mF);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+svg.mp .m-la{fill:none;stroke:var(--mA);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}svg.mp .m-h{fill:var(--mPi)}svg.mp .m-hl{fill:none;stroke:var(--mPi);stroke-width:4;stroke-linecap:round}
+html.nd .zf .chips .chip.on{background:var(--terraSoft);color:var(--terraT);border-color:var(--terra)}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=42"></script>
-<script src="ideas.js?v=42"></script>
+<script src="scenes.js?v=43"></script>
+<script src="ideas.js?v=43"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=42"></script>
+<script src="app.js?v=43"></script>
 </body>
 </html>

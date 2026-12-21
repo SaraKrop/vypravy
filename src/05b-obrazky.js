@@ -21,8 +21,8 @@ function motifOf(x){if(!x)return 'forest';if(x.own&&x.sc)return x.sc;const k=x.i
  if(!m)m=window.SCENES.keys.includes(x.sc)?x.sc:'forest';MOT_C.set(k,m);return m}
 /* zrcadlení podle nápadu, ať dva nápady se stejným motivem nevypadají úplně stejně */
 const flipOf=x=>{const s=String((x&&(x.id||x.n))||'');let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return (h&1)===1};
-const sceneOf=x=>scene(motifOf(x),x&&x.c,flipOf(x));
+const sceneOf=x=>scene(motifOf(x),x&&x.c,flipOf(x),0,x&&(x.id||x.n));
 /* výřezy: karta (celý motiv na šířku sloupce) a malý čtverec (střed motivu) */
 const sceneCard=x=>sceneOf(x); /* výřez dělá preserveAspectRatio slice: v úzkém sloupci střed motivu, v široké kartě celá scéna */
 /* malé náhledy bez papírových stínů – lehčí, rychlejší v dlouhých seznamech */
-const sceneSq=x=>sceneOf(x).replace('viewBox="0 15 320 150"','viewBox="96 38 128 118"').replace(/<g class="psh"[^>]*>.*?<\/g>/g,'');
+const sceneSq=x=>scene(motifOf(x),x&&x.c,flipOf(x),1,x&&(x.id||x.n));

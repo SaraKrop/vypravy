@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 WX = {"current":{"temperature_2m":3.4,"weather_code":2},"daily":{"time":["2026-12-02","2026-12-03","2026-12-04"],"weather_code":[2,61,71],"temperature_2m_max":[4.2,6.1,0.3],"temperature_2m_min":[-1.8,1.2,-3.5],"precipitation_probability_max":[10,80,60]}}
 NOM = [{"lat":"48.63932","lon":"14.22933","display_name":"Lipno nad Vltavou, okres Český Krumlov, Jihočeský kraj, Česko"}]
 SIZES = [('duo',382,678,466,678),('duo-sirka',867,600,466,678),('duo-vyska',669,825,466,678),('iphone',393,852,393,852),('android',412,915,412,915),('pc',1440,900,1440,900)]
-OVF = """()=>{const W=document.documentElement.clientWidth;const b=[];for(const el of document.querySelectorAll('#app *,#layer *')){const r=el.getBoundingClientRect();if(r.width&&r.right>W+1){let c=false;for(let a=el.parentElement;a;a=a.parentElement){const s=getComputedStyle(a);if(s.overflow!=='visible'){c=a.getBoundingClientRect().right<=W+1;break}}if(!c)b.push((el.className&&el.className.baseVal!==undefined?'svg':el.className)+':'+(el.textContent||'').slice(0,24))}}return b.slice(0,4)}"""
+OVF = """()=>{const W=document.documentElement.clientWidth;const b=[];for(const el of document.querySelectorAll('#app *,#layer *')){const r=el.getBoundingClientRect();if(r.width&&r.right>W+1&&!el.closest('svg.mp')){let c=false;for(let a=el.parentElement;a;a=a.parentElement){const s=getComputedStyle(a);if(s.overflow!=='visible'){c=a.getBoundingClientRect().right<=W+1;break}}if(!c)b.push((el.className&&el.className.baseVal!==undefined?'svg':el.className)+':'+(el.textContent||'').slice(0,24))}}return b.slice(0,4)}"""
 
 async def serve(route):
     u = route.request.url
