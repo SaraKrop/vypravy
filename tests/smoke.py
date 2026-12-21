@@ -2,7 +2,7 @@
 """Automatický test aplikace (běží na GitHubu při každé změně, jde spustit i ručně: python3 tests/smoke.py).
 Projde hlavní obrazovky na Duu (složené i rozložené), iPhonu, Androidu a počítači ve Šalvěji i Lesní noci
 s ukázkovými daty (window.PROTO=1, cloud vypnutý). Počasí a hledání míst jsou podvržené, nic se neodesílá.
-Hlídá: chyby v JavaScriptu, přetékání do strany, smetení karty, detail, zápis, galerii a příběh roku."""
+Hlídá (verze 3.0 Náš deník): chyby v JavaScriptu, přetékání do strany, deník, detail a úpravu zápisu, nový zážitek, tip, Chceme oba, Spolu a hlášení."""
 import asyncio, json, mimetypes, pathlib, sys
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -31,7 +31,9 @@ async def touch_drag(cdp, pg, x0, y0, x1, y1, n=10):
     await cdp.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[]}); await pg.wait_for_timeout(600)
 
 async def close_layer(pg):
-    await pg.evaluate("()=>{const x=document.querySelector('#layer .x,#layer [data-a=close]');if(x)x.click()}"); await pg.wait_for_timeout(350)
+    for _ in range(4):
+        if not await pg.locator('#layer .sheet').count(): return
+        await pg.evaluate("()=>{const s=document.getElementById('sh');if(s)s.click()}"); await pg.wait_for_timeout(400)
 
 async def run(b, theme, name, w, h, sw, sh, problems):
     mobile = name != 'pc'
@@ -43,44 +45,32 @@ async def run(b, theme, name, w, h, sw, sh, problems):
     async def ovf(screen):
         o = await pg.evaluate(OVF)
         if o: bad(f'přetéká do strany na obrazovce {screen}: {o}')
-    await pg.add_init_script('window.PROTO=1'); await pg.goto('http://app.test/index.html'); await pg.wait_for_timeout(1200)
+    async def tab(t):
+        await close_layer(pg); await pg.click(f'nav button[data-tab="{t}"]'); await pg.wait_for_timeout(600)
+    await pg.add_init_script('window.PROTO=1'); await pg.goto('http://app.test/index.html'); await pg.wait_for_timeout(1500)
     await close_layer(pg)
-    await pg.click('nav button:has-text("Nastavení")'); await pg.click(f'.themesw button[data-theme="{theme}"]'); await pg.wait_for_timeout(250); await ovf('Nastavení')
-    await pg.click('nav button:has-text("Výpravy")'); await pg.wait_for_timeout(900); await ovf('domů')
-    if not await pg.locator('#tipc .tipi').count(): bad('chybí tip na dnešek')
-    await pg.click('.tile.t-p'); await pg.wait_for_timeout(600); await ovf('kategorie')
-    names = lambda: pg.eval_on_selector_all('.card h4', 'e=>e.map(x=>x.textContent)')
-    before = await names(); bb = await pg.locator('.card').first.bounding_box(); cx, cy = bb['x']+bb['width']/2, bb['y']+min(bb['height']/2, 110)
-    if mobile:
-        cdp = await ctx.new_cdp_session(pg); await touch_drag(cdp, pg, cx+90, cy, cx-150, cy+5)
-    else:
-        await pg.mouse.move(cx+90, cy); await pg.mouse.down(); await pg.mouse.move(cx-150, cy+5, steps=10); await pg.mouse.up(); await pg.wait_for_timeout(600)
-    after = await names()
-    if before[0] == after[0] or (len(before) > 1 and before[1] != after[1]): bad(f'smetení karty nefunguje ({before} → {after})')
-    await pg.locator('.card').first.click(); await pg.wait_for_timeout(700); await ovf('detail')
-    if not await pg.locator('#layer h2').count(): bad('detail nápadu se neotevřel')
+    await tab('nast'); await pg.click(f'.themesw button[data-theme="{theme}"]'); await pg.wait_for_timeout(300); await ovf('Nastavení')
+    await tab('denik'); await ovf('Deník')
+    if not await pg.locator('.ent').count(): bad('v deníku nejsou zápisy')
+    await pg.locator('.ent').first.click(); await pg.wait_for_timeout(700); await ovf('detail zápisu')
+    if not await pg.locator('#layer #myv').count(): bad('v detailu chybí pole pro vlastní větu')
+    await pg.locator('#layer [data-editentry]').click(); await pg.wait_for_timeout(800); await ovf('úprava zápisu')
     await close_layer(pg)
-    await pg.click('nav button:has-text("Deník")'); await pg.wait_for_timeout(500); await ovf('deník')
-    await pg.locator('[data-entry]').first.click(); await pg.wait_for_timeout(500)
-    await pg.locator('#layer [data-editentry]').click(); await pg.wait_for_timeout(800); await ovf('zápis')
-    await pg.fill('#pl', 'Lipno'); await pg.click('#plq'); await pg.wait_for_timeout(500)
-    if not await pg.locator('.plhit').count(): bad('hledání místa nic nevrátilo')
+    for v in ['kal','mapa','foto','pribeh']:
+        await pg.click(f'[data-dv4="{v}"]'); await pg.wait_for_timeout(500); await ovf('deník '+v)
+    await pg.click('nav button.plus'); await pg.wait_for_timeout(600)
+    await pg.click('#layer [data-a=zadd]'); await pg.wait_for_timeout(700); await ovf('nový zážitek')
+    await pg.fill('#zn','Test zážitek'); await pg.click('#zsave'); await pg.wait_for_timeout(1200)
     await close_layer(pg)
-    await pg.click('[data-a="dview"][data-v="gal"]'); await pg.wait_for_timeout(500); await ovf('galerie')
-    await pg.click('[data-a="dview"][data-v="cal"]'); await pg.wait_for_timeout(300)
-    await pg.click('[data-a="rok"]'); await pg.wait_for_timeout(800)
-    n = await pg.locator('.story .sl').count()
-    if n < 3: bad(f'příběh roku má jen {n} karet')
-    for i in range(n-1):
-        if mobile: await pg.touchscreen.tap(w*0.8, h*0.5)
-        else: await pg.mouse.click(w*0.8, h*0.5)
-        await pg.wait_for_timeout(250)
-    reached = await pg.evaluate("document.querySelectorAll('.story .sl.on').length&&[...document.querySelectorAll('.story .sl')].findIndex(s=>s.classList.contains('on'))")
-    print('  příběh:', reached, 'z', n-1, flush=True)
-    if not await pg.locator('.story.last').count(): bad('příběh roku nedojel na konec')
-    await pg.click('.story [data-a="rokzav"]'); await pg.wait_for_timeout(400)
-    for t in ['Mapa', 'Úspěchy']:
-        await pg.click(f'nav button:has-text("{t}")'); await pg.wait_for_timeout(500); await ovf(t)
+    if 'Test zážitek' not in await pg.inner_text('#app'): bad('nový zážitek se neuložil do deníku')
+    await tab('vypravy'); await ovf('Nápady')
+    await pg.click('.now'); await pg.wait_for_timeout(800); await ovf('tip')
+    if not await pg.locator('#layer [data-start]').count(): bad('tip na dnešek se neotevřel')
+    await close_layer(pg)
+    await pg.click('.card.vote'); await pg.wait_for_timeout(600); await ovf('Chceme oba')
+    await close_layer(pg)
+    await tab('spolu'); await ovf('Spolu')
+    await tab('nast'); await pg.click('[data-a=fb]'); await pg.wait_for_timeout(500); await ovf('hlášení')
     for e in errs: bad('chyba JavaScriptu: ' + e)
     await ctx.close()
 
