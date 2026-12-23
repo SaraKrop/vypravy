@@ -1230,7 +1230,7 @@ function vNast4(){const row=(i,n,s,r,attr)=>`<button class="lrow" ${attr||''}><s
  <label class="lrow"><span class="ic">${ic4('ul')}</span><span class="tx"><div class="n">Obnovit ze zálohy</div><div class="s">Doplní deník ze souboru, nic nesmaže</div></span><span class="chev">${ic4('chev')}</span><input type="file" accept=".json,application/json" id="restoreIn" class="hidin" aria-label="Obnovit zálohu"></label><label class="lrow"><span class="ic">${ic4('lib')}</span><span class="tx"><div class="n">Nahrát balíček nápadů</div><div class="s">Soubor .json${D.packs.length?` · teď ${D.packs.length} nápadů z balíčků`:''}</div></span><span class="chev">${ic4('chev')}</span><input type="file" accept=".json,application/json" id="packIn" class="hidin" aria-label="Nahrát balíček"></label>
  ${CLOUD_ON&&CLOUD.s?row('key','Změnit heslo','',null,'data-a="pwchange"')+row('logout','Odhlásit se',`Přihlášen${CLOUD.s.name==='Sára'?'á':''} ${ME()}`,null,'data-a="logout"'):''}</div></div>
  <div class="sec"><div class="lab">Vylepšování appky</div><div class="card">${row('bug','Nahlásit chybu nebo nápad','Claude si hlášení přečte a opraví',null,'data-a="fb"')}${row('list','Naše hlášení',`${fbo} ${plural(fbo,'otevřené','otevřená','otevřených')} · ${fbd} ${plural(fbd,'vyřešené','vyřešená','vyřešených')}`,null,'data-a="fbl"')}</div></div>
- <div class="foot">Vytvořeno s láskou · by SKR ❤️<small>verze 3.2.5 · ${allIdeas().length} nápadů</small></div>`}
+ <div class="foot">Vytvořeno s láskou · by SKR ❤️<small>verze 3.2.6 · ${allIdeas().length} nápadů</small></div>`}
 function goalSheet(){layer(`<div class="small nd4"><h2>Týdenní cíl</h2><p class="meta">Kolik rande nebo zážitků týdně chcete zapsat. Platí pro oba.</p><div class="seg" style="margin-top:12px">${[1,2,3].map(n=>`<button class="${(D.goal||1)===n?'on':''}" data-goal="${n}">${n} týdně</button>`).join('')}</div></div>`)}
 /* hlášení chyb a nápadů: ukládá se do společné databáze (jako nastavení fb-…), Claude je čte */
 let FT4='b';
@@ -1239,11 +1239,11 @@ function fbSheet(){const th=document.documentElement.dataset.theme==='night'?'No
  layer(`<div class="small nd4"><h2>Nahlásit chybu nebo nápad</h2><div class="seg">${[['b','Něco nefunguje'],['i','Nápad na vylepšení']].map(([k,l])=>`<button class="${FT4===k?'on':''}" data-fbt="${k}">${l}</button>`).join('')}</div>
  <label class="fl" for="fbx">${FT4==='b'?'Co se stalo?':'Co by se hodilo?'}</label><textarea id="fbx" class="inp" rows="4" placeholder="${FT4==='b'?'Třeba: Po návratu do appky se nenačetl deník. Stalo se to v Nápadech.':'Třeba: Chtěla bych u zápisu vidět počasí z toho dne.'}"></textarea>
  <label class="fl">Snímek obrazovky</label><div class="ph" id="fbph"><label class="add">${ic4('photo')}Přidat<input type="file" accept="image/*" id="fbf" class="hidin"></label></div>
- <div class="why" style="background:var(--panel)">${ic4('info')}<span>Přiloží se samo: verze 3.2.5, ${devName()}, vzhled ${th}, ${FT4==='b'?'nahlásil':'navrhl'}${ME()==='SKR'?'a':''} ${ME()}. Nic dalšího se neposílá.</span></div>
+ <div class="why" style="background:var(--panel)">${ic4('info')}<span>Přiloží se samo: verze 3.2.6, ${devName()}, vzhled ${th}, ${FT4==='b'?'nahlásil':'navrhl'}${ME()==='SKR'?'a':''} ${ME()}. Nic dalšího se neposílá.</span></div>
  <div class="acts"><button class="btn pri wide" id="fbsend">Odeslat</button></div></div>`);
  document.getElementById('fbf').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const b=await compress(f);shot='ph_'+uid();await DB.put('photos',shot,b);const u=URL.createObjectURL(b);document.getElementById('fbph').insertAdjacentHTML('beforeend',`<div class="p"><img alt="" src="${u}"></div>`)}catch(e){toast(e.message)}};
  document.getElementById('fbsend').onclick=async()=>{const x=document.getElementById('fbx').value.trim();if(!x){document.getElementById('fbx').focus();toast('Napište prosím pár slov');return}
-  D.fb=D.fb||[];D.fb.unshift({id:uid(),t:FT4,x,by:ME(),d:today(),s:'new',v:'',dev:devName(),th,ver:'3.2.5',shot,mt:now()});await save();closeL();render();toast('Odesláno. Claude se na to podívá.')}}
+  D.fb=D.fb||[];D.fb.unshift({id:uid(),t:FT4,x,by:ME(),d:today(),s:'new',v:'',dev:devName(),th,ver:'3.2.6',shot,mt:now()});await save();closeL();render();toast('Odesláno. Claude se na to podívá.')}}
 function fbList(){const FBS={new:['Nové','var(--gold)'],work:['Řeší se','var(--g2)'],done:['Vyřešeno','var(--mut)']};const a=D.fb||[];
  layer(`<div class="small nd4"><h2>Naše hlášení</h2>${a.length?a.map(f=>`<div class="nw"><span class="ic">${ic4(f.t==='b'?'bug':'spark')}</span><span style="flex:1;min-width:0"><div class="t">${esc(f.x)}</div><div class="w">${f.by} · ${fd(f.d)} · <b style="color:${(FBS[f.s]||FBS.new)[1]}">${(FBS[f.s]||FBS.new)[0]}</b>${f.v?' · '+esc(f.v):''}</div></span></div>`).join(''):'<p class="meta">Zatím žádné hlášení.</p>'}<div class="hint" style="margin-top:12px">Claude si nová hlášení načte, když na appce pracuje. Opravy se nasazují až po Sářině souhlasu.</div></div>`)}
 
@@ -1756,15 +1756,10 @@ document.addEventListener('touchend',e=>{
  const n=Date.now();if(n-DT.t<380&&Math.hypot(t.clientX-DT.x,t.clientY-DT.y)<40){if(e.cancelable)e.preventDefault();const c=el.closest('button,a,label,[data-tab],[data-a],[role=button]');if(c)c.click();DT.t=0;return}
  DT={t:n,x:t.clientX,y:t.clientY}},{passive:false});
 const relayout=()=>{applyLayout();const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))try{window.scrollTo(0,0)}catch(e){}};
-/* 3.2.4: iPhone Duo rozložený na šířku – iOS po otočení počítá okno nižší, takže body (fixed, bottom:0) skončilo
-   ve 2/3 obrazovky a pod lištou zůstal prázdný pruh. Výšku stránky proto nastavujeme sami podle největší hodnoty,
-   kterou iOS pro aktuální šířku nahlásí (klávesnice ji tak nezmenší). */
-let FH={w:0,h:0};
-function fitH(){if(!isDuo()){document.documentElement.style.removeProperty('--appH');return}const w=innerWidth,h=Math.max(innerHeight||0,document.documentElement.clientHeight||0,(window.visualViewport&&visualViewport.height)||0);
- if(w!==FH.w)FH={w,h};else FH.h=Math.max(FH.h,h);if(FH.h>200)document.documentElement.style.setProperty('--appH',FH.h+'px')}
-const fitLater=()=>{fitH();[120,400,900,1600].forEach(t=>setTimeout(fitH,t))};
-addEventListener('resize',()=>{applyLayout();fitLater()});addEventListener('orientationchange',()=>{setTimeout(relayout,200);setTimeout(relayout,700);fitLater()});addEventListener('pageshow',()=>{relayout();fitLater()});
-if(window.visualViewport)visualViewport.addEventListener('resize',fitLater);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fitLater()});fitLater();
+/* 3.2.6: po otočení iOS (hlavně rozložené Duo) občas drží starou výšku okna. Znovu nastavíme meta viewport,
+   tím iOS výšku přepočítá; body je fixed top/bottom 0, takže lišta je vždy na spodku viditelné plochy. */
+const vpKick=()=>{const m=document.querySelector('meta[name=viewport]');if(!m)return;const c=m.getAttribute('content');m.setAttribute('content',c+',x=1');requestAnimationFrame(()=>{m.setAttribute('content',c);try{window.scrollTo(0,0)}catch(e){}})};
+addEventListener('resize',applyLayout);addEventListener('orientationchange',()=>{setTimeout(relayout,200);setTimeout(relayout,700);setTimeout(vpKick,300);setTimeout(vpKick,900)});addEventListener('pageshow',relayout);
 function applyTheme(){applyLayout();const t=themeNow(),root=document.documentElement;if(root.dataset.theme!==t){root.dataset.theme=t;const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=t==='night'?'#0b1712':'#2d5f41';if(S.tab==='mapa'&&MAP)drawMap()}return t}
 const greet=()=>{const h=new Date().getHours();return h<4?'Dobrou noc':h<10?'Dobré ráno':h<12?'Dobré dopoledne':h<18?'Dobrý den':h<22?'Dobrý večer':'Dobrou noc'};
 const FOREST=(()=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;let o='';for(let i=0;i<96;i++){const x=i*17+r()*10,h=24+r()*30,w=h*.46;o+=`<path d="M${x.toFixed(1)} ${(56-h).toFixed(1)}L${(x+w).toFixed(1)} 56H${(x-w).toFixed(1)}Z"/>`}return `<svg class="forest" viewBox="0 0 1640 56" preserveAspectRatio="xMinYMax slice" aria-hidden="true" fill="var(--forest)">${o}</svg>`})();
