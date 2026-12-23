@@ -83,7 +83,7 @@ document.addEventListener('click',e=>{
  else if(d.cover!==undefined)coverSet(d.cover);
  else if(d.wday){S.tab='denik';S.dview='cal';S.selDay=d.wday;const x=pd(d.wday);S.month=[x.getFullYear(),x.getMonth()];S.anim='t';render();toTop()}
  else if(d.sday){S.selDay=d.sday;render()}
- else if(d.stat==='foto'){S.tab='denik';S.dv4='foto';render();setTimeout(()=>{const t=document.querySelector('[data-dv4]');if(t)t.parentElement.scrollIntoView({block:'start'})},80)}
+ else if(d.stat==='foto'){layer(`<div class="small phsheet"><h2>Všechny fotky</h2>${vGalerie()}</div>`);fillPhotos(document.getElementById('layer'))}
  else if(d.stat)statList(d.stat);
  else if(d.bgrp){S.bgrp=d.bgrp;const bw=document.querySelector('#layer .bdg4');if(bw){bw.innerHTML='<h2>Odznaky</h2>'+badgeGrid()}else render()}
  else if(d.df){S.df=d.df;render()}
