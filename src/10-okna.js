@@ -3,7 +3,7 @@ let closeHook=null;
 let LNOC=false; /* další okno patří nápadu Na noc → vínové zvýraznění */
 function layer(h,onclose,onLeft){
  const prev=closeHook;closeHook=null;if(prev)prev();closeHook=onclose||null;
- const l=document.getElementById('layer');const nc=LNOC;LNOC=false;const cl=document.querySelectorAll('body>.sheet.closing');cl.forEach(n=>n.remove());const fresh=!l.querySelector('.sheet')&&!cl.length;l.innerHTML=`<div class="sheet${nc?' noc':''}${fresh?' open':''}" id="sh"><div class="pan" id="pan"><div class="grab" aria-hidden="true"></div>${h}</div></div>`;
+ const l=document.getElementById('layer');const nc=LNOC;LNOC=false;const cl=document.querySelectorAll('body>.sheet.closing');cl.forEach(n=>n.remove());const fresh=!l.querySelector('.sheet')&&!cl.length;l.innerHTML=`<div class="sheet${nc?' noc':''}${fresh?' open':''}" id="sh"><div class="pan" id="pan"><div class="grab" aria-hidden="true"></div>${/class="x"|class="pvx"/.test(h)?'':'<button class="x xauto" data-a="close" aria-label="Zavřít">×</button>'}${h}</div></div>`;
  document.getElementById('sh').onclick=e=>{if(e.target.id==='sh')closeL()};fillPhotos(l);document.body.style.overflow='hidden';
  /* zavření tažením dolů; s onLeft i švih zprava doleva (jiný nápad) */
  const pan=document.getElementById('pan');let y0=null,x0=0,dy=0,dx=0,ax=null;
@@ -57,15 +57,15 @@ function entryForm(opts){
  const x=ex?ex.idea:(byId(opts.id)?snap(byId(opts.id)):a.idea);
  let st=ex?s3(ex.stars):3;let photos=ex?ex.photos.slice():[];const added=[];
  layer(`<div class="hd c-${x.c}">${sceneOf(x)}<div class="cap"><h2>${esc(x.n)}</h2><div>${ex?'Upravit zápis':'Zápis do deníku'}</div></div><button class="x" data-a="close" aria-label="Zavřít">×</button></div>
- <div class="ct"><label class="fl" for="dt">Datum</label><input type="date" id="dt" value="${ex?ex.date:today()}">
- <label class="fl">Hodnocení</label><div class="stars" id="stars">${[1,2,3].map(n=>`<button type="button" data-s="${n}" class="${n<=st?'on':''}" aria-label="${n} z 3">★</button>`).join('')}</div>
- ${x.q?`<label class="check"><input type="checkbox" id="qd" ${!ex||ex.quest?'checked':''}><span>Side quest splněn <span class="qpts">+${QPTS} b.</span><br><span class="muted" style="font-weight:600">${esc(x.q)}</span></span></label>`:''}
- <label class="check"><input type="checkbox" id="yd" ${(ex?eYum(ex):x.yum)?'checked':''}><span>Ňaminka byla<br><span class="muted" style="font-weight:600">Dobré jídlo, kafe nebo zákusek</span></span></label>
+ <div class="ct"><label class="fl" for="dt">Kdy</label><input type="date" id="dt" value="${ex?ex.date:today()}">
+ <label class="fl">Jak to bylo</label><div class="stars" id="stars">${[1,2,3].map(n=>`<button type="button" data-s="${n}" class="${n<=st?'on':''}" aria-label="${n} z 3">★</button>`).join('')}</div>
+ ${ex&&ex.note?`<label class="fl">Poznámka z dřívějška</label><p class="oldnote">${esc(ex.note)}</p>`:''}<label class="fl" for="nt">Tvoje věta <span class="muted">(${ME()})</span></label><textarea id="nt" rows="3" placeholder="Co ti z toho zůstane v hlavě?">${esc(ex?((ex.v&&ex.v[ME()])||''):'')}</textarea><p class="muted" style="margin:4px 0 0;font-size:13px">${OTHER(ME())} připíše svoji větu u sebe.</p>
+ <label class="fl">Fotky</label><div class="photos" id="phs"></div>
  <label class="fl" for="pl">Kde to bylo</label><div class="plrow"><input type="text" id="pl" value="${esc(ex?ePlace(ex):(x.place||''))}" placeholder="Třeba Lipno, chata u lesa" enterkeyhint="search"><button type="button" class="btn ghost sm" id="plq">${ic('search')}Najít</button></div><div class="plres" id="plres"></div>
  <div class="lmap" id="lmap"></div><div class="lmrow"><span class="muted" id="lmh"></span><button type="button" class="btn ghost sm" id="lmx">Bez místa</button></div>
- <label class="fl">Fotky</label><div class="photos" id="phs"></div>
- ${ex&&ex.note?`<label class="fl">Poznámka z dřívějška</label><p class="oldnote">${esc(ex.note)}</p>`:''}<label class="fl" for="nt">Tvoje věta <span class="muted">(${ME()})</span></label><textarea id="nt" rows="3" placeholder="Co ti z toho zůstane v hlavě?">${esc(ex?((ex.v&&ex.v[ME()])||''):'')}</textarea><p class="muted" style="margin:4px 0 0;font-size:13px">${OTHER(ME())} připíše svoji větu u sebe.</p>
- <p class="ptsline" id="ptsl"></p><div class="center" style="margin-top:12px"><button class="btn g" id="save">${ex?'Uložit změny':'Uložit rande'}</button></div></div>`);
+ ${x.q?`<label class="check"><input type="checkbox" id="qd" ${!ex||ex.quest?'checked':''}><span>Side quest splněn <span class="qpts">+${QPTS} b.</span><br><span class="muted" style="font-weight:600">${esc(x.q)}</span></span></label>`:''}
+ <label class="check"><input type="checkbox" id="yd" ${(ex?eYum(ex):x.yum)?'checked':''}><span>Ňaminka byla<br><span class="muted" style="font-weight:600">Dobré jídlo, kafe nebo zákusek</span></span></label>
+ <p class="ptsline" id="ptsl"></p><div class="center" style="margin-top:12px;display:flex;gap:10px;justify-content:center"><button class="btn g" id="save">${ex?'Uložit změny':'Uložit do deníku'}</button><button type="button" class="btn ghost" data-a="close">Zrušit</button></div></div>`);
  const box=document.getElementById('phs');
  const drawP=async()=>{box.innerHTML=photos.map((p,i)=>`<div class="ph"><img alt="" data-ph="${p}"><button type="button" class="rm" data-rmp="${i}" aria-label="Odebrat">×</button></div>`).join('')+`<label class="addph">+ Přidat fotky<input type="file" accept="image/*,.heic,.heif,image/heic,image/heif" multiple id="pf"></label>`;await fillPhotos(box);
   document.getElementById('pf').onchange=async ev=>{const fs=[...ev.target.files];if(!fs.length)return;toast(fs.some(isHeif)?'Ukládám fotky (HEIF převádím, chvilku to trvá)…':'Ukládám fotky…');for(const f of fs){try{const b=await compress(f);const id='ph_'+uid();await DB.put('photos',id,b);photos.push(id);added.push(id)}catch(err){toast(err.message)}}drawP()};

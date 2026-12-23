@@ -1697,15 +1697,24 @@ html.nd #app.oldv>.back,html.nd #app.oldv>h2:first-of-type{display:none}
 .scenes{grid-template-columns:repeat(4,1fr)!important}.scenes button{aspect-ratio:1;height:auto!important;padding:0;overflow:hidden}
 /* 3.2.4 (zrušeno ve 3.2.6) */
 /* 3.2.6: vráceno – výška podle innerHeight byla na rozloženém Duu na výšku větší než viditelná plocha a lišta se ořízla. Body zůstává fixed top/bottom 0. */
+/* 3.2.7: jednotné zavírání – křížek vpravo nahoře v každém okně */
+.sheet .pan{position:relative}.sheet .x.xauto{position:absolute;top:12px;right:12px;z-index:5;width:38px;height:38px;border-radius:50%;border:0;background:var(--panel,rgba(0,0,0,.08));color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.sheet .pan>h2:first-of-type,.sheet .pan>div>h2:first-child{padding-right:44px}
+/* 3.2.7: hlavní tlačítka ve starších oknech v barvě appky (ve dne nebyla černá) */
+html.nd .sheet .btn.pri,html.nd .sheet .btn.g{background:var(--g2,#2a6644);color:#fff;border-color:transparent}
+/* 3.2.7: ＋ Zapsat nepřekrývá poslední kartu */
+html.nd .app.wrap{padding-bottom:48px}
+/* 3.2.7: Knihovna – kreslí se jen kartičky, které jsou vidět */
+#app.oldv .card,#app.oldv .lrow,#app.oldv .lib .item{content-visibility:auto;contain-intrinsic-size:auto 120px}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=50"></script>
-<script src="ideas.js?v=50"></script>
+<script src="scenes.js?v=51"></script>
+<script src="ideas.js?v=51"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=50"></script>
+<script src="app.js?v=51"></script>
 </body>
 </html>
