@@ -1695,15 +1695,17 @@ html.nd.rail body,html.nd body{flex-direction:column!important}html.nd main.scro
 html.nd #app.oldv{padding-left:16px;padding-right:16px;padding-top:14px}
 html.nd #app.oldv>.back,html.nd #app.oldv>h2:first-of-type{display:none}
 .scenes{grid-template-columns:repeat(4,1fr)!important}.scenes button{aspect-ratio:1;height:auto!important;padding:0;overflow:hidden}
+/* 3.2.4: Duo – výška stránky podle největší nahlášené výšky okna (viz fitH v 14-rozlozeni.js) */
+html.nd.duo body{bottom:auto!important;height:var(--appH,100%)!important}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=47"></script>
-<script src="ideas.js?v=47"></script>
+<script src="scenes.js?v=48"></script>
+<script src="ideas.js?v=48"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=47"></script>
+<script src="app.js?v=48"></script>
 </body>
 </html>
