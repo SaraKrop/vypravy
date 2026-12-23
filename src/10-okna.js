@@ -58,7 +58,7 @@ function entryForm(opts){
  let st=ex?s3(ex.stars):3;let photos=ex?ex.photos.slice():[];const added=[];
  layer(`<div class="hd c-${x.c}">${sceneOf(x)}<div class="cap"><h2>${esc(x.n)}</h2><div>${ex?'Upravit zápis':'Zápis do deníku'}</div></div><button class="x" data-a="close" aria-label="Zavřít">×</button></div>
  <div class="ct"><label class="fl" for="dt">Kdy</label><input type="date" id="dt" value="${ex?ex.date:today()}">
- <label class="fl">Jak to bylo</label><div class="stars" id="stars">${[1,2,3].map(n=>`<button type="button" data-s="${n}" class="${n<=st?'on':''}" aria-label="${n} z 3">★</button>`).join('')}</div>
+ <label class="fl">Jak to bylo</label><div class="stars stars3" id="stars">${[1,2,3].map(n=>`<button type="button" data-s="${n}" class="sw3 ${n===st?'on':''}" aria-label="${['Fajn','Moc hezké','Srdcovka'][n-1]}"><i>${'★'.repeat(n)}</i>${['Fajn','Moc hezké','Srdcovka'][n-1]}</button>`).join('')}</div>
  ${ex&&ex.note?`<label class="fl">Poznámka z dřívějška</label><p class="oldnote">${esc(ex.note)}</p>`:''}<label class="fl" for="nt">Tvoje věta <span class="muted">(${ME()})</span></label><textarea id="nt" rows="3" placeholder="Co ti z toho zůstane v hlavě?">${esc(ex?((ex.v&&ex.v[ME()])||''):'')}</textarea><p class="muted" style="margin:4px 0 0;font-size:13px">${OTHER(ME())} připíše svoji větu u sebe.</p>
  <label class="fl">Fotky</label><div class="photos" id="phs"></div>
  <label class="fl" for="pl">Kde to bylo</label><div class="plrow"><input type="text" id="pl" value="${esc(ex?ePlace(ex):(x.place||''))}" placeholder="Třeba Lipno, chata u lesa" enterkeyhint="search"><button type="button" class="btn ghost sm" id="plq">${ic('search')}Najít</button></div><div class="plres" id="plres"></div>
@@ -92,7 +92,7 @@ function entryForm(opts){
   finally{setTimeout(()=>{plq.disabled=false},1200)}};
  plq.onclick=findPlace;plin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}});
  {const pl=document.getElementById('ptsl'),qd0=document.getElementById('qd');const up=()=>{const v=(PTS[x.c]||0)+(qd0&&qd0.checked?QPTS:0);pl.innerHTML=`${ic('star')}<span>Za tohle rande ${ex?'máte':'získáte'} <b>${v} ${plural(v,'bod','body','bodů')}</b></span>`};up();if(qd0)qd0.addEventListener('change',up)}
- const sb=document.getElementById('stars');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s<=st))};
+ const sb=document.getElementById('stars');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s===st))};
  document.getElementById('save').onclick=async()=>{
   const qd=document.getElementById('qd');const q=qd?qd.checked:false;const yum=document.getElementById('yd').checked?1:0;const date=document.getElementById('dt').value||today();const note=document.getElementById('nt').value.trim();
   const plc=document.getElementById('pl').value.trim();const L2=loc?{lat:loc.lat,lon:loc.lon,place:plc}:{none:1,place:plc};

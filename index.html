@@ -1706,15 +1706,51 @@ html.nd .sheet .btn.pri,html.nd .sheet .btn.g{background:var(--g2,#2a6644);color
 html.nd .app.wrap{padding-bottom:48px}
 /* 3.2.7: Knihovna – kreslí se jen kartičky, které jsou vidět */
 #app.oldv .card,#app.oldv .lrow,#app.oldv .lib .item{content-visibility:auto;contain-intrinsic-size:auto 120px}
+/* ===== 3.4 vylepšení (Sára vybrala 9, 10, 11, 14, 15, 16, 18, 19) ===== */
+/* 14: úzká hlavička při posunu */
+.minihd{display:none}
+html.nd .minihd{display:flex;align-items:center;position:fixed;left:0;right:0;top:0;z-index:30;padding:calc(env(safe-area-inset-top) + 10px) 20px 10px;background:linear-gradient(170deg,#1b3a2a,#11241a);color:#f6efe0;font-weight:900;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.18);transform:translateY(-110%);transition:transform .2s ease;pointer-events:none}
+html.nd.hmini .minihd{transform:none}
+html.nd.hmini:has(#layer .sheet) .minihd{transform:translateY(-110%)}
+html.nd.duo .minihd{padding-right:20px}
+/* 10: tip Máme čas teď s ilustrací Mapa trasy */
+html.nd .now .nowim{height:118px;position:relative}html.nd .now .nowim svg{display:block}
+/* 11: Nevíte, kam vyrazit – menší řádek */
+html.nd .ask.ask1{padding:10px 12px;border-radius:16px}html.nd .ask.ask1 .ic{width:36px;height:36px;border-radius:11px}html.nd .ask.ask1 .t{font-size:15px}html.nd .ask.ask1 .s{font-size:12.5px}
+/* 15: věty a reakce v jednom bloku */
+html.nd .talk{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:14px}
+html.nd .bub{border-radius:14px;padding:9px 12px;margin-bottom:8px;font-size:14.5px;line-height:1.35;color:var(--ink)}
+html.nd .bub b{display:block;font-size:12px;font-weight:900;color:var(--mut);margin-bottom:2px}
+html.nd .bub.bS{background:#e3eee4}html.nd .bub.bF{background:var(--terraSoft)}
+html.nd[data-theme=night] .bub.bS{background:#1f3a2a}html.nd[data-theme=night] .bub.bF{background:#3a2419}
+html.nd .bub.miss{opacity:.8;font-size:13px}html.nd .bub.mine .cm{margin-top:4px}
+html.nd .rxrow{display:flex;gap:8px;align-items:center;margin-top:4px}html.nd .rxrow .inp{flex:1;min-width:0}
+html.nd .hb2{width:42px;height:42px;flex:none;border-radius:50%;background:#f7dfe2;color:#c2334a;display:grid;place-items:center;position:relative;border:0}
+html.nd .hb2 svg{width:20px;height:20px}html.nd .hb2 span{position:absolute;right:-2px;top:-2px;background:#c2334a;color:#fff;font-size:10px;font-weight:900;border-radius:9px;min-width:16px;height:16px;display:grid;place-items:center}
+html.nd[data-theme=night] .hb2{background:#3b1d24;color:#ff8c9d}
+html.nd .hnote{font-size:12.5px;font-weight:800;color:#c2334a;margin-top:8px;display:flex;align-items:center;gap:5px}html.nd .hnote svg{width:14px;height:14px}
+/* 16: galerie po zápisech */
+.gent{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;border:0;background:none;padding:8px 2px 6px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.gent b{font-weight:900;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gent span{font-size:12.5px;font-weight:800;color:var(--mut);white-space:nowrap}
+.gal+.gent{margin-top:4px}
+/* 18: hodnocení slovy */
+.stars3{display:flex!important;gap:8px}
+.stars3 .sw3{flex:1;border:1.5px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;font-weight:900;font-size:13px;background:var(--card);color:var(--ink);cursor:pointer;font-family:inherit;line-height:1.25}
+.stars3 .sw3 i{display:block;font-style:normal;color:var(--gold);font-size:15px;letter-spacing:1px}
+.stars3 .sw3.on{border-color:var(--gold);background:var(--goldSoft,#f2e3c0)}
+html[data-theme=night] .stars3 .sw3.on{background:#3a2c10}
+/* 19: prázdné stavy s ilustrací */
+.empty2 .eill,html.nd .empty4 .eill{display:block;width:96px;height:96px;margin:0 auto 10px;border-radius:24px;overflow:hidden}
+.empty2 .eico{display:none}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=51"></script>
-<script src="ideas.js?v=51"></script>
+<script src="scenes.js?v=52"></script>
+<script src="ideas.js?v=52"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=51"></script>
+<script src="app.js?v=52"></script>
 </body>
 </html>

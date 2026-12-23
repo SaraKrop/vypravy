@@ -405,10 +405,12 @@ function vGalerie(){
  if(!arr.length)return emptyBox('camera','Zatím tu nejsou žádné fotky','Přidejte fotky k zápisu v deníku a objeví se tady, seřazené po měsících.');
  const groups=[];arr.forEach(e=>{const k=e.date.slice(0,7);let g=groups[groups.length-1];if(!g||g.k!==k){g={k,list:[]};groups.push(g)}e.photos.forEach(p=>g.list.push({e,p}))});
  const n=arr.reduce((s,e)=>s+e.photos.length,0);S.gal=[];
- return `<p class="note" style="margin:0 0 6px">${n} ${plural(n,'fotka','fotky','fotek')} z ${arr.length} ${plural(arr.length,'zápisu','zápisů','zápisů')}</p>${groups.map(g=>{const [y,m]=g.k.split('-');const mn=MONTHS[+m-1];return `<h3 class="gm"><span>${mn.charAt(0).toUpperCase()+mn.slice(1)} ${y}</span><small>${g.list.length} ${plural(g.list.length,'fotka','fotky','fotek')}</small></h3><div class="gal">${g.list.map(({e,p})=>{const k=S.gal.push({p,e})-1;return `<div class="gph${e.idea.c==='n'?' noc':''}"><button class="gimg" data-gv="${k}" aria-label="Fotka: ${esc(e.idea.n)}, ${fd(e.date)}"><img alt="" data-ph="${p}" loading="lazy"></button><button class="gcap" data-entry="${e.uid}" aria-label="Zápis: ${esc(e.idea.n)}">${esc(e.idea.n)}</button></div>`}).join('')}</div>`}).join('')}`}
+ return `<p class="note" style="margin:0 0 6px">${n} ${plural(n,'fotka','fotky','fotek')} z ${arr.length} ${plural(arr.length,'zápisu','zápisů','zápisů')}</p>${groups.map(g=>{const [y,m]=g.k.split('-');const mn=MONTHS[+m-1];const ents=[];g.list.forEach(o=>{let x=ents[ents.length-1];if(!x||x.e!==o.e){x={e:o.e,ps:[]};ents.push(x)}x.ps.push(o.p)});
+  return `<h3 class="gm"><span>${mn.charAt(0).toUpperCase()+mn.slice(1)} ${y}</span><small>${g.list.length} ${plural(g.list.length,'fotka','fotky','fotek')}</small></h3>${ents.map(({e,ps})=>`<button class="gent" data-entry="${e.uid}"><b>${esc(e.idea.n)}</b><span>${fd(e.date)} · ${ps.length} ${plural(ps.length,'fotka','fotky','fotek')} ›</span></button><div class="gal">${ps.map(p=>{const k=S.gal.push({p,e})-1;return `<div class="gph${e.idea.c==='n'?' noc':''}"><button class="gimg" data-gv="${k}" aria-label="Fotka: ${esc(e.idea.n)}, ${fd(e.date)}"><img alt="" data-ph="${p}" loading="lazy"></button></div>`}).join('')}</div>`).join('')}`}).join('')}`}
 
 /* prázdný stav s ilustrací a případnou akcí */
-function emptyBox(icon,title,text,btn){return `<div class="empty2"><span class="eico">${ic(icon)}</span><b>${esc(title)}</b><p>${esc(text)}</p>${btn||''}</div>`}
+const EMOT={camera:'photo',map:'walk',heart:'nanoc',star:'stars',search:'walk',book:'books',trophy:'castle',calendar:'cabin',pin:'walk'};
+function emptyBox(icon,title,text,btn){return `<div class="empty2"><span class="eill">${scene(EMOT[icon]||'forest','p',0,1,'empty-'+icon)}</span><b>${esc(title)}</b><p>${esc(text)}</p>${btn||''}</div>`}
 
 /* prázdná kategorie: buď je všechno splněné, nebo nic neprošlo filtry */
 function emptyCat(){
@@ -918,7 +920,7 @@ function zForm(o){o=o||{};const ex=o.uid?D.entries.find(e=>e.uid===o.uid):null;c
  ${own?`<label class="fl">Jak dlouho</label><div class="chips" id="zlen">${Object.entries(CATS).filter(([k])=>k!=='z'&&(k!=='n'||showNoc())).map(([k,c])=>`<button type="button" class="chip ${len===k?'on':''}" data-zl="${k}"><span class="sw t-${k}"></span>${esc(c[0])}</button>`).join('')}</div>`:''}
  <label class="fl" for="zn">${own?'Co jste dělali':'Co se stalo?'}</label><input type="text" id="zn" maxlength="80" placeholder="${own?'Třeba: Večeře při svíčkách':'Třeba: Pečení lineckého'}" value="${ex?esc(ex.idea.n):''}">
  <div class="row2"><div><label class="fl" for="zd">Kdy</label><input id="zd" type="date" value="${ex?ex.date:(o.date||today())}" max="${today()}"></div><div><label class="fl" for="zp">Kde</label><input type="text" id="zp" maxlength="60" placeholder="Doma, Písek…" value="${ex?esc((ex.loc&&ex.loc.place)||''):''}"></div></div>
- <label class="fl">Jak to bylo</label><div class="stars3" id="zs">${[1,2,3].map(i=>`<button type="button" data-s="${i}" class="${i<=st?'on':''}" aria-label="${i} z 3">★</button>`).join('')}</div>
+ <label class="fl">Jak to bylo</label><div class="stars3" id="zs">${[1,2,3].map(i=>`<button type="button" data-s="${i}" class="sw3 ${i===st?'on':''}" aria-label="${['Fajn','Moc hezké','Srdcovka'][i-1]}"><i>${'★'.repeat(i)}</i>${['Fajn','Moc hezké','Srdcovka'][i-1]}</button>`).join('')}</div>
  <label class="fl" for="zt">Tvoje věta <span class="muted">(${ME()})</span></label><textarea id="zt" rows="3" placeholder="Co ti z toho zůstane v hlavě?">${ex?esc((ex.v&&ex.v[ME()])||''):''}</textarea><p class="muted" style="margin:4px 0 0;font-size:13px">${OTHER(ME())} připíše svoji větu u sebe.</p>
  <label class="fl">Fotky</label><div class="photos" id="zph"></div><p class="muted zhint" id="zdh">${ex?'':'Tip: začněte fotkami, datum se doplní samo.'}</p>
  <label class="check"><input type="checkbox" id="zmc" ${ex&&ex.loc&&ex.loc.lat?'checked':''}><span>Ukázat na mapě<br><span class="muted" style="font-weight:600">Zážitek bude i na Mapě v Deníku</span></span></label><div class="zmap" id="zmap" hidden></div><p class="muted" id="zmh" hidden></p>
@@ -938,7 +940,7 @@ function zForm(o){o=o||{};const ex=o.uid?D.entries.find(e=>e.uid===o.uid):null;c
  drawP();
  document.querySelectorAll('[data-zl]').forEach(b=>b.onclick=()=>{len=b.dataset.zl;document.querySelectorAll('[data-zl]').forEach(c=>c.classList.toggle('on',c===b));const p=document.querySelector('#zpts b');if(p)p.textContent=PTS[len]+' bodů'});
  document.querySelectorAll('[data-zt]').forEach(b=>b.onclick=()=>{const k=b.dataset.zt;tags=tags.includes(k)?tags.filter(x=>x!==k):[...tags,k];b.classList.toggle('on',tags.includes(k))});
- const sb=document.getElementById('zs');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s<=st))};
+ const sb=document.getElementById('zs');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s===st))};
  document.getElementById('zsave').onclick=async()=>{const n=document.getElementById('zn').value.trim();if(!n){toast('Napište, co se stalo');document.getElementById('zn').focus();return}
   const date=document.getElementById('zd').value||today(),vv=document.getElementById('zt').value.trim(),place=document.getElementById('zp').value.trim();yum=document.getElementById('zy').checked;
   const idea=own?{c:len,n,sc:CATS[len][2]||'picnic',o:0,tags:[],place,kmv:0,q:'',yum:0}:{c:'z',n,sc:zScene(tags),o:0,tags:[],place,kmv:0,q:''};closeHook=null;const note=ex?ex.note||'':'';
@@ -1084,7 +1086,7 @@ function entCard(e){const vs=WH.map(w=>{const v=voiceOf(e,w);return v?`<div clas
  <div class="ft"><span class="${hs.length?'lv':''}">${ic4(hs.length?'heartF':'heart')}${hs.length||''}</span><span>${ic4('chat')}${cs.length||''}</span><span>${ic4('photo')}${np}</span>${!isZ(e)&&e.idea.q?`<span>${ic4(e.quest?'check':'x')}quest</span>`:''}</div></div></button>`}
 function memCard(){const t=today(),md=t.slice(5);const e=ALL().filter(x=>x.date.slice(5)===md&&x.date<t&&!(x.idea&&x.idea.c==='n')).sort((p,q)=>((q.photos||[]).length>0)-((p.photos||[]).length>0))[0];if(!e)return '';const y=+t.slice(0,4)-+e.date.slice(0,4);
  return `<button class="mem" data-entry="${e.uid}"><div class="th c-${isZ(e)?'z':e.idea.c}">${ePic(e)}</div><div><div class="k">Vzpomínka dne</div><div class="n">${esc(e.idea.n)}</div><div class="s">Před ${y===1?'rokem':y+' lety'}, ${fd(e.date)}</div></div><span class="chev" style="margin-left:auto;color:var(--terraT)">${ic4('chev')}</span></button>`}
-function feed4(){const all=[...ALL()].sort((p,q)=>q.date.localeCompare(p.date)||(q.mt||0)-(p.mt||0));if(!all.length)return memCard()+`<div class="card empty4">${ic4('book')}<b>Deník je zatím prázdný</b><span>Zapište první rande nebo zážitek tlačítkem Zapsat.</span></div>`;
+function feed4(){const all=[...ALL()].sort((p,q)=>q.date.localeCompare(p.date)||(q.mt||0)-(p.mt||0));if(!all.length)return memCard()+`<div class="card empty4"><span class="eill">${scene('books','p',0,1,'empty-feed')}</span><b>Deník je zatím prázdný</b><span>Zapište první rande nebo zážitek tlačítkem Zapsat.</span></div>`;
  let h=memCard(),m='';all.forEach(e=>{const k=e.date.slice(0,7);if(k!==m){m=k;const n=all.filter(x=>x.date.slice(0,7)===k),r=n.filter(x=>!isZ(x)).length,z=n.length-r;h+=`<div class="mh"><b>${MONTHS[+k.slice(5)-1]} ${k.slice(0,4)}</b><span>${r} rande${z?` · ${z} ${plural(z,'zážitek','zážitky','zážitků')}`:''}</span></div>`}h+=entCard(e)});return h}
 function cal4(){if(!S.month){const n=new Date();S.month=[n.getFullYear(),n.getMonth()]}const [y,m]=S.month,first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),off=(first.getDay()+6)%7,t=today();
  const mk=d=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
@@ -1092,30 +1094,31 @@ function cal4(){if(!S.month){const n=new Date();S.month=[n.getFullYear(),n.getMo
  for(let d=1;d<=days;d++){const k=mk(d),a=ALL().filter(x=>x.date===k),c=a.some(x=>!isZ(x))?'r':a.length?'z':'',noc=a.length&&a.every(x=>x.idea&&x.idea.c==='n');g+=`<button class="d ${c}${noc?' n':''} ${k===t?'t':''}" ${a.length?`data-cday="${k}"`:''} aria-label="${d}. ${MONTHS[m]}${a.length?', '+a.length+' '+plural(a.length,'zápis','zápisy','zápisů'):''}">${d}</button>`}
  const mc=ALL().filter(x=>x.date.slice(0,7)===mk(1).slice(0,7)).length;
  return `<div class="card cal"><div class="calh"><button data-a="prev" aria-label="Předchozí měsíc">${ic4('chevL')}</button><b>${MONTHS[m]} ${y}${mc?` <small>· ${mc}</small>`:''}</b><button data-a="next" aria-label="Další měsíc">${ic4('chev')}</button></div><div class="cg">${g}</div>
- <div class="leg"><span><i style="background:var(--g2)"></i>Rande</span><span><i style="background:var(--terra)"></i>Zážitek</span><span><i style="box-shadow:inset 0 0 0 2px var(--gold)"></i>Dnes</span></div></div>`}
+ <div class="leg"><span><i style="background:var(--g2)"></i>Rande</span><span><i style="background:var(--terra)"></i>Zážitek</span>${showNoc()?'<span><i style="background:var(--wine,#9b2335)"></i>Na noc</span>':''}<span><i style="box-shadow:inset 0 0 0 2px var(--gold)"></i>Dnes</span></div></div>`}
 function dayList(k){const a=ALL().filter(x=>x.date===k);if(a.length===1){entryDetail(a[0].uid);return}layer(`<div class="small nd4"><h2>${dayName(k)}</h2>${a.map(entCard).join('')}</div>`);fillPhotos(document.getElementById('layer'))}
 function vDenik4(){const v=['pribeh','kal','mapa','foto'].includes(S.dv4)?S.dv4:'pribeh';
  const act=D.active.map(a=>({a,x:byId(a.id)||a.idea})).filter(o=>o.x);
  return `<div class="sec">${weekCard()}</div>
  ${act.length?`<div class="sec" style="margin-top:12px">${act.map(({a,x})=>`<div class="card act"><button class="th c-${x.c}" data-act="${esc(a.id)}" aria-label="${esc(x.n)}">${sceneSq(x)}</button><button class="tx" data-act="${esc(a.id)}"><div class="meta" style="margin:0 0 2px;font-weight:900;color:var(--g)">Právě plníte · ${LENN(x.c)}</div><div class="n">${esc(x.n)}</div>${x.q?`<div class="q">${ic4('star')}<span>${esc(x.q)}</span></div>`:''}</button><button class="btn pri sm" data-done="${esc(a.id)}">Hotovo</button></div>`).join('')}</div>`:''}
- <div class="sec" style="margin-top:12px"><button class="ask" data-tab="vypravy"><span class="ic">${ic4('spark')}</span><span><div class="t">Nevíte, kam vyrazit?</div><div class="s">Poradíme podle času, počasí a toho, co vás baví</div></span><span class="chev">${ic4('chev')}</span></button></div>
+ <div class="sec" style="margin-top:12px"><button class="ask ask1" data-tab="vypravy"><span class="ic">${ic4('spark')}</span><span><div class="t">Nevíte, kam vyrazit?</div><div class="s">Poradíme podle času a počasí</div></span><span class="chev">${ic4('chev')}</span></button></div>
  <div class="sec" style="margin-top:22px"><div class="seg" role="tablist">${[['pribeh','Příběh'],['kal','Kalendář'],['mapa','Mapa'],['foto','Fotky']].map(([k,l])=>`<button role="tab" aria-selected="${v===k}" class="${v===k?'on':''}" data-dv4="${k}">${l}</button>`).join('')}</div>
  <div style="margin-top:14px">${v==='pribeh'?feed4():v==='kal'?cal4():v==='mapa'?`<div class="card map4 keep"><div id="map"></div></div><div class="mappop keep" id="pop"><p class="mnote">Ťukněte na bodík a otevře se vzpomínka.</p></div>`:`<div class="gwrap4 keep">${vGalerie()}</div>`}</div></div>`}
 
 /* ---------- detail zápisu (rande i zážitek) ---------- */
 function entryDetail4(u){const e=D.entries.find(x=>x.uid===u);if(!e)return;const me=ME(),mine=hearts(e).includes(me),np=(e.photos||[]).length,cs=comments(e),myc=(e.rx&&e.rx[me]&&e.rx[me].c)||'';
- const vs=WH.map(w=>{const v=voiceOf(e,w);if(w===me)return `<div><label class="fl" for="myv" style="margin-top:0">Tvoje věta (${me})</label><div class="cm"><input class="inp" id="myv" maxlength="200" placeholder="Co ti z toho zůstane v hlavě?" value="${esc(v)}"><button class="btn pri sm" id="myvs">Uložit</button></div></div>`;
-  return v?`<div class="vc"><span class="who ${w[0]}">${w}</span><span>${esc(v)}</span></div>`:`<div class="vc miss"><span class="who ${w[0]}">${w}</span><span>Ještě nepřidal${w==='SKR'?'a':''} svoji větu</span></div>`}).join('');
+ const vs=WH.map(w=>{const v=voiceOf(e,w);if(w===me)return `<div class="bub b${w[0]} mine"><b>${w} · tvoje věta</b><div class="cm"><input class="inp" id="myv" maxlength="200" placeholder="Co ti z toho zůstane v hlavě?" value="${esc(v)}"><button class="btn pri sm" id="myvs">${v?'Upravit':'Uložit'}</button></div></div>`;
+  return v?`<div class="bub b${w[0]}"><b>${w}</b>${esc(v)}</div>`:`<div class="bub b${w[0]} miss"><b>${w} · ještě nenapsal${w==='SKR'?'a':''}</b>Svoji větu připíše u sebe.</div>`}).join('');
  const L=eLoc(e);
  layer(`<div class="small nd4 ed4"><div class="dpic c-${isZ(e)?'z':e.idea.c}" ${np?'data-a="ephotos"':''}>${ePic(e)}<span class="tag ${isZ(e)?'z':'r'}">${tagLab(e)}</span>${np>1?`<span class="phn">${ic4('photo')}${np}</span>`:''}</div>
  <div class="dt">${esc(e.idea.n)}</div><div class="meta">${fd(e.date)}${ndPlace(e)?' · '+esc(ndPlace(e)):''}${e.by?` · zapsal${e.by==='SKR'?'a':''} ${e.by}`:''}</div>
  <div class="pl">${e.stars?stars4(s3(e.stars)):''}${(e.tags||[]).map(k=>{const z=ZTAGS.find(q=>q[0]===k);return z?`<span>${z[1]}</span>`:''}).join('')}${eYum(e)?'<span>Ňaminka</span>':''}</div>
  ${e.note?`<div class="onote">${esc(e.note)}</div>`:''}
- <div class="voices" style="margin-top:14px">${vs}</div>
+
  ${!isZ(e)&&e.idea.q?`<div class="qbox ${e.quest?'ok':''}">${ic4(e.quest?'check':'x')}<span>Side quest ${e.quest?'splněný':'nesplněný'}: ${esc(e.idea.q)}</span></div>`:''}
- <div class="react"><button class="hb ${mine?'on':''}" data-heart="${e.uid}">${ic4(mine?'heartF':'heart')}${hearts(e).length?hearts(e).join(' + '):'Srdíčko'}</button>${np?`<button class="hb" data-a="ephotos">${ic4('photo')}${np} ${plural(np,'fotka','fotky','fotek')}</button>`:''}${L&&L.lat?`<a class="hb" href="https://mapy.com/?q=${L.lat},${L.lon}" target="_blank" rel="noopener">${ic4('pin')}Mapa</a>`:''}</div>
- ${cs.filter(c=>c.w!==me).map(c=>`<div class="vc cmt"><span class="who ${c.w[0]}">${c.w}</span><span>„${esc(c.c)}“</span></div>`).join('')}
- <div class="cm"><input class="inp" id="rxc" maxlength="200" placeholder="Napsat komentář…" aria-label="Komentář" value="${esc(myc)}"><button class="btn pri" id="rxs">${myc?'Upravit':'Poslat'}</button></div>
+ <div class="react">${np?`<button class="hb" data-a="ephotos">${ic4('photo')}${np} ${plural(np,'fotka','fotky','fotek')}</button>`:''}${L&&L.lat?`<a class="hb" href="https://mapy.com/?q=${L.lat},${L.lon}" target="_blank" rel="noopener">${ic4('pin')}Mapa</a>`:''}</div>
+ <div class="talk">${vs}${cs.filter(c=>c.w!==me).map(c=>`<div class="bub b${c.w[0]} cmt"><b>${c.w} · komentář</b>„${esc(c.c)}“</div>`).join('')}
+ <div class="rxrow"><button class="hb2 ${mine?'on':''}" data-heart="${e.uid}" aria-label="Srdíčko">${ic4(mine?'heartF':'heart')}${hearts(e).length?`<span>${hearts(e).length}</span>`:''}</button><input class="inp" id="rxc" maxlength="200" placeholder="Napsat komentář…" aria-label="Komentář" value="${esc(myc)}"><button class="btn pri sm" id="rxs">${myc?'Upravit':'Poslat'}</button></div>
+ ${hearts(e).length?`<div class="hnote">${ic4('heartF')} Srdíčko od ${hearts(e).join(' a ')}</div>`:''}</div>
  <div class="acts"><button class="btn sec2" data-editentry="${e.uid}">${ic4('pen')}Upravit</button><button class="btn sec2 dng" data-delentry="${e.uid}">${ic4('trash')}Smazat</button></div></div>`);
  fillPhotos(document.getElementById('layer'));
  document.getElementById('myvs').onclick=async()=>{e.v={...(e.v||{}),[me]:document.getElementById('myv').value.trim()};e.mt=now();await save();render();entryDetail4(u);toast('Věta uložena')};
@@ -1153,7 +1156,7 @@ const matches=()=>allIdeas().filter(x=>votes('SKR')[x.id]===1&&votes('FKR')[x.id
 const waitingMe=()=>{const me=ME(),o=votes(OTHER(me)),m=votes(me);return Object.keys(o).filter(id=>!(id in m)).length};
 function vNapady4(){const c=ctx4(),res=picked4(),M=matches(),wm=waitingMe(),o=OTHER(ME());
  const lens=Object.entries(CATS).filter(([k])=>k!=='z'&&(k!=='n'||showNoc())&&(loc()!=='cz'||['d','w','n'].includes(k)));
- return `<div class="sec"><button class="now" data-a="now"><svg class="deco" viewBox="0 0 120 90" aria-hidden="true"><circle cx="86" cy="30" r="16" fill="#e0b056" opacity=".9"/><path d="M0 90 L30 55 L50 72 L78 38 L120 90Z" fill="rgba(255,255,255,.12)"/><path d="M20 90 L55 60 L80 78 L100 64 L120 90Z" fill="rgba(255,255,255,.18)"/></svg>
+ return `<div class="sec"><button class="now" data-a="now"><div class="nowim">${scene('walk','p',0,0,'now-'+c.label)}</div>
  <div class="in"><div class="k">${c.label}</div><div class="t">Máme čas teď</div><div class="s">Jeden tip šitý na dnešek a dva záložní</div><span class="cta">${ic4('spark')}Poraďte nám</span></div></button></div>
  <div class="sec"><div class="h2"><h2>Chceme oba</h2><button class="more" data-a="vote">Hlasovat</button></div>
  <button class="card vote" data-a="vote"><span class="ic">${ic4('heart')}</span><span><div class="t">${M.length?`${M.length} ${plural(M.length,'shoda','shody','shod')}`:'Zatím žádná shoda'}${wm?` · ${o} čeká na tvůj hlas`:''}</div><div class="s">Každý tajně ohodnotí nápady. Ukážou se jen ty, které chcete oba.</div></span></button>
@@ -1230,7 +1233,7 @@ function vNast4(){const row=(i,n,s,r,attr)=>`<button class="lrow" ${attr||''}><s
  <label class="lrow"><span class="ic">${ic4('ul')}</span><span class="tx"><div class="n">Obnovit ze zálohy</div><div class="s">Doplní deník ze souboru, nic nesmaže</div></span><span class="chev">${ic4('chev')}</span><input type="file" accept=".json,application/json" id="restoreIn" class="hidin" aria-label="Obnovit zálohu"></label><label class="lrow"><span class="ic">${ic4('lib')}</span><span class="tx"><div class="n">Nahrát balíček nápadů</div><div class="s">Soubor .json${D.packs.length?` · teď ${D.packs.length} nápadů z balíčků`:''}</div></span><span class="chev">${ic4('chev')}</span><input type="file" accept=".json,application/json" id="packIn" class="hidin" aria-label="Nahrát balíček"></label>
  ${CLOUD_ON&&CLOUD.s?row('key','Změnit heslo','',null,'data-a="pwchange"')+row('logout','Odhlásit se',`Přihlášen${CLOUD.s.name==='Sára'?'á':''} ${ME()}`,null,'data-a="logout"'):''}</div></div>
  <div class="sec"><div class="lab">Vylepšování appky</div><div class="card">${row('bug','Nahlásit chybu nebo nápad','Claude si hlášení přečte a opraví',null,'data-a="fb"')}${row('list','Naše hlášení',`${fbo} ${plural(fbo,'otevřené','otevřená','otevřených')} · ${fbd} ${plural(fbd,'vyřešené','vyřešená','vyřešených')}`,null,'data-a="fbl"')}</div></div>
- <div class="foot">Vytvořeno s láskou · by SKR ❤️<small>verze 3.3 · ${allIdeas().length} nápadů</small></div>`}
+ <div class="foot">Vytvořeno s láskou · by SKR ❤️<small>verze 3.4 · ${allIdeas().length} nápadů</small></div>`}
 function goalSheet(){layer(`<div class="small nd4"><h2>Týdenní cíl</h2><p class="meta">Kolik rande nebo zážitků týdně chcete zapsat. Platí pro oba.</p><div class="seg" style="margin-top:12px">${[1,2,3].map(n=>`<button class="${(D.goal||1)===n?'on':''}" data-goal="${n}">${n} týdně</button>`).join('')}</div></div>`)}
 /* hlášení chyb a nápadů: ukládá se do společné databáze (jako nastavení fb-…), Claude je čte */
 let FT4='b';
@@ -1239,11 +1242,11 @@ function fbSheet(){const th=document.documentElement.dataset.theme==='night'?'No
  layer(`<div class="small nd4"><h2>Nahlásit chybu nebo nápad</h2><div class="seg">${[['b','Něco nefunguje'],['i','Nápad na vylepšení']].map(([k,l])=>`<button class="${FT4===k?'on':''}" data-fbt="${k}">${l}</button>`).join('')}</div>
  <label class="fl" for="fbx">${FT4==='b'?'Co se stalo?':'Co by se hodilo?'}</label><textarea id="fbx" class="inp" rows="4" placeholder="${FT4==='b'?'Třeba: Po návratu do appky se nenačetl deník. Stalo se to v Nápadech.':'Třeba: Chtěla bych u zápisu vidět počasí z toho dne.'}"></textarea>
  <label class="fl">Snímek obrazovky</label><div class="ph" id="fbph"><label class="add">${ic4('photo')}Přidat<input type="file" accept="image/*" id="fbf" class="hidin"></label></div>
- <div class="why" style="background:var(--panel)">${ic4('info')}<span>Přiloží se samo: verze 3.3, ${devName()}, vzhled ${th}, ${FT4==='b'?'nahlásil':'navrhl'}${ME()==='SKR'?'a':''} ${ME()}. Nic dalšího se neposílá.</span></div>
+ <div class="why" style="background:var(--panel)">${ic4('info')}<span>Přiloží se samo: verze 3.4, ${devName()}, vzhled ${th}, ${FT4==='b'?'nahlásil':'navrhl'}${ME()==='SKR'?'a':''} ${ME()}. Nic dalšího se neposílá.</span></div>
  <div class="acts"><button class="btn pri wide" id="fbsend">Odeslat</button></div></div>`);
  document.getElementById('fbf').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const b=await compress(f);shot='ph_'+uid();await DB.put('photos',shot,b);const u=URL.createObjectURL(b);document.getElementById('fbph').insertAdjacentHTML('beforeend',`<div class="p"><img alt="" src="${u}"></div>`)}catch(e){toast(e.message)}};
  document.getElementById('fbsend').onclick=async()=>{const x=document.getElementById('fbx').value.trim();if(!x){document.getElementById('fbx').focus();toast('Napište prosím pár slov');return}
-  D.fb=D.fb||[];D.fb.unshift({id:uid(),t:FT4,x,by:ME(),d:today(),s:'new',v:'',dev:devName(),th,ver:'3.3',shot,mt:now()});await save();closeL();render();toast('Odesláno. Claude se na to podívá.')}}
+  D.fb=D.fb||[];D.fb.unshift({id:uid(),t:FT4,x,by:ME(),d:today(),s:'new',v:'',dev:devName(),th,ver:'3.4',shot,mt:now()});await save();closeL();render();toast('Odesláno. Claude se na to podívá.')}}
 function fbList(){const FBS={new:['Nové','var(--gold)'],work:['Řeší se','var(--g2)'],done:['Vyřešeno','var(--mut)']};const a=D.fb||[];
  layer(`<div class="small nd4"><h2>Naše hlášení</h2>${a.length?a.map(f=>`<div class="nw"><span class="ic">${ic4(f.t==='b'?'bug':'spark')}</span><span style="flex:1;min-width:0"><div class="t">${esc(f.x)}</div><div class="w">${f.by} · ${fd(f.d)} · <b style="color:${(FBS[f.s]||FBS.new)[1]}">${(FBS[f.s]||FBS.new)[0]}</b>${f.v?' · '+esc(f.v):''}</div></span></div>`).join(''):'<p class="meta">Zatím žádné hlášení.</p>'}<div class="hint" style="margin-top:12px">Claude si nová hlášení načte, když na appce pracuje. Opravy se nasazují až po Sářině souhlasu.</div></div>`)}
 
@@ -1267,6 +1270,15 @@ function renderND(){fixLocs();PREF=prefs();document.documentElement.classList.ad
  if(S.tab==='vypravy'&&S.lib){drawLib();const q=document.getElementById('libq');if(q)q.oninput=()=>{S.q=q.value;drawLib()}}
  if(S.tab==='nast'){const p=document.getElementById('packIn');if(p)p.onchange=e=>{const f=e.target.files[0];if(f)importPack(f);e.target.value=''};const r=document.getElementById('restoreIn');if(r)r.onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''}}
  if(S.tab==='vypravy'&&S.cat)bindCards()}
+
+/* 3.4: při posunu dolů se nahoře ukáže úzká hlavička s názvem stránky */
+(function(){let mh=null,raf=0;
+ const upd=()=>{raf=0;if(!window.ND)return;const sc=document.querySelector('main.scroller'),h=document.getElementById('hero');if(!sc||!h)return;
+  if(!mh){mh=document.createElement('div');mh.className='minihd';mh.setAttribute('aria-hidden','true');document.body.appendChild(mh)}
+  const h1=h.querySelector('h1');const t=h1?[...h1.childNodes].map(n=>n.textContent.trim()).filter(Boolean).join(' '):'';if(mh.textContent!==t)mh.textContent=t;
+  const on=sc.scrollTop>h.offsetHeight-30&&!!t;document.documentElement.classList.toggle('hmini',on)};
+ document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('scroller')&&!raf)raf=requestAnimationFrame(upd)},true);
+ addEventListener('resize',()=>{if(!raf)raf=requestAnimationFrame(upd)});})();
 /* ---------- okna ---------- */
 let closeHook=null;
 let LNOC=false; /* další okno patří nápadu Na noc → vínové zvýraznění */
@@ -1327,7 +1339,7 @@ function entryForm(opts){
  let st=ex?s3(ex.stars):3;let photos=ex?ex.photos.slice():[];const added=[];
  layer(`<div class="hd c-${x.c}">${sceneOf(x)}<div class="cap"><h2>${esc(x.n)}</h2><div>${ex?'Upravit zápis':'Zápis do deníku'}</div></div><button class="x" data-a="close" aria-label="Zavřít">×</button></div>
  <div class="ct"><label class="fl" for="dt">Kdy</label><input type="date" id="dt" value="${ex?ex.date:today()}">
- <label class="fl">Jak to bylo</label><div class="stars" id="stars">${[1,2,3].map(n=>`<button type="button" data-s="${n}" class="${n<=st?'on':''}" aria-label="${n} z 3">★</button>`).join('')}</div>
+ <label class="fl">Jak to bylo</label><div class="stars stars3" id="stars">${[1,2,3].map(n=>`<button type="button" data-s="${n}" class="sw3 ${n===st?'on':''}" aria-label="${['Fajn','Moc hezké','Srdcovka'][n-1]}"><i>${'★'.repeat(n)}</i>${['Fajn','Moc hezké','Srdcovka'][n-1]}</button>`).join('')}</div>
  ${ex&&ex.note?`<label class="fl">Poznámka z dřívějška</label><p class="oldnote">${esc(ex.note)}</p>`:''}<label class="fl" for="nt">Tvoje věta <span class="muted">(${ME()})</span></label><textarea id="nt" rows="3" placeholder="Co ti z toho zůstane v hlavě?">${esc(ex?((ex.v&&ex.v[ME()])||''):'')}</textarea><p class="muted" style="margin:4px 0 0;font-size:13px">${OTHER(ME())} připíše svoji větu u sebe.</p>
  <label class="fl">Fotky</label><div class="photos" id="phs"></div>
  <label class="fl" for="pl">Kde to bylo</label><div class="plrow"><input type="text" id="pl" value="${esc(ex?ePlace(ex):(x.place||''))}" placeholder="Třeba Lipno, chata u lesa" enterkeyhint="search"><button type="button" class="btn ghost sm" id="plq">${ic('search')}Najít</button></div><div class="plres" id="plres"></div>
@@ -1361,7 +1373,7 @@ function entryForm(opts){
   finally{setTimeout(()=>{plq.disabled=false},1200)}};
  plq.onclick=findPlace;plin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}});
  {const pl=document.getElementById('ptsl'),qd0=document.getElementById('qd');const up=()=>{const v=(PTS[x.c]||0)+(qd0&&qd0.checked?QPTS:0);pl.innerHTML=`${ic('star')}<span>Za tohle rande ${ex?'máte':'získáte'} <b>${v} ${plural(v,'bod','body','bodů')}</b></span>`};up();if(qd0)qd0.addEventListener('change',up)}
- const sb=document.getElementById('stars');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s<=st))};
+ const sb=document.getElementById('stars');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s===st))};
  document.getElementById('save').onclick=async()=>{
   const qd=document.getElementById('qd');const q=qd?qd.checked:false;const yum=document.getElementById('yd').checked?1:0;const date=document.getElementById('dt').value||today();const note=document.getElementById('nt').value.trim();
   const plc=document.getElementById('pl').value.trim();const L2=loc?{lat:loc.lat,lon:loc.lon,place:plc}:{none:1,place:plc};
