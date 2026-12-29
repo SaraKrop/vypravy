@@ -22,7 +22,11 @@ function allIdeas(){return [...BUILTIN,...D.packs,...D.custom]}
 let IDX={};function reindex(){IDX={};allIdeas().forEach(x=>IDX[x.id]=x)}
 const byId=id=>IDX[String(id)];
 /* poloha zápisu: vlastní (e.loc), jinak z nápadu (venkovní s polohou); {none:1} = bez bodíku */
-const eLoc=e=>{const l=e.loc;if(l&&l.none)return null;if(l&&l.lat!=null)return l;const x=e.idea;return x.o&&x.lat?{lat:x.lat,lon:x.lon,place:x.place}:null};
+const eLoc=e=>{const l=e.loc;if(l&&l.none)return null;if(l&&l.lat!=null)return l;const x=e.idea;return x&&x.lat!=null?{lat:x.lat,lon:x.lon,place:x.place}:null};
+/* 3.5: napsané místo bez bodíku se najde samo (Nominatim, jen ČR); „doma“ se nehledá */
+const HOMEW=/^(doma|u nás|u nas|domov|doma\b.*)$/i;
+async function geo1(q){q=String(q||'').trim();if(q.length<2||HOMEW.test(q))return null;const a=await geo0(q);if(a||!q.includes(','))return a;return geo0(q.split(',').slice(1).join(',').trim())}
+async function geo0(q){if(q.length<2)return null;try{const c=new AbortController();const t=setTimeout(()=>c.abort(),5000);const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=cz&accept-language=cs&q=${encodeURIComponent(q)}`,{headers:{'Accept':'application/json'},signal:c.signal});clearTimeout(t);if(!r.ok)return null;const js=await r.json();return js[0]?{lat:+(+js[0].lat).toFixed(5),lon:+(+js[0].lon).toFixed(5)}:null}catch(e){return null}}
 const ePlace=e=>(e.loc&&e.loc.place)||e.idea.place||'';
 /* jednorázové doplnění poloh starších zápisů (Sářino přání 2. 12. 2026) */
 const LOCFIX=[[/^Chata jen pro nás$/,{lat:48.63932,lon:14.22933,place:'Lipno nad Vltavou'}],[/pun[čc]/i,{lat:48.9746,lon:14.4744,place:'náměstí Přemysla Otakara II., Buďky'}]];

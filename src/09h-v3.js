@@ -88,7 +88,7 @@ function vDenik3(){
  const seg=`<div class="seg3" role="tablist">${[['cal','Kalendář'],['list','Seznam'],['gal','Galerie'],['map','Mapa']].map(([k,l])=>`<button role="tab" class="${dv===k?'on':''}" aria-selected="${dv===k}" data-a="dview" data-v="${k}">${l}</button>`).join('')}</div>`;
  const head=`<h2>Náš deník</h2>${seg}${storyCta('uspechy')}`;
  if(dv==='gal')return head+`<div class="gwrap">${vGalerie()}</div>`;
- if(dv==='map')return head+`<div id="map" class="map3"></div><div class="mappop" id="pop"><p class="muted">Ťukněte na bodík a otevře se vzpomínka.</p></div>`;
+ if(dv==='map')return head+`<div id="map" class="map3"></div><div id="nolocbar"></div><div class="mappop" id="pop"><p class="muted">Ťukněte na bodík a otevře se vzpomínka.</p></div>`;
  const all=[...ALL()].sort((p,q)=>q.date.localeCompare(p.date)||(q.mt||0)-(p.mt||0));
  if(dv==='list'){const q=(S.dq||'').trim().toLowerCase(),f=S.df||'all';
   const fl=all.filter(e=>(f==='all'||(f==='r'&&!isZ(e))||(f==='z'&&isZ(e))||(f==='f'&&(e.photos||[]).length))&&(!q||[e.idea.n,e.note,e.loc&&e.loc.place,e.idea.place].join(' ').toLowerCase().includes(q)));
@@ -120,7 +120,7 @@ function zForm(o){o=o||{};const ex=o.uid?D.entries.find(e=>e.uid===o.uid):null;c
  <label class="fl">Jak to bylo</label><div class="stars3" id="zs">${[1,2,3].map(i=>`<button type="button" data-s="${i}" class="sw3 ${i===st?'on':''}" aria-label="${['Fajn','Moc hezké','Srdcovka'][i-1]}"><i>${'★'.repeat(i)}</i>${['Fajn','Moc hezké','Srdcovka'][i-1]}</button>`).join('')}</div>
  <label class="fl" for="zt">Tvoje věta <span class="muted">(${ME()})</span></label><textarea id="zt" rows="3" placeholder="Co ti z toho zůstane v hlavě?">${ex?esc((ex.v&&ex.v[ME()])||''):''}</textarea><p class="muted" style="margin:4px 0 0;font-size:13px">${OTHER(ME())} připíše svoji větu u sebe.</p>
  <label class="fl">Fotky</label><div class="photos" id="zph"></div><p class="muted zhint" id="zdh">${ex?'':'Tip: začněte fotkami, datum se doplní samo.'}</p>
- <label class="check"><input type="checkbox" id="zmc" ${ex&&ex.loc&&ex.loc.lat?'checked':''}><span>Ukázat na mapě<br><span class="muted" style="font-weight:600">Zážitek bude i na Mapě v Deníku</span></span></label><div class="zmap" id="zmap" hidden></div><p class="muted" id="zmh" hidden></p>
+ <label class="check"><input type="checkbox" id="zmc" ${!ex||(ex.loc&&ex.loc.lat)?'checked':''}><span>Ukázat na mapě<br><span class="muted" style="font-weight:600">Zážitek bude i na Mapě v Deníku</span></span></label><div class="zmap" id="zmap" hidden></div><p class="muted" id="zmh" hidden></p>
  <label class="check"><input type="checkbox" id="zy" ${yum?'checked':''}><span>Ňaminka byla<br><span class="muted" style="font-weight:600">Dobré jídlo, kafe nebo zákusek</span></span></label>
  ${own?'':`<label class="fl">Štítky</label>`}<div class="chips zch" ${own?'hidden':''}>${ZTAGS.map(([k,l])=>`<button type="button" class="chip ${tags.includes(k)?'on':''}" data-zt="${k}">${l}</button>`).join('')}</div>
  <p class="ptsline" id="zpts">${ic('star')}<span>Za ${own?'tohle rande':'zážitek'} ${ex?'máte':'získáte'} <b>${own?PTS[len]:PTS.z} bodů</b> · uvidí ${own?'ho':'ho'} i ${OTHER(ME())}</span></p>
@@ -140,6 +140,7 @@ function zForm(o){o=o||{};const ex=o.uid?D.entries.find(e=>e.uid===o.uid):null;c
  const sb=document.getElementById('zs');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s===st))};
  document.getElementById('zsave').onclick=async()=>{const n=document.getElementById('zn').value.trim();if(!n){toast('Napište, co se stalo');document.getElementById('zn').focus();return}
   const date=document.getElementById('zd').value||today(),vv=document.getElementById('zt').value.trim(),place=document.getElementById('zp').value.trim();yum=document.getElementById('zy').checked;
+  if(place&&!(zmc.checked&&zloc)){const g=await geo1(place);if(g){zloc=g;zmc.checked=true}}
   const idea=own?{c:len,n,sc:CATS[len][2]||'picnic',o:0,tags:[],place,kmv:0,q:'',yum:0}:{c:'z',n,sc:zScene(tags),o:0,tags:[],place,kmv:0,q:''};closeHook=null;const note=ex?ex.note||'':'';
   if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:s5(st),note,v:{...(ex.v||{}),[ME()]:vv},yum:yum?1:0,photos,tags:own?[]:tags,idea,loc:zmc.checked&&zloc?{...zloc,place}:{none:1,place},mt:now()});await save();closeL();render();toast(own?'Rande upraveno':'Zážitek upraven');return}
   const before=progress();const u=uid();const ne={uid:u,...(own?{}:{t:'z'}),id:(own?'or_':'z_')+u,date,stars:s5(st),note:'',v:{[ME()]:vv},yum:yum?1:0,quest:false,photos,tags:own?[]:tags,idea,loc:zmc.checked&&zloc?{...zloc,place}:{none:1,place},by:ME(),mt:now()};D.entries.push(ne);await save();closeL();S.selDay=date;render();buzz([15,70,25]);

@@ -38,7 +38,7 @@ function vCat(){
 ${cards.length?`<p class="hint">Ťukněte na kartu pro detail · „Jiný“ nebo smetení stranou ji vymění</p>`:''}
 ${cards.length?`<div class="center"><button class="btn ghost" data-a="shuffle">${ic('shuffle')} Zamíchat</button><button class="btn ghost" data-a="wheel">${ic('wheel')} Kolo štěstí</button></div>`:''}`}
 
-const entryList=arr=>arr.map(e=>`<button class="entry" data-entry="${e.uid}"><div class="th">${sceneSq(e.idea)}</div><div><b>${esc(e.idea.n)}</b><span>${fd(e.date)}${e.idea.q?(e.quest?' · quest splněn':' · quest nesplněn'):''}${e.photos.length?` · ${e.photos.length} ${plural(e.photos.length,'fotka','fotky','fotek')}`:''}</span></div><span class="st">${'★'.repeat(e.stars||0)}</span></button>`).join('');
+const entryList=(arr,ed)=>arr.map(e=>`<button class="entry" ${ed?'data-editentry':'data-entry'}="${e.uid}"><div class="th">${sceneSq(e.idea)}</div><div><b>${esc(e.idea.n)}</b><span>${fd(e.date)}${e.idea.q?(e.quest?' · quest splněn':' · quest nesplněn'):''}${e.photos.length?` · ${e.photos.length} ${plural(e.photos.length,'fotka','fotky','fotek')}`:''}</span></div><span class="st">${'★'.repeat(s3(e.stars))}</span></button>`).join('');
 function vDenik(){
  if(!S.month){const n=new Date();S.month=[n.getFullYear(),n.getMonth()]}
  const [y,m]=S.month,first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),off=(first.getDay()+6)%7;
@@ -51,10 +51,11 @@ function vDenik(){
  if(dv==='gal')return head+`<div class="gwrap">${vGalerie()}</div>`;
  return `${head}<div class="split"><div class="cal"><div class="calh"><button data-a="prev" aria-label="Předchozí měsíc">‹</button><span>${MONTHS[m]} ${y}</span><button data-a="next" aria-label="Další měsíc">›</button></div><div class="grid7">${g}</div>${D.entries.some(e=>e.idea&&e.idea.c==='n')?'<div class="callg"><span><i></i>Rande</span><span><i class="n"></i>Na noc</span></div><p class="note">Ťukněte na barevný den a otevře se zápis.</p>':'<p class="note">Ťukněte na zelený den a otevře se zápis.</p>'}</div><div>${list.length?entryList(list):emptyBox('book','Deník je zatím prázdný','První rande nebo zážitek se objeví tady, i s fotkami a hvězdičkami.','<button class="btn g" data-tab="vypravy">'+ic('compass')+' Vybrat rande</button>')}</div></div>`}
 
-function vMapa(){return `<h2>Kde všude jsme byli</h2><div id="map"></div><div class="mappop" id="pop"><p class="muted">Ťukněte na bodík a otevře se vzpomínka. Číslo u bodíku je počet vzpomínek na jednom místě. Zlatý domeček schovává rande doma a zápisy bez místa.</p></div>`}
+function vMapa(){return `<h2>Kde všude jsme byli</h2><div id="map"></div><div id="nolocbar"></div><div class="mappop" id="pop"><p class="muted">Ťukněte na bodík a otevře se vzpomínka. Číslo u bodíku je počet vzpomínek na jednom místě. Zápisy bez místa jsou pod mapou, ťuknutím jim místo doplníte.</p></div>`}
 let MAP=null;
 function drawMap(){
  const el=document.getElementById('map');if(!el)return;
+ {const nl=D.entries.filter(e=>!eLoc(e));const nb=document.getElementById('nolocbar');if(nb){nb.innerHTML=nl.length?`<button class="card noloc" data-a="noloc">${ic('pin')}<span><b>${nl.length} ${plural(nl.length,'zápis zatím nemá','zápisy zatím nemají','zápisů zatím nemá')} místo</b><small>Ťukněte a doplňte, kde to bylo</small></span><span class="chev">›</span></button>`:'';}S.nolocE=nl.map(e=>e.uid)}
  if(!window.L){el.innerHTML=window.PROTO?'<div class="empty" style="height:100%;display:flex;flex-direction:column;justify-content:center"><b>Mapa je v prototypu vypnutá</b>V aplikaci funguje beze změny.</div>':'<div class="empty" style="height:100%;display:flex;flex-direction:column;justify-content:center"><b>Mapa potřebuje internet</b>Připojte se a otevřete záložku znovu.</div>';return}
  if(MAP){MAP.remove();MAP=null}
  MAP=L.map(el,{zoomControl:false,attributionControl:true}).setView(HOME,9);
@@ -66,7 +67,7 @@ function drawMap(){
  const pts=[HOME];
  Object.values(groups).forEach(arr=>{const l=eLoc(arr[0]);const p=[+l.lat,+l.lon];pts.push(p);const noc=arr.every(e=>e.idea.c==='n');
   L.marker(p,{icon:L.divIcon({className:'',html:`<div class="pin${noc?' noc':''}">${arr.length>1?`<b>${arr.length}</b>`:''}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(MAP).on('click',()=>open(arr,ePlace(arr[0])||arr[0].idea.n))});
- L.marker(HOME,{icon:L.divIcon({className:'',html:`<div class="homepin">${ic('home')}<b>${homeE.length}</b></div>`,iconSize:[34,30],iconAnchor:[17,15]}),zIndexOffset:1000}).addTo(MAP).on('click',()=>{if(!homeE.length)return toast('Zatím žádné rande doma');open(homeE,'Doma a bez místa')});
+
  if(pts.length>1)MAP.fitBounds(pts,{padding:[40,40],maxZoom:11});
  setTimeout(()=>MAP&&MAP.invalidateSize(),100);
 }

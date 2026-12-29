@@ -74,20 +74,20 @@ function entryForm(opts){
  /* poloha: předvyplněná z nápadu, ťuknutím do mapy se přesune */
  let loc=ex?eLoc(ex):(x.o&&x.lat?{lat:x.lat,lon:x.lon}:null);loc=loc?{lat:+loc.lat,lon:+loc.lon}:null;
  const lmh=document.getElementById('lmh'),lmx=document.getElementById('lmx'),lel=document.getElementById('lmap');let LM=null,MK=null;
- const lmTxt=()=>{lmh.textContent=loc?'Bodík je na mapě. Ťuknutím ho přesunete.':(window.L?'Ťukněte do mapy, kam bodík patří. Bez bodíku se zápis schová do domečku.':'Mapa potřebuje internet. Místo můžete napsat a bodík doplnit později.');lmx.hidden=!loc};
+ const lmTxt=()=>{lmh.textContent=loc?'Bodík je na mapě. Ťuknutím ho přesunete.':(window.L?'Ťukněte do mapy, kam bodík patří. Napište místo a bodík se najde sám, nebo ťukněte do mapy.':'Mapa potřebuje internet. Místo můžete napsat a bodík doplnit později.');lmx.hidden=!loc};
  const pin=()=>{if(!LM)return;if(MK){MK.remove();MK=null}if(loc)MK=L.marker([loc.lat,loc.lon],{draggable:true,icon:L.divIcon({className:'',html:`<div class="pin${x.c==='n'?' noc':''}"></div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(LM).on('dragend',ev=>{const g=ev.target.getLatLng();loc={lat:+g.lat.toFixed(5),lon:+g.lng.toFixed(5)}})};
  if(window.L){LM=L.map(lel,{zoomControl:false,attributionControl:true}).setView(loc?[loc.lat,loc.lon]:HOME,loc?12:8);lel.classList.toggle('darkmap',document.documentElement.dataset.theme==='night');
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(LM);
   LM.on('click',ev=>{loc={lat:+ev.latlng.lat.toFixed(5),lon:+ev.latlng.lng.toFixed(5)};pin();lmTxt()});pin();setTimeout(()=>LM&&LM.invalidateSize(),350)}
  else lel.hidden=true;
- lmx.onclick=()=>{loc=null;pin();lmTxt()};lmTxt();
+ lmx.onclick=()=>{loc=null;S.plPicked=1;pin();lmTxt()};lmTxt();
  /* hledání místa podle názvu (OpenStreetMap Nominatim, posílá se jen hledaný text) */
  const plq=document.getElementById('plq'),plres=document.getElementById('plres'),plin=document.getElementById('pl');
  const findPlace=async()=>{const q=plin.value.trim();if(q.length<2){toast('Napište, co hledat');return}if(plq.disabled)return;plq.disabled=true;plres.innerHTML='<p class="muted">Hledám…</p>';
   try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=cz&accept-language=cs&q=${encodeURIComponent(q)}`,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error();const js=await r.json();
    if(!js.length){plres.innerHTML='<p class="muted">Nic jsem nenašla. Zkuste jiný název, nebo ťukněte do mapy.</p>';return}
    plres.innerHTML=js.map((g,i)=>{const p=String(g.display_name).split(',').map(t=>t.trim());return `<button type="button" class="plhit" data-i="${i}"><b>${esc(p[0])}</b><span>${esc(p.slice(1,4).join(', '))}</span></button>`}).join('');
-   plres.querySelectorAll('.plhit').forEach(b=>b.onclick=()=>{const g=js[+b.dataset.i];const p=String(g.display_name).split(',').map(t=>t.trim());loc={lat:+(+g.lat).toFixed(5),lon:+(+g.lon).toFixed(5)};const nm=p[0]+(p[1]&&!/^(\d|okres|kraj|obvod|Česko|Jihozápad)/i.test(p[1])&&!/kraj$/i.test(p[1])&&p[1]!==p[0]?', '+p[1]:'');plin.value=nm;plres.innerHTML='';if(LM){LM.setView([loc.lat,loc.lon],13);pin()}lmTxt();buzz(8)})}
+   plres.querySelectorAll('.plhit').forEach(b=>b.onclick=()=>{const g=js[+b.dataset.i];const p=String(g.display_name).split(',').map(t=>t.trim());loc={lat:+(+g.lat).toFixed(5),lon:+(+g.lon).toFixed(5)};const nm=p[0]+(p[1]&&!/^(\d|okres|kraj|obvod|Česko|Jihozápad)/i.test(p[1])&&!/kraj$/i.test(p[1])&&p[1]!==p[0]?', '+p[1]:'');plin.value=nm;S.plPicked=1;plres.innerHTML='';if(LM){LM.setView([loc.lat,loc.lon],13);pin()}lmTxt();buzz(8)})}
   catch(e){plres.innerHTML=`<p class="muted">Hledání teď nejde, zkontrolujte internet. ${LM?'Bodík můžete dát ťuknutím do mapy.':'Místo můžete napsat a bodík doplnit později.'}</p>`}
   finally{setTimeout(()=>{plq.disabled=false},1200)}};
  plq.onclick=findPlace;plin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}});
@@ -95,7 +95,7 @@ function entryForm(opts){
  const sb=document.getElementById('stars');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s===st))};
  document.getElementById('save').onclick=async()=>{
   const qd=document.getElementById('qd');const q=qd?qd.checked:false;const yum=document.getElementById('yd').checked?1:0;const date=document.getElementById('dt').value||today();const note=document.getElementById('nt').value.trim();
-  const plc=document.getElementById('pl').value.trim();const L2=loc?{lat:loc.lat,lon:loc.lon,place:plc}:{none:1,place:plc};
+  const plc=document.getElementById('pl').value.trim();if(plc&&(!loc||(ex&&plc!==ePlace(ex)&&!S.plPicked))){const g=await geo1(plc);if(g)loc=g}S.plPicked=0;const L2=loc?{lat:loc.lat,lon:loc.lon,place:plc}:{none:1,place:plc};
   closeHook=null;
   if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:s5(st),v:{...(ex.v||{}),[ME()]:note},quest:q,yum,photos,loc:L2,mt:now()});await save();closeL();render();toast('Zápis upraven');return}
   const before=progress();

@@ -11,7 +11,7 @@
  /* první vykreslení až s písmem (nejdéle 1,5 s), ať karty po chvilce nemění velikost */
  try{if(document.fonts)await Promise.race([Promise.all(['500','700','800','900'].map(w=>document.fonts.load(w+' 16px "Nunito App"','Aáčř'))),new Promise(r=>setTimeout(r,1500))])}catch(_){}
  render();
- if(window.PROTO){const pb=document.createElement('div');pb.className='protobadge';pb.textContent='Prototyp · ukázková data';document.body.appendChild(pb)}
+ if(window.PROTO){window.__D=()=>D;window.__save=save;const pb=document.createElement('div');pb.className='protobadge';pb.textContent='Prototyp · ukázková data';document.body.appendChild(pb)}
  setInterval(applyTheme,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){applyTheme();if(S.tab==='vypravy'&&!S.cat&&!S.lib)render()}});
  if(CLOUD_ON){if(CLOUD.s)cloudSync();else showGate()}
  if(!D.onboarded){D.onboarded=1;save()}

@@ -1744,15 +1744,19 @@ html[data-theme=night] .stars3 .sw3.on{background:#3a2c10}
 .empty2 .eico{display:none}
 /* 3.4.1: popisek tipu na celou šířku (obrázek je nad textem, ne vedle) */
 html.nd .now .s{max-width:none}
+/* 3.5: zápisy bez místa pod mapou (místo domečku) */
+#nolocbar:empty{display:none}#nolocbar{margin-top:10px}
+#nolocbar .card.noloc{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;min-height:0!important;height:auto!important;margin:0!important;padding:12px 14px!important;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;border:1.5px dashed var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;border-radius:16px}
+#nolocbar .card.noloc>svg{width:22px;height:22px;flex:none;color:var(--terra,#c0623b)}#nolocbar .card.noloc>span:not(.chev){flex:1;min-width:0;text-align:left}#nolocbar .card.noloc b{display:block;font-size:15px;font-weight:900}.card.noloc small{display:block;font-size:13px;color:var(--mut);font-weight:700}.card.noloc .chev{flex:none;font-size:22px;color:var(--mut)}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=53"></script>
-<script src="ideas.js?v=53"></script>
+<script src="scenes.js?v=54"></script>
+<script src="ideas.js?v=54"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=53"></script>
+<script src="app.js?v=54"></script>
 </body>
 </html>
