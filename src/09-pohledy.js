@@ -67,8 +67,8 @@ function drawMap(){
  const open=(arr,title)=>{if(arr.length===1)return entryDetail(arr[0].uid);layer(`<div class="small"><h2>${esc(title)}</h2><p class="muted" style="margin-top:-4px">${arr.length} ${arr.length<5?'vzpomínky':'vzpomínek'}</p>${entryList(arr.slice().sort((a,b)=>b.date.localeCompare(a.date)))}<div class="center" style="margin-top:16px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`)};
  const groups={};const homeE=[];D.entries.forEach(e=>{const l=eLoc(e);if(!l){homeE.push(e);return}const k=(+l.lat).toFixed(3)+','+(+l.lon).toFixed(3);(groups[k]=groups[k]||[]).push(e)});
  const pts=[HOME];
- Object.values(groups).forEach(arr=>{const l=eLoc(arr[0]);const p=[+l.lat,+l.lon];pts.push(p);const noc=arr.every(e=>e.idea.c==='n');
-  L.marker(p,{icon:L.divIcon({className:'',html:`<div class="pin${noc?' noc':''}">${arr.length>1?`<b>${arr.length}</b>`:''}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(MAP).on('click',()=>open(arr,ePlace(arr[0])||arr[0].idea.n))});
+ Object.values(groups).forEach(arr=>{const l=eLoc(arr[0]);const p=[+l.lat,+l.lon];pts.push(p);/* barva jako v kalendáři: rande zelená, zážitek terakota, Na noc vínová; víc zápisů na místě = podle posledního */const last=arr.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];const pk=last.idea&&last.idea.c==='n'?' noc':last.t==='z'?' zp':'';
+  L.marker(p,{icon:L.divIcon({className:'',html:`<div class="pin${pk}">${arr.length>1?`<b>${arr.length}</b>`:''}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(MAP).on('click',()=>open(arr,ePlace(arr[0])||arr[0].idea.n))});
 
  if(pts.length>1)MAP.fitBounds(pts,{padding:[40,40],maxZoom:11});
  setTimeout(()=>MAP&&MAP.invalidateSize(),100);
