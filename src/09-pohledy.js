@@ -55,6 +55,8 @@ function vMapa(){return `<h2>Kde všude jsme byli</h2><div id="map"></div><div i
 let MAP=null;
 function drawMap(){
  const el=document.getElementById('map');if(!el)return;
+ /* 3.5: zápis s adresou čekající na bodík (loc.geo) se dohledá sám a uloží */
+ if(!S.geoRun&&D.entries.some(e=>e.loc&&e.loc.geo&&e.loc.lat==null&&e.loc.place)){S.geoRun=1;(async()=>{let ch=0;for(const e of D.entries.filter(e=>e.loc&&e.loc.geo&&e.loc.lat==null&&e.loc.place)){const g=await geo1(e.loc.place);if(g){e.loc={lat:g.lat,lon:g.lon,place:e.loc.place};e.mt=now();ch=1}}S.geoRun=0;if(ch){await save();if(document.getElementById('map'))drawMap()}})()}
  {const nl=D.entries.filter(e=>!eLoc(e));const nb=document.getElementById('nolocbar');if(nb){nb.innerHTML=nl.length?`<button class="card noloc" data-a="noloc">${ic('pin')}<span><b>${nl.length} ${plural(nl.length,'zápis zatím nemá','zápisy zatím nemají','zápisů zatím nemá')} místo</b><small>Ťukněte a doplňte, kde to bylo</small></span><span class="chev">›</span></button>`:'';}S.nolocE=nl.map(e=>e.uid)}
  if(!window.L){el.innerHTML=window.PROTO?'<div class="empty" style="height:100%;display:flex;flex-direction:column;justify-content:center"><b>Mapa je v prototypu vypnutá</b>V aplikaci funguje beze změny.</div>':'<div class="empty" style="height:100%;display:flex;flex-direction:column;justify-content:center"><b>Mapa potřebuje internet</b>Připojte se a otevřete záložku znovu.</div>';return}
  if(MAP){MAP.remove();MAP=null}

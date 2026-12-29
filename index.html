@@ -1748,15 +1748,40 @@ html.nd .now .s{max-width:none}
 #nolocbar:empty{display:none}#nolocbar{margin-top:10px}
 #nolocbar .card.noloc{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;min-height:0!important;height:auto!important;margin:0!important;padding:12px 14px!important;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;border:1.5px dashed var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;border-radius:16px}
 #nolocbar .card.noloc>svg{width:22px;height:22px;flex:none;color:var(--terra,#c0623b)}#nolocbar .card.noloc>span:not(.chev){flex:1;min-width:0;text-align:left}#nolocbar .card.noloc b{display:block;font-size:15px;font-weight:900}.card.noloc small{display:block;font-size:13px;color:var(--mut);font-weight:700}.card.noloc .chev{flex:none;font-size:22px;color:var(--mut)}
+/* 3.5 K2/K3: fotky nahoře v zápisu zážitku, štítky zalomené */
+.zf #zph{margin-bottom:2px}.zf .zhint{margin:4px 0 0!important;font-size:13px}
+.zf .chips.zch{flex-wrap:wrap!important;overflow:visible!important;white-space:normal!important}
+/* 3.5 N5: rozdíl šipkou */
+html.nd .card.st .dl.up{color:#2f7a4a;font-weight:900}html.nd .card.st .dl.dw{color:#b5553a;font-weight:900}
+html.nd[data-theme=night] .card.st .dl.up{color:#7fcf98}html.nd[data-theme=night] .card.st .dl.dw{color:#e8956f}
+/* 3.5 N7: volby místo rozbalovacích seznamů, 12 obrázků + Další */
+.small .row2:has(.csel){display:block!important}.small .row2:has(.csel)>div{width:auto!important}
+.chips.csel{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}.chips.csel .chip{cursor:pointer}
+.scenes:not(.all) button.more{display:none}.btn.scmore{display:block;margin:10px auto 0}
+.giveup-link{background:none;border:0;padding:12px 16px;margin-top:2px;color:var(--mut);font:inherit;font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* 3.5 N12: počítač – Deník ve dvou sloupcích */
+@media (min-width:1100px){html.nd #app.app.wrap:has(>.d2){max-width:1080px}
+ html.nd .d2{display:grid;grid-template-columns:380px minmax(0,1fr);column-gap:28px;align-items:start}
+ html.nd .d2l{position:sticky;top:12px}html.nd .d2r>.d2tabs{margin-top:12px!important}}
+/* 3.5 N11: na šířku nízká hlavička (Duo rozložené, telefon na šířku) */
+@media (orientation:landscape) and (max-height:700px){
+ html.nd #hero{padding-top:max(8px,env(safe-area-inset-top))!important;padding-bottom:8px!important}
+ html.nd #hero .heroin{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+ html.nd #hero .hrow{flex:1 1 50%;min-width:0;margin:0!important}
+ html.nd #hero .lvbar{flex:1 1 50%;min-width:0;margin:0!important;padding:6px 12px!important}
+ html.nd #hero .sub,html.nd #hero .lvs{display:none!important}
+ html.nd #hero .av{width:38px!important;height:38px!important}
+ html.nd #hero h1{font-size:21px!important}
+ html.nd #hero .hsub,html.nd #hero p{display:none}}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=54"></script>
-<script src="ideas.js?v=54"></script>
+<script src="scenes.js?v=55"></script>
+<script src="ideas.js?v=55"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=54"></script>
+<script src="app.js?v=55"></script>
 </body>
 </html>

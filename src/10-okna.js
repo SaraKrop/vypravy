@@ -28,7 +28,7 @@ function ideaDetail(id,from){
  /* from: 'card' (index karty), 'lib' nebo nic */
  const a=D.active.find(k=>String(k.id)===String(id));const x=byId(id)||(a&&a.idea);if(!x)return;const done=doneSet().has(String(id));LNOC=x.c==='n';
  const canSwap=!a&&!done&&typeof from==='number'&&S.pair[from]===x.id;
- const actions=a?`<div class="center" style="margin-top:24px"><button class="btn g" data-done="${esc(x.id)}">${ic('check')} Splněno, zapsat do deníku</button><button class="btn warn" data-giveup="${esc(x.id)}">Vzdát</button></div>`
+ const actions=a?`<div class="center" style="margin-top:24px"><button class="btn g" data-done="${esc(x.id)}">${ic('check')} Splněno, zapsat do deníku</button></div><div class="center"><button class="giveup-link" data-giveup="${esc(x.id)}">Vzdát toto rande</button></div>`
   :done?`<p class="note" style="text-align:center;margin-top:20px">Tohle rande už máte v deníku.</p>`
   :`<div class="center" style="margin-top:24px"><button class="btn g" data-start="${esc(x.id)}">${ic('compass')} Jdeme do toho</button>${from!=null&&from!=='lib'?`<button class="btn ghost" data-swapclose="${from}">${ic('refresh')} Jiný nápad</button>`:''}</div>`;
  const startBar=a?`<div class="actbar"><div class="status" style="margin:0"><i class="pulse"></i>Rozpracováno od ${fd(a.start)}</div><button class="planin" data-plan="${esc(x.id)}">${ic('calendar')}<span>${a.plan?relDay(a.plan)+(a.time?' v '+a.time:''):'Naplánovat výlet'}</span></button></div>`:'';
@@ -68,7 +68,7 @@ function entryForm(opts){
  <p class="ptsline" id="ptsl"></p><div class="center" style="margin-top:12px;display:flex;gap:10px;justify-content:center"><button class="btn g" id="save">${ex?'Uložit změny':'Uložit do deníku'}</button><button type="button" class="btn ghost" data-a="close">Zrušit</button></div></div>`);
  const box=document.getElementById('phs');
  const drawP=async()=>{box.innerHTML=photos.map((p,i)=>`<div class="ph"><img alt="" data-ph="${p}"><button type="button" class="rm" data-rmp="${i}" aria-label="Odebrat">×</button></div>`).join('')+`<label class="addph">+ Přidat fotky<input type="file" accept="image/*,.heic,.heif,image/heic,image/heif" multiple id="pf"></label>`;await fillPhotos(box);
-  document.getElementById('pf').onchange=async ev=>{const fs=[...ev.target.files];if(!fs.length)return;toast(fs.some(isHeif)?'Ukládám fotky (HEIF převádím, chvilku to trvá)…':'Ukládám fotky…');for(const f of fs){try{const b=await compress(f);const id='ph_'+uid();await DB.put('photos',id,b);photos.push(id);added.push(id)}catch(err){toast(err.message)}}drawP()};
+  document.getElementById('pf').onchange=ev=>{const fs=[...ev.target.files];if(!fs.length)return;const run=(async()=>{toast(fs.some(isHeif)?'Ukládám fotky (HEIF převádím, chvilku to trvá)…':'Ukládám fotky…');for(const f of fs){try{const b=await compress(f);const id='ph_'+uid();await DB.put('photos',id,b);photos.push(id);added.push(id)}catch(err){toast(err.message)}}drawP()})();const run2=run.finally(()=>{if(S.phBusy===run2)S.phBusy=null});S.phBusy=run2};
   box.querySelectorAll('[data-rmp]').forEach(b=>b.onclick=()=>{photos.splice(+b.dataset.rmp,1);drawP()})};
  drawP();
  /* poloha: předvyplněná z nápadu, ťuknutím do mapy se přesune */
@@ -93,11 +93,11 @@ function entryForm(opts){
  plq.onclick=findPlace;plin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}});
  {const pl=document.getElementById('ptsl'),qd0=document.getElementById('qd');const up=()=>{const v=(PTS[x.c]||0)+(qd0&&qd0.checked?QPTS:0);pl.innerHTML=`${ic('star')}<span>Za tohle rande ${ex?'máte':'získáte'} <b>${v} ${plural(v,'bod','body','bodů')}</b></span>`};up();if(qd0)qd0.addEventListener('change',up)}
  const sb=document.getElementById('stars');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s===st))};
- document.getElementById('save').onclick=async()=>{
+ document.getElementById('save').onclick=async()=>{if(S.phBusy){toast('Ještě ukládám fotky, chvilku…');try{await S.phBusy}catch(e){}}
   const qd=document.getElementById('qd');const q=qd?qd.checked:false;const yum=document.getElementById('yd').checked?1:0;const date=document.getElementById('dt').value||today();const note=document.getElementById('nt').value.trim();
   const plc=document.getElementById('pl').value.trim();if(plc&&(!loc||(ex&&plc!==ePlace(ex)&&!S.plPicked))){const g=await geo1(plc);if(g)loc=g}S.plPicked=0;const L2=loc?{lat:loc.lat,lon:loc.lon,place:plc}:{none:1,place:plc};
   closeHook=null;
-  if(ex){const removed=ex.photos.filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(ex,{date,stars:s5(st),v:{...(ex.v||{}),[ME()]:note},quest:q,yum,photos,loc:L2,mt:now()});await save();closeL();render();toast('Zápis upraven');return}
+  if(ex){/* mezitím mohla synchronizace nahradit zápis novým objektem: uložit do toho, který je teď v deníku */const cur=D.entries.find(k=>k.uid===ex.uid);const X=cur||ex;if(!cur)D.entries.push(X);const removed=(ex.photos||[]).filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(X,{date,stars:s5(st),v:{...(X.v||{}),[ME()]:note},quest:q,yum,photos:[...photos,...(X.photos||[]).filter(k=>!(ex.photos||[]).includes(k)&&!photos.includes(k))],loc:L2,mt:now()});await save();closeL();render();toast('Zápis upraven');return}
   const before=progress();
   const id=String(opts.id);const ak=D.active.find(k=>String(k.id)===id);const ne={uid:uid(),id,date,stars:s5(st),note:'',v:{[ME()]:note},quest:q,yum,photos,idea:x,loc:L2,mt:now(),by:ME(),...(ak?{st:ak.start}:{}),...(ak&&ak.wh?{wh:1}:{})};D.entries.push(ne);D.active.filter(k=>String(k.id)===id).forEach(k=>gone('a:'+k.id+':'+k.start));D.active=D.active.filter(k=>String(k.id)!==id);D.tried=D.tried.filter(k=>k!==id);await save();
   closeL();S.tab='denik';S.cat=null;S.lib=false;S.pair=[];S.month=[pd(date).getFullYear(),pd(date).getMonth()];render();toTop();
@@ -232,7 +232,8 @@ function dayList(day){const arr=D.entries.filter(e=>e.date===day);if(arr.length=
 const areaOf=t=>/Písk|Písec|Písek/.test(t)?'pisek':/Budějovic|Buďk|Buděk/.test(t)?'cb':null;
 function customForm(editId){
  const ex=editId?D.custom.find(c=>c.id===editId):null;let scn=ex?ex.sc:'forest';
- const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([val,l])=>`<option value="${val}" ${String(val)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
+ const sel=(id,opts,v)=>`<select id="${id}" hidden>${opts.map(([val,l])=>`<option value="${val}" ${String(val)===String(v)?'selected':''}>${l}</option>`).join('')}</select><div class="chips csel" data-for="${id}" role="radiogroup">${opts.map(([val,l])=>`<button type="button" class="chip${String(val)===String(v)?' on':''}" role="radio" aria-checked="${String(val)===String(v)}" data-v="${val}">${l}</button>`).join('')}</div>`;
+ const selSync=id=>{const s=document.getElementById(id),w=document.querySelector(`.csel[data-for="${id}"]`);if(!s||!w)return;w.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===String(s.value);b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})};
  layer(`<div class="small"><h2>${ex?'Upravit nápad':'Nový vlastní nápad'}</h2>
  <label class="fl" for="cn">Název</label><input type="text" id="cn" maxlength="60" value="${esc(ex?ex.n:'')}" placeholder="Třeba Snídaně na střeše">
  <label class="fl" for="cd">Krátký popis</label><textarea id="cd" rows="2" maxlength="200">${esc(ex?ex.d:'')}</textarea>
@@ -240,14 +241,16 @@ function customForm(editId){
  <div class="row2"><div><label class="fl" for="cp">Cena</label>${sel('cp',[[0,'Zdarma'],[1,'do 200 Kč'],[2,'do 1000 Kč'],[3,'nad 1000 Kč']],ex?ex.p:0)}</div><div><label class="fl" for="ce">Náročnost</label>${sel('ce',[[1,'Pohoda'],[2,'Procházka'],[3,'Dobrodružství']],ex?ex.e:1)}</div></div>
  <label class="fl" for="ca">Kam patří</label>${sel('ca',[['pisek','Písek'],['cb','Buďky'],['cz','Celé Česko (všude)']],ex?(ex.area||areaOf([ex.n,ex.d,ex.place].join(' '))||loc()):loc())}
  <label class="fl" for="ck">Jak daleko</label>${sel('ck',DIST.map(d=>[d,d==='v Budějovicích'?'V Buďkách':d[0].toUpperCase()+d.slice(1)]),ex?ex.km:'v Písku')}
- <label class="fl">Obrázek</label><div class="scenes" id="scs">${window.SCENES.keys.map(k=>`<button type="button" data-sc="${k}" class="${k===scn?'on':''}" aria-label="${k}">${scene(k,'p',0,1,k)}</button>`).join('')}</div>
+ <label class="fl">Obrázek</label><div class="scenes" id="scs">${window.SCENES.keys.map((k,i)=>`<button type="button" data-sc="${k}" class="${k===scn?'on':''}${i>=12&&k!==scn?' more':''}" aria-label="${k}">${scene(k,'p',0,1,k)}</button>`).join('')}</div><button type="button" class="btn ghost scmore" id="scmore">Další obrázky (${window.SCENES.keys.length-12-(window.SCENES.keys.indexOf(scn)>=12?1:0)})</button>
  <label class="fl" for="cs">Co dělat (každý krok na nový řádek)</label><textarea id="cs" rows="3">${esc(ex?(ex.steps||[]).join('\n'):'')}</textarea>
  <label class="fl" for="cpl">Místo (nepovinné)</label><input type="text" id="cpl" value="${esc(ex?ex.place||'':'')}">
  <label class="fl" for="cq">Side quest</label><input type="text" id="cq" value="${esc(ex?ex.q||'':'')}" placeholder="Malá hravá výzva">
  <label class="check"><input type="checkbox" id="cy" ${ex&&ex.yum?'checked':''}><span>Počítá se jako ňaminka (jídlo, kafe, zákusek)</span></label>
  <div class="center" style="margin-top:20px"><button class="btn g" id="csave">Uložit nápad</button><button class="btn ghost" data-a="close">Zrušit</button></div></div>`);
+ document.querySelectorAll('#layer .csel').forEach(w=>w.onclick=ev=>{const b=ev.target.closest('button[data-v]');if(!b)return;const s=document.getElementById(w.dataset.for);s.value=b.dataset.v;s.dispatchEvent(new Event('change'));selSync(w.dataset.for)});
+ {const mb=document.getElementById('scmore');if(mb)mb.onclick=()=>{document.getElementById('scs').classList.add('all');mb.remove()}}
  /* oblast se sama předvyplní podle textu, dokud ji uživatel nezmění ručně */
- {const ca=document.getElementById('ca');let touched=!!(ex&&ex.area);ca.onchange=()=>{touched=true};const auto=()=>{if(touched)return;const g=areaOf(['cn','cd','cpl'].map(i=>document.getElementById(i).value).join(' '));if(g)ca.value=g};['cn','cd','cpl'].forEach(i=>document.getElementById(i).addEventListener('input',auto))}
+ {const ca=document.getElementById('ca');let touched=!!(ex&&ex.area);ca.onchange=()=>{touched=true};const auto=()=>{if(touched)return;const g=areaOf(['cn','cd','cpl'].map(i=>document.getElementById(i).value).join(' '));if(g){ca.value=g;selSync('ca')}};['cn','cd','cpl'].forEach(i=>document.getElementById(i).addEventListener('input',auto))}
  document.getElementById('scs').onclick=e=>{const b=e.target.closest('[data-sc]');if(!b)return;scn=b.dataset.sc;document.querySelectorAll('#scs button').forEach(k=>k.classList.toggle('on',k===b))};
  document.getElementById('csave').onclick=()=>{
   const v=id=>document.getElementById(id).value.trim();const n=v('cn');if(!n){toast('Doplňte název');return}

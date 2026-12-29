@@ -17,7 +17,7 @@ async function wxDetail(x){
  const el=document.getElementById('wxd');if(!el)return;const ll=x.lat?[x.lat,x.lon]:base().ll;
  const w=await weather(ll[0],ll[1]);if(!w||!document.body.contains(el)){if(el)el.remove();return}
  const nm=['Dnes','Zítra','Pozítří'];
- el.innerHTML=`<h3>Počasí${x.lat?'':' '+base().in}</h3><div class="wxrow">${w.days.map((d,i)=>{const f=wxInfo(d.c);return `<div class="wxd1">${ic(f.i)}<b>${nm[i]}</b><span>${deg(d.mx)} / ${deg(d.mn)}</span>${d.p>=30?`<small>déšť ${d.p} %</small>`:`<small>${f.t}</small>`}</div>`}).join('')}</div>`;
+ el.innerHTML=`<h3>Počasí${x.lat?'':' '+base().in}</h3><div class="wxrow">${w.days.map((d,i)=>{const f=wxInfo(d.c);return `<div class="wxd1">${ic(f.i)}<b>${nm[i]}</b><span>${deg(d.mx)} / ${deg(d.mn)}</span>${d.p>=30?`<small>${f.i==='snow'||d.mx<=0?'sníh':'déšť'} ${d.p} %</small>`:`<small>${f.t}</small>`}</div>`}).join('')}</div>`;
  el.classList.add('on')}
 
 /* tip na dnešek: podle dne, denní doby, počasí a toho, co vás baví */
