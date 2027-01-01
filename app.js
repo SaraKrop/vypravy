@@ -922,15 +922,16 @@ const dayName=d=>{const x=pd(d);return `${DAYN[x.getDay()]} ${x.getDate()}. ${['
 
 /* zápis zážitku (nový i úprava) */
 function zForm(o){o=o||{};const ex=o.uid?D.entries.find(e=>e.uid===o.uid):null;const own=ex?!isZ(ex):!!o.own;let len=ex&&own?ex.idea.c:'v';
+ const PB=placeBox({loc:ex&&ex.loc&&ex.loc.lat!=null?ex.loc:null,place:ex?((ex.loc&&ex.loc.place)||ex.idea.place||''):'',kind:own?'r':'z'});
  let photos=ex?ex.photos.slice():[],tags=ex?(ex.tags||[]).slice():[],st=ex?s3(ex.stars):(own?3:0);let yum=ex?!!eYum(ex):false;const added=[];
  layer(`<div class="small zf"><h2>${ex?(own?'Upravit rande':'Upravit zážitek'):own?'Vlastní rande':'Nový zážitek'}</h2><p class="muted" style="margin:0 0 12px">${own?'Rande, které jste vymysleli sami, bez nápadu z appky.':'Cokoli, co se vám stalo nebo co jste spolu podnikli mimo naplánované rande.'}</p>
  ${own?`<label class="fl">Jak dlouho</label><div class="chips" id="zlen">${Object.entries(CATS).filter(([k])=>k!=='z'&&(k!=='n'||showNoc())).map(([k,c])=>`<button type="button" class="chip ${len===k?'on':''}" data-zl="${k}"><span class="sw t-${k}"></span>${esc(c[0])}</button>`).join('')}</div>`:''}
  <label class="fl" for="zn">${own?'Co jste dělali':'Co se stalo?'}</label><input type="text" id="zn" maxlength="80" placeholder="${own?'Třeba: Večeře při svíčkách':'Třeba: Pečení lineckého'}" value="${ex?esc(ex.idea.n):''}">
- <label class="fl">Fotky</label><div class="photos" id="zph"></div><p class="muted zhint" id="zdh">${ex?'':'Datum se doplní samo podle první fotky.'}</p><div class="row2"><div><label class="fl" for="zd">Kdy</label><input id="zd" type="date" value="${ex?ex.date:(o.date||today())}" max="${today()}"></div><div><label class="fl" for="zp">Kde</label><input type="text" id="zp" maxlength="60" placeholder="Doma, Písek…" value="${ex?esc((ex.loc&&ex.loc.place)||''):''}"></div></div>
+ <label class="fl">Fotky</label><div class="photos" id="zph"></div><p class="muted zhint" id="zdh">${ex?'':'Datum se doplní samo podle první fotky.'}</p><label class="fl" for="zd">Kdy</label><input id="zd" type="date" value="${ex?ex.date:(o.date||today())}" max="${today()}">
+ ${PB.html}
  <label class="fl">Jak to bylo</label><div class="stars3" id="zs">${[1,2,3].map(i=>`<button type="button" data-s="${i}" class="sw3 ${i===st?'on':''}" aria-label="${['Fajn','Moc hezké','Srdcovka'][i-1]}"><i>${'★'.repeat(i)}</i>${['Fajn','Moc hezké','Srdcovka'][i-1]}</button>`).join('')}</div>
  <label class="fl" for="zt">Tvoje věta <span class="muted">(${ME()})</span></label><textarea id="zt" rows="3" placeholder="Co ti z toho zůstane v hlavě?">${ex?esc((ex.v&&ex.v[ME()])||''):''}</textarea><p class="muted" style="margin:4px 0 0;font-size:13px">${OTHER(ME())} připíše svoji větu u sebe.</p>
  
- <label class="check"><input type="checkbox" id="zmc" ${!ex||(ex.loc&&ex.loc.lat)?'checked':''}><span>Ukázat na mapě<br><span class="muted" style="font-weight:600">Zážitek bude i na Mapě v Deníku</span></span></label><div class="zmap" id="zmap" hidden></div><p class="muted" id="zmh" hidden></p>
  <label class="check"><input type="checkbox" id="zy" ${yum?'checked':''}><span>Ňaminka byla<br><span class="muted" style="font-weight:600">Dobré jídlo, kafe nebo zákusek</span></span></label>
  ${own?'':`<label class="fl">Štítky</label>`}<div class="chips zch" ${own?'hidden':''}>${ZTAGS.map(([k,l])=>`<button type="button" class="chip ${tags.includes(k)?'on':''}" data-zt="${k}">${l}</button>`).join('')}</div>
  <p class="ptsline" id="zpts">${ic('star')}<span>Za ${own?'tohle rande':'zážitek'} ${ex?'máte':'získáte'} <b>${own?PTS[len]:PTS.z} bodů</b> · uvidí ${own?'ho':'ho'} i ${OTHER(ME())}</span></p>
@@ -940,20 +941,17 @@ function zForm(o){o=o||{};const ex=o.uid?D.entries.find(e=>e.uid===o.uid):null;c
   document.getElementById('zpf').onchange=ev=>{const fs=[...ev.target.files];if(!fs.length)return;const run=(async()=>{if(!ex&&!dateTouched){const d0=await photoDate(fs[0]);if(d0&&d0<=today()){document.getElementById('zd').value=d0;document.getElementById('zdh').textContent='Datum jsme vzali z fotky.'}}toast('Ukládám fotky…');for(const f of fs){try{const b=await compress(f);const id='ph_'+uid();await DB.put('photos',id,b);photos.push(id);added.push(id)}catch(err){toast(err.message)}}drawP()})();const run2=run.finally(()=>{if(S.phBusy===run2)S.phBusy=null});S.phBusy=run2};
   box.querySelectorAll('[data-rmp]').forEach(b=>b.onclick=()=>{photos.splice(+b.dataset.rmp,1);drawP()})};
  let dateTouched=false;document.getElementById('zd').addEventListener('change',()=>dateTouched=true);
- let zloc=ex&&ex.loc&&ex.loc.lat?{lat:ex.loc.lat,lon:ex.loc.lon}:null,ZM=null,ZK=null;const zmc=document.getElementById('zmc'),zel=document.getElementById('zmap'),zmh=document.getElementById('zmh');
- const zpin=()=>{if(!ZM)return;if(ZK){ZK.remove();ZK=null}if(zloc)ZK=L.marker([zloc.lat,zloc.lon],{icon:L.divIcon({className:'',html:'<div class="pin zp"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(ZM);zmh.textContent=zloc?'Bodík je na mapě. Ťuknutím ho přesunete.':'Ťukněte do mapy, kde to bylo.'};
- const zmShow=()=>{const on=zmc.checked;zel.hidden=!on;zmh.hidden=!on;if(!on)return;if(!window.L){zel.hidden=true;zmh.textContent='Mapa potřebuje internet. Bodík můžete doplnit později.';return}if(!ZM){ZM=L.map(zel,{zoomControl:false}).setView(zloc?[zloc.lat,zloc.lon]:HOME,zloc?12:8);zel.classList.toggle('darkmap',document.documentElement.dataset.theme==='night');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(ZM);ZM.on('click',ev=>{zloc={lat:+ev.latlng.lat.toFixed(5),lon:+ev.latlng.lng.toFixed(5)};zpin()})}setTimeout(()=>ZM&&ZM.invalidateSize(),300);zpin()};
- zmc.onchange=zmShow;zmShow();
+ PB.init();
  drawP();
  document.querySelectorAll('[data-zl]').forEach(b=>b.onclick=()=>{len=b.dataset.zl;document.querySelectorAll('[data-zl]').forEach(c=>c.classList.toggle('on',c===b));const p=document.querySelector('#zpts b');if(p)p.textContent=PTS[len]+' bodů'});
  document.querySelectorAll('[data-zt]').forEach(b=>b.onclick=()=>{const k=b.dataset.zt;tags=tags.includes(k)?tags.filter(x=>x!==k):[...tags,k];b.classList.toggle('on',tags.includes(k))});
  const sb=document.getElementById('zs');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s===st))};
  document.getElementById('zsave').onclick=async()=>{if(S.phBusy){toast('Ještě ukládám fotky, chvilku…');try{await S.phBusy}catch(e){}}const n=document.getElementById('zn').value.trim();if(!n){toast('Napište, co se stalo');document.getElementById('zn').focus();return}
-  const date=document.getElementById('zd').value||today(),vv=document.getElementById('zt').value.trim(),place=document.getElementById('zp').value.trim();yum=document.getElementById('zy').checked;
-  if(place&&!(zmc.checked&&zloc)){const g=await geo1(place);if(g){zloc=g;zmc.checked=true}}
+  const date=document.getElementById('zd').value||today(),vv=document.getElementById('zt').value.trim(),place=PB.text();yum=document.getElementById('zy').checked;
+  const LZ=await PB.value();
   const idea=own?{c:len,n,sc:CATS[len][2]||'picnic',o:0,tags:[],place,kmv:0,q:'',yum:0}:{c:'z',n,sc:zScene(tags),o:0,tags:[],place,kmv:0,q:''};closeHook=null;const note=ex?ex.note||'':'';
-  if(ex){/* mezitím mohla synchronizace nahradit zápis novým objektem: uložit do toho, který je teď v deníku */const cur=D.entries.find(k=>k.uid===ex.uid);const X=cur||ex;if(!cur)D.entries.push(X);const removed=(ex.photos||[]).filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(X,{date,stars:s5(st),note,v:{...(X.v||{}),[ME()]:vv},yum:yum?1:0,photos:[...photos,...(X.photos||[]).filter(k=>!(ex.photos||[]).includes(k)&&!photos.includes(k))],tags:own?[]:tags,idea,loc:zmc.checked&&zloc?{...zloc,place}:{none:1,place},mt:now()});await save();closeL();render();toast(own?'Rande upraveno':'Zážitek upraven');return}
-  const before=progress();const u=uid();const ne={uid:u,...(own?{}:{t:'z'}),id:(own?'or_':'z_')+u,date,stars:s5(st),note:'',v:{[ME()]:vv},yum:yum?1:0,quest:false,photos,tags:own?[]:tags,idea,loc:zmc.checked&&zloc?{...zloc,place}:{none:1,place},by:ME(),mt:now()};D.entries.push(ne);await save();closeL();S.selDay=date;render();buzz([15,70,25]);
+  if(ex){/* mezitím mohla synchronizace nahradit zápis novým objektem: uložit do toho, který je teď v deníku */const cur=D.entries.find(k=>k.uid===ex.uid);const X=cur||ex;if(!cur)D.entries.push(X);const removed=(ex.photos||[]).filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(X,{date,stars:s5(st),note,v:{...(X.v||{}),[ME()]:vv},yum:yum?1:0,photos:[...photos,...(X.photos||[]).filter(k=>!(ex.photos||[]).includes(k)&&!photos.includes(k))],tags:own?[]:tags,idea,loc:LZ,mt:now()});await save();closeL();render();toast(own?'Rande upraveno':'Zážitek upraven');return}
+  const before=progress();const u=uid();const ne={uid:u,...(own?{}:{t:'z'}),id:(own?'or_':'z_')+u,date,stars:s5(st),note:'',v:{[ME()]:vv},yum:yum?1:0,quest:false,photos,tags:own?[]:tags,idea,loc:LZ,by:ME(),mt:now()};D.entries.push(ne);await save();closeL();S.selDay=date;render();buzz([15,70,25]);
   const after=progress();const nb=after.badges.filter(b=>!before.badges.includes(b)&&!(POPB&&POPB.has(b)));const from=Math.max(before.li,SEENL||0);
   if(nb.length||after.li>from)celebFlow({pts:entryPts(ne),from,to:Math.max(after.li,from),badges:nb,by:ne});else toast(`+${entryPts(ne)} bodů · ${lvl4().next?'do další úrovně zbývá '+lvl4().left:'nejvyšší úroveň'}`)}}
 
@@ -1135,8 +1133,19 @@ function entryDetail4(u){const e=D.entries.find(x=>x.uid===u);if(!e)return;const
 
 /* ---------- zápis přes ＋ : rande nebo zážitek ---------- */
 function addSheet(){const act=D.active.map(a=>({a,x:byId(a.id)||a.idea})).filter(o=>o.x);
- layer(`<div class="small nd4"><h2>Nový zápis</h2><div class="typ"><button class="r" data-a="addr"><b><i style="background:var(--g2)"></i>Rande</b><small>${act.length?'Z rozběhnutého nápadu nebo vlastní':'Vlastní rande nebo z nápadů'}</small></button><button class="z" data-a="zadd"><b><i style="background:var(--terra)"></i>Zážitek</b><small>Cokoli dalšího, co stojí za zapamatování</small></button></div>
- ${act.length?`<label class="fl">Právě plníte</label>${act.map(({a,x})=>`<button class="card ires" data-done="${esc(a.id)}"><div class="th c-${x.c}">${sceneSq(x)}</div><div style="min-width:0"><div class="n">${esc(x.n)}</div><div class="m">${LENN(x.c)} · +${ideaPts(x)} b.${x.q?' · quest +'+QPTS:''}</div></div></button>`).join('')}`:''}</div>`)}
+ /* 3.6: rande = nápad z appky (i vlastní nápad z Nastavení), zážitek = co jste vymysleli sami */
+ layer(`<div class="small nd4 addsh"><h2>Co chcete zapsat?</h2><div class="typ2">
+ <button class="tcard r" data-a="pickr"><span class="th">${SCENES.scene('walk','p',0,1,'add-r')}</span><span class="tt"><b>Rande z appky</b><small>Nápad, který vám appka doporučila</small><em>rande · body podle délky</em></span></button>
+ <button class="tcard z" data-a="zadd"><span class="th">${SCENES.scene('photo','z',0,1,'add-z')}</span><span class="tt"><b>Zážitek</b><small>Něco, co jste vymysleli a zažili sami</small><em>zážitek · ${PTS.z} bodů</em></span></button></div>
+ ${act.length?`<label class="fl">Právě plníte – rovnou zapsat</label>${act.map(({a,x})=>`<button class="arow" data-done="${esc(a.id)}"><span class="th c-${x.c}">${sceneSq(x)}</span><span class="tt"><b>${esc(x.n)}</b><small>${LENN(x.c)} · +${ideaPts(x)} b.${x.q?' · quest +'+QPTS:''}</small></span><span class="hb">Splněno</span></button>`).join('')}`:''}
+ <button class="arow" data-a="pickr"><span class="th ico">${ic('search')}</span><span class="tt"><b>Jiné rande z appky</b><small>Vyhledat v nápadech (i vašich vlastních)</small></span><span class="chev">${ic4('chev')}</span></button></div>`)}
+/* výběr nápadu, který jste splnili (bez rozběhnutí) */
+function pickRande(){const done=doneSet();const all=allIdeas().filter(x=>x.c!=='n'||showNoc());
+ const row=x=>`<button class="arow" data-pick="${esc(x.id)}"><span class="th c-${x.c}">${sceneSq(x)}</span><span class="tt"><b>${esc(x.n)}</b><small>${LENN(x.c)} · +${ideaPts(x)} b.${done.has(String(x.id))?' · už jste zažili':''}${x.own?' · váš nápad':''}</small></span></button>`;
+ layer(`<div class="small nd4 addsh"><h2>Které rande jste zažili?</h2><div class="pbin">${ic('search')}<input type="text" id="prq" placeholder="Hledat podle názvu nebo místa" autocomplete="off"></div><div id="prl" class="prl"></div></div>`);
+ const q=document.getElementById('prq'),l=document.getElementById('prl');
+ const draw=()=>{const t=norm(q.value.trim());const arr=t?all.filter(x=>norm(x.n+' '+(x.place||'')).includes(t)):all.slice().sort((a,b)=>(done.has(String(a.id))?1:0)-(done.has(String(b.id))?1:0));l.innerHTML=arr.slice(0,40).map(row).join('')||'<p class="muted" style="padding:8px 4px">Nic takového mezi nápady není. Vymysleli jste to sami? Zapište to jako zážitek.</p>'};
+ q.oninput=draw;draw();l.onclick=ev=>{const b=ev.target.closest('[data-pick]');if(!b)return;const id=b.dataset.pick;closeL();setTimeout(()=>entryForm({id}),120)}}
 /* vlastní rande bez nápadu: formulář zážitku s volbou délky */
 function ownRande(){zForm({own:1})}
 
@@ -1241,7 +1250,7 @@ function vNast4(){const row=(i,n,s,r,attr)=>`<button class="lrow" ${attr||''}><s
  <label class="lrow"><span class="ic">${ic4('ul')}</span><span class="tx"><div class="n">Obnovit ze zálohy</div><div class="s">Doplní deník ze souboru, nic nesmaže</div></span><span class="chev">${ic4('chev')}</span><input type="file" accept=".json,application/json" id="restoreIn" class="hidin" aria-label="Obnovit zálohu"></label><label class="lrow"><span class="ic">${ic4('lib')}</span><span class="tx"><div class="n">Nahrát balíček nápadů</div><div class="s">Soubor .json${D.packs.length?` · teď ${D.packs.length} nápadů z balíčků`:''}</div></span><span class="chev">${ic4('chev')}</span><input type="file" accept=".json,application/json" id="packIn" class="hidin" aria-label="Nahrát balíček"></label>
  ${CLOUD_ON&&CLOUD.s?row('key','Změnit heslo','',null,'data-a="pwchange"')+row('logout','Odhlásit se',`Přihlášen${CLOUD.s.name==='Sára'?'á':''} ${ME()}`,null,'data-a="logout"'):''}</div></div>
  <div class="sec"><div class="lab">Vylepšování appky</div><div class="card">${row('bug','Nahlásit chybu nebo nápad','Claude si hlášení přečte a opraví',null,'data-a="fb"')}${row('list','Naše hlášení',`${fbo} ${plural(fbo,'otevřené','otevřená','otevřených')} · ${fbd} ${plural(fbd,'vyřešené','vyřešená','vyřešených')}`,null,'data-a="fbl"')}</div></div>
- <div class="foot">Vytvořeno s láskou · by SKR ❤️<small>verze 3.5.1 · ${allIdeas().length} nápadů</small></div>`}
+ <div class="foot">Vytvořeno s láskou · by SKR ❤️<small>verze 3.6 · ${allIdeas().length} nápadů</small></div>`}
 function goalSheet(){layer(`<div class="small nd4"><h2>Týdenní cíl</h2><p class="meta">Kolik rande nebo zážitků týdně chcete zapsat. Platí pro oba.</p><div class="seg" style="margin-top:12px">${[1,2,3].map(n=>`<button class="${(D.goal||1)===n?'on':''}" data-goal="${n}">${n} týdně</button>`).join('')}</div></div>`)}
 /* hlášení chyb a nápadů: ukládá se do společné databáze (jako nastavení fb-…), Claude je čte */
 let FT4='b';
@@ -1250,11 +1259,11 @@ function fbSheet(){const th=document.documentElement.dataset.theme==='night'?'No
  layer(`<div class="small nd4"><h2>Nahlásit chybu nebo nápad</h2><div class="seg">${[['b','Něco nefunguje'],['i','Nápad na vylepšení']].map(([k,l])=>`<button class="${FT4===k?'on':''}" data-fbt="${k}">${l}</button>`).join('')}</div>
  <label class="fl" for="fbx">${FT4==='b'?'Co se stalo?':'Co by se hodilo?'}</label><textarea id="fbx" class="inp" rows="4" placeholder="${FT4==='b'?'Třeba: Po návratu do appky se nenačetl deník. Stalo se to v Nápadech.':'Třeba: Chtěla bych u zápisu vidět počasí z toho dne.'}"></textarea>
  <label class="fl">Snímek obrazovky</label><div class="ph" id="fbph"><label class="add">${ic4('photo')}Přidat<input type="file" accept="image/*" id="fbf" class="hidin"></label></div>
- <div class="why" style="background:var(--panel)">${ic4('info')}<span>Přiloží se samo: verze 3.5.1, ${devName()}, vzhled ${th}, ${FT4==='b'?'nahlásil':'navrhl'}${ME()==='SKR'?'a':''} ${ME()}. Nic dalšího se neposílá.</span></div>
+ <div class="why" style="background:var(--panel)">${ic4('info')}<span>Přiloží se samo: verze 3.6, ${devName()}, vzhled ${th}, ${FT4==='b'?'nahlásil':'navrhl'}${ME()==='SKR'?'a':''} ${ME()}. Nic dalšího se neposílá.</span></div>
  <div class="acts"><button class="btn pri wide" id="fbsend">Odeslat</button></div></div>`);
  document.getElementById('fbf').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const b=await compress(f);shot='ph_'+uid();await DB.put('photos',shot,b);const u=URL.createObjectURL(b);document.getElementById('fbph').insertAdjacentHTML('beforeend',`<div class="p"><img alt="" src="${u}"></div>`)}catch(e){toast(e.message)}};
  document.getElementById('fbsend').onclick=async()=>{const x=document.getElementById('fbx').value.trim();if(!x){document.getElementById('fbx').focus();toast('Napište prosím pár slov');return}
-  D.fb=D.fb||[];D.fb.unshift({id:uid(),t:FT4,x,by:ME(),d:today(),s:'new',v:'',dev:devName(),th,ver:'3.5.1',shot,mt:now()});await save();closeL();render();toast('Odesláno. Claude se na to podívá.')}}
+  D.fb=D.fb||[];D.fb.unshift({id:uid(),t:FT4,x,by:ME(),d:today(),s:'new',v:'',dev:devName(),th,ver:'3.6',shot,mt:now()});await save();closeL();render();toast('Odesláno. Claude se na to podívá.')}}
 function fbList(){const FBS={new:['Nové','var(--gold)'],work:['Řeší se','var(--g2)'],done:['Vyřešeno','var(--mut)']};const a=D.fb||[];
  layer(`<div class="small nd4"><h2>Naše hlášení</h2>${a.length?a.map(f=>`<div class="nw"><span class="ic">${ic4(f.t==='b'?'bug':'spark')}</span><span style="flex:1;min-width:0"><div class="t">${esc(f.x)}</div><div class="w">${f.by} · ${fd(f.d)} · <b style="color:${(FBS[f.s]||FBS.new)[1]}">${(FBS[f.s]||FBS.new)[0]}</b>${f.v?' · '+esc(f.v):''}</div></span></div>`).join(''):'<p class="meta">Zatím žádné hlášení.</p>'}<div class="hint" style="margin-top:12px">Claude si nová hlášení načte, když na appce pracuje. Opravy se nasazují až po Sářině souhlasu.</div></div>`)}
 
@@ -1287,6 +1296,58 @@ function renderND(){fixLocs();PREF=prefs();document.documentElement.classList.ad
   const on=sc.scrollTop>h.offsetHeight-30&&!!t;document.documentElement.classList.toggle('hmini',on)};
  document.addEventListener('scroll',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('scroller')&&!raf)raf=requestAnimationFrame(upd)},true);
  addEventListener('resize',()=>{if(!raf)raf=requestAnimationFrame(upd)});})();
+/* 3.6: jedno pole „Kde to bylo“ pro rande i zážitek.
+   Píšete → pod polem návrhy míst (OpenStreetMap Nominatim, posílá se jen hledaný text) → vyberete → malá mapa s bodíkem.
+   Do mapy se ťuká jen po „Posunout bodík“. Rychlé volby: Tady, kde jsem (poloha telefonu) a Doma (adresa uložená jednou, D.home). */
+function placeBox(o){
+ /* o: {loc:{lat,lon}|null, place:'', kind:'r'|'z'|'n', fromIdea:bool, sub:''} */
+ let loc=o.loc&&o.loc.lat!=null?{lat:+o.loc.lat,lon:+o.loc.lon}:null,picked=loc?String(o.place||''):null,sub=o.sub||'',homeMode=false,M=null,K=null,moving=false,tm=0,seq=0;
+ const pk=o.kind==='z'?' zp':o.kind==='n'?' noc':'';
+ const collapsed=!!(o.fromIdea&&loc);
+ const html=`<label class="fl" for="pbi">Kde to bylo</label>
+ <div class="pbwrap${collapsed?' pbc':''}"><div class="pbin">${ic('search')}<input type="text" id="pbi" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="Hledat místo nebo adresu" value="${esc(o.place||'')}"><button type="button" class="pbx" id="pbx" aria-label="Smazat místo"${o.place?'':' hidden'}>×</button></div>
+ <div class="pbsug" id="pbsug" hidden></div>
+ <div class="pbq" id="pbq"><button type="button" class="chip" data-pbq="here">📍 Tady, kde jsem</button><button type="button" class="chip" data-pbq="home">🏠 ${D.home?'Doma':'Doma (nastavit)'}</button></div></div>
+ <div class="pbprev" id="pbprev" hidden><div class="pbmap" id="pbmap"></div><div class="pbaddr"><span class="pbpin${pk}">${ic('pin')}</span><span class="pbt"><b id="pbn"></b><small id="pbs"></small></span><button type="button" class="pblink" id="pbmv">Posunout bodík</button></div></div>
+ ${collapsed?`<p class="muted pbnote" id="pbnote">Místo je z nápadu. Byli jste jinde? <button type="button" class="pblink" id="pbch">Změnit místo</button></p>`:''}`;
+ const $=id=>document.getElementById(id);
+ const pinOn=()=>{if(!M)return;if(K){K.remove();K=null}if(loc)K=L.marker([loc.lat,loc.lon],{icon:L.divIcon({className:'',html:`<div class="pin${pk}"></div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(M)};
+ const showPrev=()=>{const pv=$('pbprev');if(!pv)return;pv.hidden=!loc;if(!loc)return;$('pbn').textContent=$('pbi').value.trim()||'Bodík na mapě';$('pbs').textContent=sub||'';
+  const el=$('pbmap');if(!window.L){el.hidden=true;$('pbmv').hidden=true;return}
+  if(!M){M=L.map(el,{zoomControl:false,attributionControl:true,dragging:false,touchZoom:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,tap:false}).setView([loc.lat,loc.lon],14);el.classList.toggle('darkmap',document.documentElement.dataset.theme==='night');
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(M);
+   M.on('click',ev=>{if(!moving)return;loc={lat:+ev.latlng.lat.toFixed(5),lon:+ev.latlng.lng.toFixed(5)};pinOn();buzz(8)})}
+  else M.setView([loc.lat,loc.lon],M.getZoom()<12?14:M.getZoom());pinOn();setTimeout(()=>M&&M.invalidateSize(),250)};
+ const setMove=on=>{moving=on;const el=$('pbmap'),b=$('pbmv');el.classList.toggle('moving',on);b.textContent=on?'Hotovo':'Posunout bodík';if(M){['dragging','touchZoom','doubleClickZoom'].forEach(k=>M[k]&&M[k][on?'enable':'disable']());setTimeout(()=>M&&M.invalidateSize(),260)}if(on)toast('Ťukněte do mapy, kde to bylo')};
+ const pick=(g,name,s2)=>{loc={lat:+(+g.lat).toFixed(5),lon:+(+g.lon).toFixed(5)};$('pbi').value=name;picked=name;sub=s2||'';$('pbsug').hidden=true;$('pbx').hidden=false;
+  if(homeMode){homeMode=false;D.home={lat:loc.lat,lon:loc.lon,place:name,mt:now()};$('pbi').value='Doma';picked='Doma';sub=name;const hb=document.querySelector('[data-pbq=home]');if(hb)hb.textContent='🏠 Doma';save();toast('Domov uložen, příště stačí ťuknout na Doma')}
+  showPrev();buzz(8)};
+ const nice=g=>{const p=String(g.display_name).split(',').map(t=>t.trim());const nm=p[0]+(p[1]&&/^\d/.test(p[0])?' '+p[1]:'');return [nm,p.slice(nm===p[0]?1:2,5).filter(t=>!/^(Česko|obvod)|kraj$|^(Jiho|Severo|Střední|Moravsko)/i.test(t)&&!/^\d{3} ?\d{2}$/.test(t)).slice(0,2).join(', ')]};
+ const search=async q=>{const my=++seq;const sg=$('pbsug');sg.hidden=false;sg.innerHTML='<p class="muted pbmsg">Hledám…</p>';
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=cz&accept-language=cs&q=${encodeURIComponent(q)}`,{headers:{'Accept':'application/json'}});if(!r.ok)throw 0;const js=await r.json();if(my!==seq)return;
+   if(!js.length){sg.innerHTML='<p class="muted pbmsg">Nic jsem nenašla. Zkuste jiný název nebo adresu.</p>';return}
+   sg.innerHTML=js.map((g,i)=>{const [a,b]=nice(g);return `<button type="button" data-i="${i}"><span class="pbpin${pk}">${ic('pin')}</span><span><b>${esc(a)}</b><small>${esc(b)}</small></span></button>`}).join('');
+   sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const g=js[+b.dataset.i];const [a,s2]=nice(g);pick(g,a,s2)})}
+  catch(e){if(my===seq)sg.innerHTML='<p class="muted pbmsg">Hledání teď nejde (internet?). Místo se dohledá samo při uložení.</p>'}};
+ function init(){
+  const inp=$('pbi');
+  inp.addEventListener('input',()=>{const q=inp.value.trim();$('pbx').hidden=!q;if(picked!==null&&q!==picked){loc=null;picked=null;sub='';showPrev()}clearTimeout(tm);if(q.length<3){$('pbsug').hidden=true;return}tm=setTimeout(()=>search(q),450)});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const q=inp.value.trim();if(q.length>=2){clearTimeout(tm);search(q)}}});
+  $('pbx').onclick=()=>{inp.value='';loc=null;picked=null;sub='';homeMode=false;$('pbx').hidden=true;$('pbsug').hidden=true;showPrev();inp.focus()};
+  $('pbmv').onclick=()=>setMove(!moving);
+  const ch=$('pbch');if(ch)ch.onclick=()=>{document.querySelector('.pbwrap').classList.remove('pbc');$('pbnote').remove();inp.select();inp.focus()};
+  $('pbq').onclick=ev=>{const b=ev.target.closest('[data-pbq]');if(!b)return;
+   if(b.dataset.pbq==='home'){if(D.home){loc={lat:D.home.lat,lon:D.home.lon};inp.value='Doma';picked='Doma';sub=D.home.place||'';$('pbx').hidden=false;$('pbsug').hidden=true;showPrev();buzz(8)}else{homeMode=true;inp.value='';inp.placeholder='Napište vaši domácí adresu';$('pbsug').hidden=true;inp.focus();toast('Napište domácí adresu a vyberte ji. Uložíme ji jako Doma.')}return}
+   if(!navigator.geolocation){toast('Tenhle telefon polohu nezjistí');return}
+   toast('Zjišťuji polohu…');navigator.geolocation.getCurrentPosition(async p=>{const g={lat:p.coords.latitude,lon:p.coords.longitude};let nm='Tady',s2='';
+    try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&accept-language=cs&lat=${g.lat}&lon=${g.lon}`,{headers:{'Accept':'application/json'}});if(r.ok){const j=await r.json();if(j&&j.display_name){[nm,s2]=nice(j)}}}catch(e){}
+    pick(g,nm,s2)},()=>toast('Polohu se nepodařilo zjistit. Povolte ji v nastavení telefonu, nebo místo napište.'),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})};
+  if(loc){if(!collapsed&&!picked)picked=inp.value.trim();showPrev()}
+ }
+ /* hodnota k uložení; napsané a nevybrané místo se zkusí dohledat */
+ async function value(){const t=$('pbi').value.trim();if(t&&!loc){const g=await geo1(t);if(g)loc=g}return loc?{lat:loc.lat,lon:loc.lon,place:t}:{none:1,place:t}}
+ return {html,init,value,text:()=>$('pbi').value.trim()};
+}
 /* ---------- okna ---------- */
 let closeHook=null;
 let LNOC=false; /* další okno patří nápadu Na noc → vínové zvýraznění */
@@ -1296,7 +1357,7 @@ function layer(h,onclose,onLeft){
  document.getElementById('sh').onclick=e=>{if(e.target.id==='sh')closeL()};fillPhotos(l);document.body.style.overflow='hidden';
  /* zavření tažením dolů; s onLeft i švih zprava doleva (jiný nápad) */
  const pan=document.getElementById('pan');let y0=null,x0=0,dy=0,dx=0,ax=null;
- pan.addEventListener('touchstart',e=>{ax=null;dx=0;dy=0;if(!e.target.closest('input,textarea,select,.scenes,.wdisc,.lmap')&&e.touches.length===1){y0=e.touches[0].clientY;x0=e.touches[0].clientX}else y0=null},{passive:true});
+ pan.addEventListener('touchstart',e=>{ax=null;dx=0;dy=0;if(!e.target.closest('input,textarea,select,.scenes,.wdisc,.lmap,.pbmap.moving')&&e.touches.length===1){y0=e.touches[0].clientY;x0=e.touches[0].clientX}else y0=null},{passive:true});
  pan.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;dx=e.touches[0].clientX-x0;
   if(!ax){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;ax=onLeft&&Math.abs(dx)>Math.abs(dy)*1.2?'x':(pan.scrollTop<=0?'y':'n')}
   if(ax==='x'){e.preventDefault();pan.style.transition='none';const v=dx<0?dx:dx/4;pan.style.transform=`translateX(${v}px) rotate(${v/40}deg)`;pan.style.opacity=1-Math.min(Math.abs(v)/500,.4)}
@@ -1345,13 +1406,13 @@ function entryForm(opts){
  const a=opts.id?D.active.find(k=>String(k.id)===String(opts.id)):null;
  const x=ex?ex.idea:(byId(opts.id)?snap(byId(opts.id)):a.idea);
  let st=ex?s3(ex.stars):3;let photos=ex?ex.photos.slice():[];const added=[];
+ const l0=ex?eLoc(ex):(x.lat!=null?{lat:x.lat,lon:x.lon}:null);const PB=placeBox({loc:l0,place:ex?ePlace(ex):(x.place||''),kind:x.c==='n'?'n':'r',fromIdea:!ex&&!!l0,sub:!ex&&l0?'z nápadu':''});
  layer(`<div class="hd c-${x.c}">${sceneOf(x)}<div class="cap"><h2>${esc(x.n)}</h2><div>${ex?'Upravit zápis':'Zápis do deníku'}</div></div><button class="x" data-a="close" aria-label="Zavřít">×</button></div>
- <div class="ct"><label class="fl" for="dt">Kdy</label><input type="date" id="dt" value="${ex?ex.date:today()}">
+ <div class="ct"><label class="fl">Fotky</label><div class="photos" id="phs"></div>
+ <label class="fl" for="dt">Kdy</label><input type="date" id="dt" value="${ex?ex.date:today()}">
+ ${PB.html}
  <label class="fl">Jak to bylo</label><div class="stars stars3" id="stars">${[1,2,3].map(n=>`<button type="button" data-s="${n}" class="sw3 ${n===st?'on':''}" aria-label="${['Fajn','Moc hezké','Srdcovka'][n-1]}"><i>${'★'.repeat(n)}</i>${['Fajn','Moc hezké','Srdcovka'][n-1]}</button>`).join('')}</div>
  ${ex&&ex.note?`<label class="fl">Poznámka z dřívějška</label><p class="oldnote">${esc(ex.note)}</p>`:''}<label class="fl" for="nt">Tvoje věta <span class="muted">(${ME()})</span></label><textarea id="nt" rows="3" placeholder="Co ti z toho zůstane v hlavě?">${esc(ex?((ex.v&&ex.v[ME()])||''):'')}</textarea><p class="muted" style="margin:4px 0 0;font-size:13px">${OTHER(ME())} připíše svoji větu u sebe.</p>
- <label class="fl">Fotky</label><div class="photos" id="phs"></div>
- <label class="fl" for="pl">Kde to bylo</label><div class="plrow"><input type="text" id="pl" value="${esc(ex?ePlace(ex):(x.place||''))}" placeholder="Třeba Lipno, chata u lesa" enterkeyhint="search"><button type="button" class="btn ghost sm" id="plq">${ic('search')}Najít</button></div><div class="plres" id="plres"></div>
- <div class="lmap" id="lmap"></div><div class="lmrow"><span class="muted" id="lmh"></span><button type="button" class="btn ghost sm" id="lmx">Bez místa</button></div>
  ${x.q?`<label class="check"><input type="checkbox" id="qd" ${!ex||ex.quest?'checked':''}><span>Side quest splněn <span class="qpts">+${QPTS} b.</span><br><span class="muted" style="font-weight:600">${esc(x.q)}</span></span></label>`:''}
  <label class="check"><input type="checkbox" id="yd" ${(ex?eYum(ex):x.yum)?'checked':''}><span>Ňaminka byla<br><span class="muted" style="font-weight:600">Dobré jídlo, kafe nebo zákusek</span></span></label>
  <p class="ptsline" id="ptsl"></p><div class="center" style="margin-top:12px;display:flex;gap:10px;justify-content:center"><button class="btn g" id="save">${ex?'Uložit změny':'Uložit do deníku'}</button><button type="button" class="btn ghost" data-a="close">Zrušit</button></div></div>`);
@@ -1360,31 +1421,12 @@ function entryForm(opts){
   document.getElementById('pf').onchange=ev=>{const fs=[...ev.target.files];if(!fs.length)return;const run=(async()=>{toast(fs.some(isHeif)?'Ukládám fotky (HEIF převádím, chvilku to trvá)…':'Ukládám fotky…');for(const f of fs){try{const b=await compress(f);const id='ph_'+uid();await DB.put('photos',id,b);photos.push(id);added.push(id)}catch(err){toast(err.message)}}drawP()})();const run2=run.finally(()=>{if(S.phBusy===run2)S.phBusy=null});S.phBusy=run2};
   box.querySelectorAll('[data-rmp]').forEach(b=>b.onclick=()=>{photos.splice(+b.dataset.rmp,1);drawP()})};
  drawP();
- /* poloha: předvyplněná z nápadu, ťuknutím do mapy se přesune */
- let loc=ex?eLoc(ex):(x.o&&x.lat?{lat:x.lat,lon:x.lon}:null);loc=loc?{lat:+loc.lat,lon:+loc.lon}:null;
- const lmh=document.getElementById('lmh'),lmx=document.getElementById('lmx'),lel=document.getElementById('lmap');let LM=null,MK=null;
- const lmTxt=()=>{lmh.textContent=loc?'Bodík je na mapě. Ťuknutím ho přesunete.':(window.L?'Ťukněte do mapy, kam bodík patří. Napište místo a bodík se najde sám, nebo ťukněte do mapy.':'Mapa potřebuje internet. Místo můžete napsat a bodík doplnit později.');lmx.hidden=!loc};
- const pin=()=>{if(!LM)return;if(MK){MK.remove();MK=null}if(loc)MK=L.marker([loc.lat,loc.lon],{draggable:true,icon:L.divIcon({className:'',html:`<div class="pin${x.c==='n'?' noc':''}"></div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(LM).on('dragend',ev=>{const g=ev.target.getLatLng();loc={lat:+g.lat.toFixed(5),lon:+g.lng.toFixed(5)}})};
- if(window.L){LM=L.map(lel,{zoomControl:false,attributionControl:true}).setView(loc?[loc.lat,loc.lon]:HOME,loc?12:8);lel.classList.toggle('darkmap',document.documentElement.dataset.theme==='night');
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(LM);
-  LM.on('click',ev=>{loc={lat:+ev.latlng.lat.toFixed(5),lon:+ev.latlng.lng.toFixed(5)};pin();lmTxt()});pin();setTimeout(()=>LM&&LM.invalidateSize(),350)}
- else lel.hidden=true;
- lmx.onclick=()=>{loc=null;S.plPicked=1;pin();lmTxt()};lmTxt();
- /* hledání místa podle názvu (OpenStreetMap Nominatim, posílá se jen hledaný text) */
- const plq=document.getElementById('plq'),plres=document.getElementById('plres'),plin=document.getElementById('pl');
- const findPlace=async()=>{const q=plin.value.trim();if(q.length<2){toast('Napište, co hledat');return}if(plq.disabled)return;plq.disabled=true;plres.innerHTML='<p class="muted">Hledám…</p>';
-  try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=cz&accept-language=cs&q=${encodeURIComponent(q)}`,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error();const js=await r.json();
-   if(!js.length){plres.innerHTML='<p class="muted">Nic jsem nenašla. Zkuste jiný název, nebo ťukněte do mapy.</p>';return}
-   plres.innerHTML=js.map((g,i)=>{const p=String(g.display_name).split(',').map(t=>t.trim());return `<button type="button" class="plhit" data-i="${i}"><b>${esc(p[0])}</b><span>${esc(p.slice(1,4).join(', '))}</span></button>`}).join('');
-   plres.querySelectorAll('.plhit').forEach(b=>b.onclick=()=>{const g=js[+b.dataset.i];const p=String(g.display_name).split(',').map(t=>t.trim());loc={lat:+(+g.lat).toFixed(5),lon:+(+g.lon).toFixed(5)};const nm=p[0]+(p[1]&&!/^(\d|okres|kraj|obvod|Česko|Jihozápad)/i.test(p[1])&&!/kraj$/i.test(p[1])&&p[1]!==p[0]?', '+p[1]:'');plin.value=nm;S.plPicked=1;plres.innerHTML='';if(LM){LM.setView([loc.lat,loc.lon],13);pin()}lmTxt();buzz(8)})}
-  catch(e){plres.innerHTML=`<p class="muted">Hledání teď nejde, zkontrolujte internet. ${LM?'Bodík můžete dát ťuknutím do mapy.':'Místo můžete napsat a bodík doplnit později.'}</p>`}
-  finally{setTimeout(()=>{plq.disabled=false},1200)}};
- plq.onclick=findPlace;plin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}});
+ PB.init();
  {const pl=document.getElementById('ptsl'),qd0=document.getElementById('qd');const up=()=>{const v=(PTS[x.c]||0)+(qd0&&qd0.checked?QPTS:0);pl.innerHTML=`${ic('star')}<span>Za tohle rande ${ex?'máte':'získáte'} <b>${v} ${plural(v,'bod','body','bodů')}</b></span>`};up();if(qd0)qd0.addEventListener('change',up)}
  const sb=document.getElementById('stars');sb.onclick=ev=>{const b=ev.target.closest('[data-s]');if(!b)return;st=+b.dataset.s===st?0:+b.dataset.s;sb.querySelectorAll('button').forEach(k=>k.classList.toggle('on',+k.dataset.s===st))};
  document.getElementById('save').onclick=async()=>{if(S.phBusy){toast('Ještě ukládám fotky, chvilku…');try{await S.phBusy}catch(e){}}
   const qd=document.getElementById('qd');const q=qd?qd.checked:false;const yum=document.getElementById('yd').checked?1:0;const date=document.getElementById('dt').value||today();const note=document.getElementById('nt').value.trim();
-  const plc=document.getElementById('pl').value.trim();if(plc&&(!loc||(ex&&plc!==ePlace(ex)&&!S.plPicked))){const g=await geo1(plc);if(g)loc=g}S.plPicked=0;const L2=loc?{lat:loc.lat,lon:loc.lon,place:plc}:{none:1,place:plc};
+  const L2=await PB.value();
   closeHook=null;
   if(ex){/* mezitím mohla synchronizace nahradit zápis novým objektem: uložit do toho, který je teď v deníku */const cur=D.entries.find(k=>k.uid===ex.uid);const X=cur||ex;if(!cur)D.entries.push(X);const removed=(ex.photos||[]).filter(p=>!photos.includes(p));for(const p of removed)await DB.del('photos',p);Object.assign(X,{date,stars:s5(st),v:{...(X.v||{}),[ME()]:note},quest:q,yum,photos:[...photos,...(X.photos||[]).filter(k=>!(ex.photos||[]).includes(k)&&!photos.includes(k))],loc:L2,mt:now()});await save();closeL();render();toast('Zápis upraven');return}
   const before=progress();
@@ -1586,7 +1628,7 @@ async function sendSync(){
  const me=WHO[D.me];if(!me){toast('Nejdřív vyberte, čí je tenhle telefon');return}
  toast('Připravuji soubor…');
  try{const photos={};for(const k of [...(D.cover&&D.cover.k?[D.cover.k]:[]),...(D.fb||[]).map(f=>f.shot).filter(Boolean)]){const b=await DB.get('photos',k);if(b)photos[k]=await blobToData(b)}for(const e of D.entries)for(const k of e.photos||[]){if(photos[k])continue;const b=await DB.get('photos',k);if(b)photos[k]=await blobToData(b)}
-  const state={entries:D.entries,active:D.active,tried:D.tried,custom:D.custom,packs:D.packs,rewards:D.rewards||[],cover:D.cover||null,goal:D.goal||1,goalMt:D.goalMt||0,votes:D.votes||{},votesMt:D.votesMt||{},fb:D.fb||[],gone:D.gone||{}};
+  const state={entries:D.entries,active:D.active,tried:D.tried,custom:D.custom,packs:D.packs,rewards:D.rewards||[],cover:D.cover||null,home:D.home||null,goal:D.goal||1,goalMt:D.goalMt||0,votes:D.votes||{},votesMt:D.votesMt||{},fb:D.fb||[],gone:D.gone||{}};
   const blob=new Blob([JSON.stringify({app:'vypravy',kind:'sync',version:1,date:today(),from:D.me,state,photos})],{type:'application/json'});
   const name=`vypravy-od-${me.file}-${today()}.json`;const file=new File([blob],name,{type:'application/json'});
   const o=other();
@@ -1617,6 +1659,7 @@ function mergePlan(inc){
  /* odměny z truhel: jedna na úroveň, novější výběr nebo „užito“ vyhrává */
  {const m=new Map();for(const x of [...(D.rewards||[]),...(inc.rewards||[])]){const o=m.get(x.lv);if(!o||(x.mt||0)>(o.mt||0))m.set(x.lv,x)}r.rewards=[...m.values()]}
  {const a=D.cover,b=inc.cover;r.cover=!a?b||null:!b?a:((b.mt||0)>(a.mt||0)?b:a)}
+ {const a=D.home,b=inc.home;r.home=!a?b||null:!b?a:((b.mt||0)>(a.mt||0)?b:a)}
  /* týdenní cíl, hlasy Chceme oba (každý svoje), hlášení */
  {const g=inc.goal&&typeof inc.goal==='object'?inc.goal:inc.goalMt?{g:inc.goal,mt:inc.goalMt}:null;if(g&&(g.mt||0)>(D.goalMt||0)){r.goal=g.g;r.goalMt=g.mt}else{r.goal=D.goal;r.goalMt=D.goalMt}}
  {r.votes={...(D.votes||{})};r.votesMt={...(D.votesMt||{})};for(const [w,o0] of Object.entries(inc.votes||{})){const o=o0&&o0.v&&typeof o0.v==='object'?o0:{v:o0,mt:(inc.votesMt||{})[w]||0};if((o.mt||0)>(r.votesMt[w]||0)){r.votes[w]=o.v;r.votesMt[w]=o.mt}}}
@@ -1636,7 +1679,7 @@ async function readSync(file){
  confirmBox('Sloučit deníky?',`Soubor ${esc(src)} z ${fd(j.date||today())} přinese:</p><ul class="mlist">${lines.map(l=>`<li>${l}</li>`).join('')}</ul><p class="muted">Nic se nezdvojí. Když jste stejnou věc upravili oba, platí novější úprava.`,'Sloučit',async()=>{
   try{for(const k of ph){if(await DB.get('photos',k))continue;const b=await (await fetch(j.photos[k])).blob();await DB.put('photos',k,b)}
    const keep=new Set(r.entries.flatMap(e=>e.photos||[]));for(const e of D.entries)for(const k of e.photos||[])if(!keep.has(k))await DB.del('photos',k);
-   Object.assign(D,{entries:r.entries,active:r.active,tried:r.tried,custom:r.custom,packs:r.packs,rewards:r.rewards,cover:r.cover,goal:r.goal,goalMt:r.goalMt,votes:r.votes,votesMt:r.votesMt,fb:r.fb,gone:r.G,lastSync:today()});await save();reindex();render();
+   Object.assign(D,{entries:r.entries,active:r.active,tried:r.tried,custom:r.custom,packs:r.packs,rewards:r.rewards,cover:r.cover,home:r.home,goal:r.goal,goalMt:r.goalMt,votes:r.votes,votesMt:r.votesMt,fb:r.fb,gone:r.G,lastSync:today()});await save();reindex();render();
    const o=other();if(r.mine)layer(`<div class="dlg"><h2>Sloučeno</h2><p class="muted">Máte i věci, které ${o?esc(o.n):'druhý telefon'} ještě nemá. Pošlete ${o?esc(o.to):'mu'} teď svůj soubor, ať máte oba totéž.</p><div class="acts"><button class="btn ghost" data-a="close">Později</button><button class="btn g" data-a="sendsync">Poslat ${o?esc(o.to):''}</button></div></div>`);else toast('Sloučeno, máte oba totéž')}
   catch(err){toast('Sloučení se nepovedlo: '+err.message)}})}
 
@@ -1690,7 +1733,7 @@ async function cloudSync(manual){
   const rows=await pageRows(c);const remote=new Map(rows.map(r=>[r.kind+'|'+r.id,r]));
   const inc={entries:[],active:[],custom:[],tried:[],packs:[],rewards:[],gone:{}};
   for(const r of rows){if(r.deleted){if(PRE[r.kind])inc.gone[PRE[r.kind]+r.id]=Date.parse(r.updated_at)||now();continue}
-   if(r.kind==='entry')inc.entries.push(r.data);else if(r.kind==='active')inc.active.push(r.data);else if(r.kind==='custom')inc.custom.push(r.data);else if(r.kind==='tried')inc.tried.push(r.id);else if(r.kind==='pack')inc.packs.push(r.data);else if(r.kind==='setting'&&String(r.id).startsWith('reward-lv'))inc.rewards.push(r.data);else if(r.kind==='setting'&&r.id==='cover')inc.cover=r.data;else if(r.kind==='setting'&&r.id==='goal')inc.goal=r.data;else if(r.kind==='setting'&&String(r.id).startsWith('vote-'))(inc.votes=inc.votes||{})[r.id.slice(5)]=r.data;else if(r.kind==='setting'&&String(r.id).startsWith('fb-'))(inc.fb=inc.fb||[]).push(r.data)}
+   if(r.kind==='entry')inc.entries.push(r.data);else if(r.kind==='active')inc.active.push(r.data);else if(r.kind==='custom')inc.custom.push(r.data);else if(r.kind==='tried')inc.tried.push(r.id);else if(r.kind==='pack')inc.packs.push(r.data);else if(r.kind==='setting'&&String(r.id).startsWith('reward-lv'))inc.rewards.push(r.data);else if(r.kind==='setting'&&r.id==='cover')inc.cover=r.data;else if(r.kind==='setting'&&r.id==='home')inc.home=r.data;else if(r.kind==='setting'&&r.id==='goal')inc.goal=r.data;else if(r.kind==='setting'&&String(r.id).startsWith('vote-'))(inc.votes=inc.votes||{})[r.id.slice(5)]=r.data;else if(r.kind==='setting'&&String(r.id).startsWith('fb-'))(inc.fb=inc.fb||[]).push(r.data)}
   /* 2) sloučit s telefonem (nic se nezdvojí, novější úprava vyhrává, smazání se přenáší) */
   const m=mergePlan(inc);
   /* 3) stáhnout fotky, které v telefonu chybí */
@@ -1699,7 +1742,7 @@ async function cloudSync(manual){
   /* 4) uložit sloučený stav do telefonu */
   if(SAVEREV!==rev0){CLOUD.pend=true;return} /* mezitím jste něco uložili: srovnat znovu, nic nepřepsat */
   const drop=[];for(const e of D.entries)for(const k of e.photos||[])if(!need.has(k))drop.push(k);
-  Object.assign(D,{entries:m.entries,active:m.active,tried:m.tried,custom:m.custom,packs:m.packs,rewards:m.rewards,cover:m.cover,goal:m.goal,goalMt:m.goalMt,votes:m.votes,votesMt:m.votesMt,fb:m.fb,gone:m.G});
+  Object.assign(D,{entries:m.entries,active:m.active,tried:m.tried,custom:m.custom,packs:m.packs,rewards:m.rewards,cover:m.cover,home:m.home,goal:m.goal,goalMt:m.goalMt,votes:m.votes,votesMt:m.votesMt,fb:m.fb,gone:m.G});
   await DB.put('kv','state',D);for(const k of drop)await DB.del('photos',k);
   /* 5) nahrát fotky, které v cloudu chybí */
   const listed=await listPhotos(c);
@@ -1709,7 +1752,7 @@ async function cloudSync(manual){
   const put=(kind,id,data)=>{id=String(id);const r=remote.get(kind+'|'+id);if(!r||r.deleted||canon(r.data)!==canon(data))out.push({couple_id:c,kind,id,data,deleted:false})};
   const del=(kind,id)=>{const r=remote.get(kind+'|'+id);if(!r||!r.deleted)out.push({couple_id:c,kind,id,data:{},deleted:true})};
   D.entries.forEach(e=>put('entry',e.uid,e));D.active.forEach(a=>put('active',a.id+':'+a.start,a));D.custom.forEach(x=>put('custom',x.id,x));
-  D.tried.forEach(id=>put('tried',id,{}));D.packs.forEach(x=>put('pack',x.id,x));(D.rewards||[]).forEach(x=>put('setting','reward-lv'+x.lv,x));if(D.cover)put('setting','cover',D.cover);if(D.goalMt)put('setting','goal',{g:D.goal||1,mt:D.goalMt});for(const w of ['SKR','FKR'])if(D.votes&&D.votes[w])put('setting','vote-'+w,{v:D.votes[w],mt:(D.votesMt||{})[w]||0});(D.fb||[]).forEach(f=>put('setting','fb-'+f.id,f)); /* odměny z truhel: databáze povoluje jen dané druhy záznamů, proto jako 'setting' */
+  D.tried.forEach(id=>put('tried',id,{}));D.packs.forEach(x=>put('pack',x.id,x));(D.rewards||[]).forEach(x=>put('setting','reward-lv'+x.lv,x));if(D.cover)put('setting','cover',D.cover);if(D.home)put('setting','home',D.home);if(D.goalMt)put('setting','goal',{g:D.goal||1,mt:D.goalMt});for(const w of ['SKR','FKR'])if(D.votes&&D.votes[w])put('setting','vote-'+w,{v:D.votes[w],mt:(D.votesMt||{})[w]||0});(D.fb||[]).forEach(f=>put('setting','fb-'+f.id,f)); /* odměny z truhel: databáze povoluje jen dané druhy záznamů, proto jako 'setting' */
   for(const k of Object.keys(D.gone||{})){const kind=Object.keys(PRE).find(n=>k.startsWith(PRE[n]));if(kind)del(kind,k.slice(PRE[kind].length))}
   for(let i=0;i<out.length;i+=200)await sb('/rest/v1/records?on_conflict=couple_id,kind,id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(out.slice(i,i+200))});
   /* 7) uklidit fotky smazaných zápisů (jen starší než 2 dny, ať se nesmaže nic rozpracovaného) */
@@ -1912,7 +1955,7 @@ document.addEventListener('click',e=>{
   else if(a==='tip'){ideaDetail(t.dataset.id,'lib')}else if(a==='tipnext'){tipNext()}
   else if(a==='dview'){S.dview=t.dataset.v;S.anim='cards';render()}
   else if(a==='noloc'){const arr=D.entries.filter(e=>!eLoc(e)).sort((x,y)=>y.date.localeCompare(x.date));layer(`<div class="small"><h2>Zápisy bez místa</h2><p class="muted" style="margin-top:-4px">Ťukněte na zápis, napište nebo najděte „Kde to bylo“ a uložte. Pak bude mít na mapě svůj bodík.</p>${entryList(arr,1)}<div class="center" style="margin-top:16px"><button class="btn ghost" data-a="close">Zavřít</button></div></div>`)}
-  else if(a==='cover')coverPick();else if(a==='news')(window.ND?newsSheet:newsPage)();else if(a==='add')addSheet();else if(a==='addr')zForm({own:1});else if(a==='goal')goalSheet();else if(a==='now')openNow();else if(a==='vote')openVote();else if(a==='free4'){S.free4=!S.free4;render()}else if(a==='all4')layer(`<div class="small nd4"><h2>Nápady podle výběru</h2>${picked4().map(iRow4).join('')}</div>`);else if(a==='rewards')rewardsPage();else if(a==='badges')badgesPage();else if(a==='fb'){FT4='b';fbSheet()}else if(a==='fbl')fbList();else if(a==='zadd')zForm({date:t.dataset.date});else if(a==='zlist'){S.tab='denik';S.dview='list';S.anim='t';render();toTop()}
+  else if(a==='cover')coverPick();else if(a==='news')(window.ND?newsSheet:newsPage)();else if(a==='add')addSheet();else if(a==='addr'||a==='pickr')pickRande();else if(a==='goal')goalSheet();else if(a==='now')openNow();else if(a==='vote')openVote();else if(a==='free4'){S.free4=!S.free4;render()}else if(a==='all4')layer(`<div class="small nd4"><h2>Nápady podle výběru</h2>${picked4().map(iRow4).join('')}</div>`);else if(a==='rewards')rewardsPage();else if(a==='badges')badgesPage();else if(a==='fb'){FT4='b';fbSheet()}else if(a==='fbl')fbList();else if(a==='zadd')zForm({date:t.dataset.date});else if(a==='zlist'){S.tab='denik';S.dview='list';S.anim='t';render();toTop()}
   else if(a==='nofilter'){S.env='all';S.free=false;S.pair=[];S.anim='cards';render()}
   else if(a==='shuffle'){S.pair=[];S.anim='cards';render()}else if(a==='close')closeL();
   else if(a==='season'){S.season=t.dataset.s;render()}

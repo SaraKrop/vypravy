@@ -1776,15 +1776,49 @@ html.nd[data-theme=night] .card.st .dl.up{color:#7fcf98}html.nd[data-theme=night
 /* 3.5.1: legenda pod mapou stejná jako v kalendáři */
 html.nd .leg.mleg{display:flex;gap:14px;flex-wrap:wrap;margin:10px 4px 0;font-size:13px;font-weight:800;color:var(--mut)}
 #map .pin{background:var(--g2,#2e5c3f)}#map .pin.zp{background:var(--terra,#c0623b);box-shadow:0 0 0 6px rgba(192,98,59,.2)}#map .pin.noc{background:var(--wine,#9b2335);box-shadow:0 0 0 6px rgba(155,35,53,.2)}
+/* 3.6: Zapsat – rande z appky / zážitek */
+html.nd .addsh .typ2{display:grid;gap:12px;margin:6px 0 4px}
+html.nd .addsh .tcard{display:flex;gap:14px;align-items:center;width:100%;border:2px solid var(--line);border-radius:20px;padding:14px;background:var(--card);text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+html.nd .addsh .tcard.r{border-color:var(--g2)}html.nd .addsh .tcard.z{border-color:var(--terra)}
+html.nd .addsh .th{width:62px;height:62px;border-radius:16px;overflow:hidden;flex:none;display:block}html.nd .addsh .th svg{display:block;width:100%;height:100%}
+html.nd .addsh .tt{flex:1;min-width:0;display:block}html.nd .addsh .tt b{display:block;font-size:17px;font-weight:900}html.nd .addsh .tt small{display:block;font-size:13.5px;color:var(--mut);font-weight:700;margin-top:2px}
+html.nd .addsh .tcard em{display:inline-block;font-style:normal;font-size:11.5px;font-weight:900;border-radius:99px;padding:2px 8px;margin-top:6px}
+html.nd .addsh .tcard.r em{background:#e3eee4;color:#1f5a3a}html.nd .addsh .tcard.z em{background:var(--terraSoft,#f6e2d6);color:#9a4a26}
+html.nd[data-theme=night] .addsh .tcard.r em{background:#1f3a2a;color:#9ad3ae}html.nd[data-theme=night] .addsh .tcard.z em{background:#3a2419;color:#f0b58f}
+html.nd .addsh .fl{margin-top:16px}
+html.nd .addsh .arow{display:flex;gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+html.nd .addsh .arow .th{width:44px;height:44px;border-radius:12px}html.nd .addsh .arow .th.ico{display:grid;place-items:center;background:#e3eee4;color:#1f5a3a}html.nd[data-theme=night] .addsh .arow .th.ico{background:#1f3a2a;color:#9ad3ae}
+html.nd .addsh .arow .th.ico svg{width:20px;height:20px}html.nd .addsh .arow .tt b{font-size:15px}html.nd .addsh .arow .tt small{font-size:12.5px}
+html.nd .addsh .arow .hb{flex:none;background:var(--g2);color:#fff;border-radius:99px;padding:7px 13px;font-weight:900;font-size:13px}
+html.nd .addsh .arow .chev{flex:none;color:var(--mut)}html.nd .addsh .arow .chev svg{width:20px;height:20px}
+html.nd .addsh .prl{margin-top:8px}
+html.nd .addsh .pbin input{display:block;width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);font:inherit;font-size:16px;color:var(--ink)}html.nd .addsh .pbin{margin-top:4px}
+/* 3.6: Kde to bylo – jedno pole s návrhy a náhledem mapy */
+.pbin{position:relative}.pbin>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mut);pointer-events:none}
+.pbin input{width:100%;padding-left:38px!important;padding-right:38px!important}
+.pbx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--mut);font-size:20px;line-height:1;cursor:pointer}
+.pbwrap.pbc{display:none}
+.pbsug{border:1.5px solid var(--line);border-radius:14px;background:var(--card);margin-top:6px;overflow:hidden}
+.pbsug button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:10px 12px;text-align:left;font:inherit;color:var(--ink);border-bottom:1px solid var(--line);cursor:pointer}
+.pbsug button:last-child{border-bottom:0}.pbsug b{display:block;font-size:14.5px;font-weight:800}.pbsug small{display:block;color:var(--mut);font-size:12.5px;font-weight:700}
+.pbmsg{margin:0;padding:10px 12px;font-size:13px}
+.pbq{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.pbq .chip{cursor:pointer}
+.pbprev{border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);margin-top:8px}
+.pbmap{height:130px;transition:height .2s ease}.pbmap.moving{height:240px}
+.pbaddr{display:flex;align-items:center;gap:8px;padding:10px 12px}.pbt{flex:1;min-width:0}.pbt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;font-weight:900;color:var(--ink)}.pbt small{display:block;font-size:12.5px;color:var(--mut);font-weight:700}
+.pbpin{flex:none;color:var(--g2,#2e5c3f);display:grid}.pbpin.zp{color:var(--terra,#c0623b)}.pbpin.noc{color:var(--wine,#9b2335)}.pbpin svg{width:18px;height:18px}
+.pblink{background:none;border:0;padding:4px 0;color:var(--g,#2e5c3f);font:inherit;font-weight:900;font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;cursor:pointer}
+html[data-theme=night] .pblink{color:#9ad3ae}
+.pbnote{margin:6px 2px 0;font-size:13px}
 </style>
 </head>
 <body>
 <main class="scroller" id="scroller"><header class="hero" id="hero"></header><div class="app" id="app"></div></main>
 <nav><div class="in" id="nav"></div></nav>
 <div id="layer"></div>
-<script src="scenes.js?v=56"></script>
-<script src="ideas.js?v=56"></script>
+<script src="scenes.js?v=57"></script>
+<script src="ideas.js?v=57"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=56"></script>
+<script src="app.js?v=57"></script>
 </body>
 </html>

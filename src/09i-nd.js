@@ -118,8 +118,19 @@ function entryDetail4(u){const e=D.entries.find(x=>x.uid===u);if(!e)return;const
 
 /* ---------- zápis přes ＋ : rande nebo zážitek ---------- */
 function addSheet(){const act=D.active.map(a=>({a,x:byId(a.id)||a.idea})).filter(o=>o.x);
- layer(`<div class="small nd4"><h2>Nový zápis</h2><div class="typ"><button class="r" data-a="addr"><b><i style="background:var(--g2)"></i>Rande</b><small>${act.length?'Z rozběhnutého nápadu nebo vlastní':'Vlastní rande nebo z nápadů'}</small></button><button class="z" data-a="zadd"><b><i style="background:var(--terra)"></i>Zážitek</b><small>Cokoli dalšího, co stojí za zapamatování</small></button></div>
- ${act.length?`<label class="fl">Právě plníte</label>${act.map(({a,x})=>`<button class="card ires" data-done="${esc(a.id)}"><div class="th c-${x.c}">${sceneSq(x)}</div><div style="min-width:0"><div class="n">${esc(x.n)}</div><div class="m">${LENN(x.c)} · +${ideaPts(x)} b.${x.q?' · quest +'+QPTS:''}</div></div></button>`).join('')}`:''}</div>`)}
+ /* 3.6: rande = nápad z appky (i vlastní nápad z Nastavení), zážitek = co jste vymysleli sami */
+ layer(`<div class="small nd4 addsh"><h2>Co chcete zapsat?</h2><div class="typ2">
+ <button class="tcard r" data-a="pickr"><span class="th">${SCENES.scene('walk','p',0,1,'add-r')}</span><span class="tt"><b>Rande z appky</b><small>Nápad, který vám appka doporučila</small><em>rande · body podle délky</em></span></button>
+ <button class="tcard z" data-a="zadd"><span class="th">${SCENES.scene('photo','z',0,1,'add-z')}</span><span class="tt"><b>Zážitek</b><small>Něco, co jste vymysleli a zažili sami</small><em>zážitek · ${PTS.z} bodů</em></span></button></div>
+ ${act.length?`<label class="fl">Právě plníte – rovnou zapsat</label>${act.map(({a,x})=>`<button class="arow" data-done="${esc(a.id)}"><span class="th c-${x.c}">${sceneSq(x)}</span><span class="tt"><b>${esc(x.n)}</b><small>${LENN(x.c)} · +${ideaPts(x)} b.${x.q?' · quest +'+QPTS:''}</small></span><span class="hb">Splněno</span></button>`).join('')}`:''}
+ <button class="arow" data-a="pickr"><span class="th ico">${ic('search')}</span><span class="tt"><b>Jiné rande z appky</b><small>Vyhledat v nápadech (i vašich vlastních)</small></span><span class="chev">${ic4('chev')}</span></button></div>`)}
+/* výběr nápadu, který jste splnili (bez rozběhnutí) */
+function pickRande(){const done=doneSet();const all=allIdeas().filter(x=>x.c!=='n'||showNoc());
+ const row=x=>`<button class="arow" data-pick="${esc(x.id)}"><span class="th c-${x.c}">${sceneSq(x)}</span><span class="tt"><b>${esc(x.n)}</b><small>${LENN(x.c)} · +${ideaPts(x)} b.${done.has(String(x.id))?' · už jste zažili':''}${x.own?' · váš nápad':''}</small></span></button>`;
+ layer(`<div class="small nd4 addsh"><h2>Které rande jste zažili?</h2><div class="pbin">${ic('search')}<input type="text" id="prq" placeholder="Hledat podle názvu nebo místa" autocomplete="off"></div><div id="prl" class="prl"></div></div>`);
+ const q=document.getElementById('prq'),l=document.getElementById('prl');
+ const draw=()=>{const t=norm(q.value.trim());const arr=t?all.filter(x=>norm(x.n+' '+(x.place||'')).includes(t)):all.slice().sort((a,b)=>(done.has(String(a.id))?1:0)-(done.has(String(b.id))?1:0));l.innerHTML=arr.slice(0,40).map(row).join('')||'<p class="muted" style="padding:8px 4px">Nic takového mezi nápady není. Vymysleli jste to sami? Zapište to jako zážitek.</p>'};
+ q.oninput=draw;draw();l.onclick=ev=>{const b=ev.target.closest('[data-pick]');if(!b)return;const id=b.dataset.pick;closeL();setTimeout(()=>entryForm({id}),120)}}
 /* vlastní rande bez nápadu: formulář zážitku s volbou délky */
 function ownRande(){zForm({own:1})}
 
@@ -224,7 +235,7 @@ function vNast4(){const row=(i,n,s,r,attr)=>`<button class="lrow" ${attr||''}><s
  <label class="lrow"><span class="ic">${ic4('ul')}</span><span class="tx"><div class="n">Obnovit ze zálohy</div><div class="s">Doplní deník ze souboru, nic nesmaže</div></span><span class="chev">${ic4('chev')}</span><input type="file" accept=".json,application/json" id="restoreIn" class="hidin" aria-label="Obnovit zálohu"></label><label class="lrow"><span class="ic">${ic4('lib')}</span><span class="tx"><div class="n">Nahrát balíček nápadů</div><div class="s">Soubor .json${D.packs.length?` · teď ${D.packs.length} nápadů z balíčků`:''}</div></span><span class="chev">${ic4('chev')}</span><input type="file" accept=".json,application/json" id="packIn" class="hidin" aria-label="Nahrát balíček"></label>
  ${CLOUD_ON&&CLOUD.s?row('key','Změnit heslo','',null,'data-a="pwchange"')+row('logout','Odhlásit se',`Přihlášen${CLOUD.s.name==='Sára'?'á':''} ${ME()}`,null,'data-a="logout"'):''}</div></div>
  <div class="sec"><div class="lab">Vylepšování appky</div><div class="card">${row('bug','Nahlásit chybu nebo nápad','Claude si hlášení přečte a opraví',null,'data-a="fb"')}${row('list','Naše hlášení',`${fbo} ${plural(fbo,'otevřené','otevřená','otevřených')} · ${fbd} ${plural(fbd,'vyřešené','vyřešená','vyřešených')}`,null,'data-a="fbl"')}</div></div>
- <div class="foot">Vytvořeno s láskou · by SKR ❤️<small>verze 3.5.1 · ${allIdeas().length} nápadů</small></div>`}
+ <div class="foot">Vytvořeno s láskou · by SKR ❤️<small>verze 3.6 · ${allIdeas().length} nápadů</small></div>`}
 function goalSheet(){layer(`<div class="small nd4"><h2>Týdenní cíl</h2><p class="meta">Kolik rande nebo zážitků týdně chcete zapsat. Platí pro oba.</p><div class="seg" style="margin-top:12px">${[1,2,3].map(n=>`<button class="${(D.goal||1)===n?'on':''}" data-goal="${n}">${n} týdně</button>`).join('')}</div></div>`)}
 /* hlášení chyb a nápadů: ukládá se do společné databáze (jako nastavení fb-…), Claude je čte */
 let FT4='b';
@@ -233,11 +244,11 @@ function fbSheet(){const th=document.documentElement.dataset.theme==='night'?'No
  layer(`<div class="small nd4"><h2>Nahlásit chybu nebo nápad</h2><div class="seg">${[['b','Něco nefunguje'],['i','Nápad na vylepšení']].map(([k,l])=>`<button class="${FT4===k?'on':''}" data-fbt="${k}">${l}</button>`).join('')}</div>
  <label class="fl" for="fbx">${FT4==='b'?'Co se stalo?':'Co by se hodilo?'}</label><textarea id="fbx" class="inp" rows="4" placeholder="${FT4==='b'?'Třeba: Po návratu do appky se nenačetl deník. Stalo se to v Nápadech.':'Třeba: Chtěla bych u zápisu vidět počasí z toho dne.'}"></textarea>
  <label class="fl">Snímek obrazovky</label><div class="ph" id="fbph"><label class="add">${ic4('photo')}Přidat<input type="file" accept="image/*" id="fbf" class="hidin"></label></div>
- <div class="why" style="background:var(--panel)">${ic4('info')}<span>Přiloží se samo: verze 3.5.1, ${devName()}, vzhled ${th}, ${FT4==='b'?'nahlásil':'navrhl'}${ME()==='SKR'?'a':''} ${ME()}. Nic dalšího se neposílá.</span></div>
+ <div class="why" style="background:var(--panel)">${ic4('info')}<span>Přiloží se samo: verze 3.6, ${devName()}, vzhled ${th}, ${FT4==='b'?'nahlásil':'navrhl'}${ME()==='SKR'?'a':''} ${ME()}. Nic dalšího se neposílá.</span></div>
  <div class="acts"><button class="btn pri wide" id="fbsend">Odeslat</button></div></div>`);
  document.getElementById('fbf').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const b=await compress(f);shot='ph_'+uid();await DB.put('photos',shot,b);const u=URL.createObjectURL(b);document.getElementById('fbph').insertAdjacentHTML('beforeend',`<div class="p"><img alt="" src="${u}"></div>`)}catch(e){toast(e.message)}};
  document.getElementById('fbsend').onclick=async()=>{const x=document.getElementById('fbx').value.trim();if(!x){document.getElementById('fbx').focus();toast('Napište prosím pár slov');return}
-  D.fb=D.fb||[];D.fb.unshift({id:uid(),t:FT4,x,by:ME(),d:today(),s:'new',v:'',dev:devName(),th,ver:'3.5.1',shot,mt:now()});await save();closeL();render();toast('Odesláno. Claude se na to podívá.')}}
+  D.fb=D.fb||[];D.fb.unshift({id:uid(),t:FT4,x,by:ME(),d:today(),s:'new',v:'',dev:devName(),th,ver:'3.6',shot,mt:now()});await save();closeL();render();toast('Odesláno. Claude se na to podívá.')}}
 function fbList(){const FBS={new:['Nové','var(--gold)'],work:['Řeší se','var(--g2)'],done:['Vyřešeno','var(--mut)']};const a=D.fb||[];
  layer(`<div class="small nd4"><h2>Naše hlášení</h2>${a.length?a.map(f=>`<div class="nw"><span class="ic">${ic4(f.t==='b'?'bug':'spark')}</span><span style="flex:1;min-width:0"><div class="t">${esc(f.x)}</div><div class="w">${f.by} · ${fd(f.d)} · <b style="color:${(FBS[f.s]||FBS.new)[1]}">${(FBS[f.s]||FBS.new)[0]}</b>${f.v?' · '+esc(f.v):''}</div></span></div>`).join(''):'<p class="meta">Zatím žádné hlášení.</p>'}<div class="hint" style="margin-top:12px">Claude si nová hlášení načte, když na appce pracuje. Opravy se nasazují až po Sářině souhlasu.</div></div>`)}
 
